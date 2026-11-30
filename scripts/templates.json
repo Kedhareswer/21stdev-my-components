@@ -68,6 +68,9 @@
     { "slug": "shutter-roll-template" },
     { "slug": "synapse-folio-template" },
     { "slug": "slab-skate-shop-template" },
-    { "slug": "molten-ink-template" }
+    { "slug": "molten-ink-template" },
+    { "slug": "wheel-terminal-template" },
+    { "slug": "abenor-agent-crew-template" },
+    { "slug": "glyph-fan-motion-template" }
   ]
 }
