@@ -326,6 +326,7 @@
       "@/components/ui/glyph-fan-motion-template": ["./components/glyph-fan-motion-template/glyph-fan-motion-template.tsx"],
       "@/components/ui/helix-ribbon-hero": ["./components/helix-ribbon-hero/helix-ribbon-hero.tsx"],
       "@/components/ui/scribble-storm-404": ["./components/scribble-storm-404/scribble-storm-404.tsx"],
+      "@/components/ui/sealed-popup-letter": ["./components/sealed-popup-letter/sealed-popup-letter.tsx"],
       "@/components/ui/cloth-works-gallery": ["./components/cloth-works-gallery/cloth-works-gallery.tsx"],
       "@/components/ui/rally-wordmark-footer": ["./components/rally-wordmark-footer/rally-wordmark-footer.tsx"],
       "@/components/ui/glass-logo-button": ["./components/glass-logo-button/glass-logo-button.tsx"],
