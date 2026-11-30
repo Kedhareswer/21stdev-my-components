@@ -144,7 +144,7 @@ export function layerTilt(phi: number, k: number) {
 
 /** Card width for a frame: the open card (about 1.1 widths tall) must fit. */
 export function cardWidth(cw: number, ch: number) {
-  return Math.max(180, Math.min(ch * 0.6, cw * 0.8, 520))
+  return Math.max(180, Math.min(ch * 0.64, cw * 0.8, 520))
 }
 // #endregion
 
@@ -214,15 +214,15 @@ const CSS =
   ".spl-mono{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-size:calc(var(--spl-u)*9);line-height:1;color:var(--spl-gold);font-style:italic}" +
   ".spl-name{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-size:calc(var(--spl-u)*5.2);color:var(--spl-ink)}" +
   ".spl-issue{font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;font-size:max(8.5px,calc(var(--spl-u)*2));letter-spacing:.3em;text-transform:uppercase;color:var(--spl-muted)}" +
-  ".spl-chrome{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:0 var(--spl-g) var(--spl-g);pointer-events:none;font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:rgba(239,231,216,.72)}" +
-  ".spl-label{justify-self:start;white-space:nowrap}" +
-  ".spl-hint{justify-self:center;white-space:nowrap;transition:opacity .5s ease}" +
-  ".spl-pill{justify-self:end;pointer-events:auto;white-space:nowrap;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;background:rgba(43,36,31,.18);border:1px solid rgba(239,231,216,.45);border-radius:999px;padding:7px 14px;cursor:pointer;transition:background .25s ease,color .25s ease,opacity .5s ease}" +
+  ".spl-chrome{position:absolute;inset:0;display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:auto 1fr auto;align-items:center;column-gap:12px;padding:var(--spl-g);pointer-events:none;font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:rgba(239,231,216,.72)}" +
+  ".spl-label{grid-row:3;grid-column:1/-1;justify-self:start;white-space:nowrap;overflow:hidden;max-width:100%;transition:opacity .5s ease}" +
+  ".spl-hint{grid-row:1;grid-column:2;justify-self:center;max-width:100%;text-align:center;text-wrap:balance;transition:opacity .5s ease}" +
+  ".spl-pill{grid-row:1;grid-column:3;justify-self:end;pointer-events:auto;white-space:nowrap;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;background:rgba(43,36,31,.18);border:1px solid rgba(239,231,216,.45);border-radius:999px;padding:7px 14px;cursor:pointer;transition:background .25s ease,color .25s ease,opacity .5s ease}" +
   ".spl-pill:hover{background:rgba(239,231,216,.14);color:#fff}" +
   ".spl-pill:focus-visible{outline:2px solid rgba(239,231,216,.9);outline-offset:2px}" +
-  "@container (max-width:640px){.spl-chrome{grid-template-columns:1fr auto;grid-template-rows:auto auto;row-gap:10px}.spl-hint{grid-column:1/-1;grid-row:1}.spl-label{grid-row:2}.spl-pill{grid-row:2}}" +
+  "@container (max-width:560px){.spl-hint{grid-row:2;grid-column:1/-1;align-self:start;margin-top:12px}}" +
   ".spl-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}" +
-  "@media (prefers-reduced-motion:reduce){.spl-seal-btn::after,.spl-star{animation:none}.spl-panel,.spl-hint,.spl-pill{transition:none}}"
+  "@media (prefers-reduced-motion:reduce){.spl-seal-btn::after,.spl-star{animation:none}.spl-panel,.spl-hint,.spl-pill,.spl-label{transition:none}}"
 
 type Size = { cw: number; ch: number }
 
@@ -379,7 +379,7 @@ export default function SealedPopupLetter({
       const zoomZ = P * (1 - 1 / mag)
       const v = L.view
       // The idle breath is a slow nod, never a sideways turn, so the piece stays centred.
-      const yaw = L.yaw - v * (cw < 640 ? 0 : 14)
+      const yaw = L.yaw - v * (cw < W * 1.7 ? 0 : 14)
       const pitch = L.pitch - 4 + v * 9 + idle * 0.8 * (1 - p.exit)
       const world = worldRef.current
       if (world) {
@@ -941,7 +941,7 @@ export default function SealedPopupLetter({
         className="spl-chrome"
         style={{ "--spl-chrome": 0 } as React.CSSProperties}
       >
-        <span className="spl-label">{name} · letters</span>
+        <span className="spl-label" style={{ opacity: closer ? 0 : 1 }}>{name} · letters</span>
         <span className="spl-hint" aria-live="polite" style={{ opacity: (closer ? 0 : opened ? "var(--spl-chrome)" : 1) as unknown as number }}>
           {opened ? "Hold and drag to look around the harbour" : "Press the seal to open"}
         </span>
