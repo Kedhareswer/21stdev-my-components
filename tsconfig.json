@@ -27,6 +27,7 @@
       "@/components/ui/keystone-crossing-template": ["./components/keystone-crossing-template/keystone-crossing-template.tsx"],
       "@/components/ui/crimson-reach-template": ["./components/crimson-reach-template/crimson-reach-template.tsx"],
       "@/components/ui/synapse-folio-template": ["./components/synapse-folio-template/synapse-folio-template.tsx"],
+      "@/components/ui/point-bust-template": ["./components/point-bust-template/point-bust-template.tsx"],
       "@/components/ui/shutter-roll-template": ["./components/shutter-roll-template/shutter-roll-template.tsx"],
       "@/components/ui/deck-rack-add-to-cart": ["./components/deck-rack-add-to-cart/deck-rack-add-to-cart.tsx"],
       "@/components/ui/flipboard-checkout-counter": ["./components/flipboard-checkout-counter/flipboard-checkout-counter.tsx"],
