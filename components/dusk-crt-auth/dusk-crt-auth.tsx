@@ -21,8 +21,9 @@ import { type FormEvent, type ReactNode, useCallback, useEffect, useId, useLayou
  * - Pointer parallax between the hills, the monitor and the panel. It stops
  *   off screen. With prefers-reduced-motion there is no parallax, flicker or
  *   build-in, and mode switches cut straight over.
- * - Below 768 px wide in portrait, the form stacks over a short strip of the
- *   scene.
+ * - Below 768 px wide in portrait (and at least 700 px tall), the form stacks
+ *   over a short strip of the scene. Narrower than 660 px and too short to
+ *   stack, the form stands alone over the hills.
  *
  * The painting and the monitor are served from the component's folder on
  * the site (SITE), because 21st caps a component file at 200 kB.
@@ -156,7 +157,7 @@ const CSS =
   ".dca-sky img{width:100%;height:100%;object-fit:cover;object-position:50% 62%}" +
   ".dca-veil{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 55% 45%,transparent 40%,rgba(30,8,2,.62) 100%),linear-gradient(180deg,rgba(20,6,2,.22),transparent 35%,rgba(20,6,2,.4))}" +
   ".dca-panel{position:absolute;inset:clamp(14px,7cqmin,96px);margin:auto;max-width:1080px;max-height:680px;display:grid;grid-template-columns:minmax(0,44fr) minmax(0,56fr);border-radius:22px;overflow:hidden;overflow:clip;border:1px solid rgba(255,236,224,.2);background:linear-gradient(135deg,rgba(255,240,230,.07),rgba(255,240,230,.015) 40%);box-shadow:0 40px 90px -40px rgba(24,4,0,.8),inset 0 1px 0 rgba(255,255,255,.16);transform:translate3d(calc(var(--dca-px) * 4px),calc(var(--dca-py) * 3px),0)}" +
-  ".dca-col{position:relative;z-index:2;display:flex;flex-direction:column;min-height:0;min-width:0;padding:30px clamp(22px,4.2cqw,58px) clamp(26px,6cqh,64px);background:linear-gradient(180deg,rgba(22,12,10,.64),rgba(16,9,8,.76));-webkit-backdrop-filter:blur(20px) saturate(1.15);backdrop-filter:blur(20px) saturate(1.15);border-right:1px solid rgba(255,236,224,.09)}" +
+  ".dca-col{position:relative;z-index:2;container:dcc/inline-size;display:flex;flex-direction:column;min-height:0;min-width:0;padding:30px clamp(22px,4.2cqw,58px) clamp(26px,6cqh,64px);background:linear-gradient(180deg,rgba(22,12,10,.64),rgba(16,9,8,.76));-webkit-backdrop-filter:blur(20px) saturate(1.15);backdrop-filter:blur(20px) saturate(1.15);border-right:1px solid rgba(255,236,224,.09)}" +
   ".dca-brand{display:flex;align-items:center;gap:9px;margin-bottom:18px;font-weight:650;font-size:15px;letter-spacing:-.01em;color:" + INK + "}" +
   ".dca-brand svg{width:22px;height:22px;flex:none}" +
   ".dca-body{margin-top:auto;width:100%;max-width:360px;display:flex;flex-direction:column}" +
@@ -248,8 +249,13 @@ const CSS =
   "@container dca (max-height:460px){.dca-panel{inset:14px}.dca-col{padding:30px 24px 14px}.dca-brand{font-size:14px;margin-bottom:12px}.dca-brand svg{width:19px;height:19px}.dca-title{font-size:20px}.dca-sub{font-size:11.5px}.dca-fields{margin-top:9px}.dca-fields-in{gap:6px}.dca-field{height:32px}.dca-primary{margin-top:10px;height:33px}.dca-or{margin:8px 0 6px}.dca-soc{height:30px}.dca-foot{margin-top:8px}}" +
   // Landscape phones and other very short frames: tighter still, and the column may scroll as a last resort.
   "@container dca (max-height:400px){.dca-panel{inset:10px}.dca-col{overflow-y:auto;padding:22px 22px 10px}.dca-brand{margin-bottom:8px}.dca-title{font-size:18px}.dca-sub{margin-top:4px}.dca-fields{margin-top:8px}.dca-fields-in{gap:5px}.dca-field{height:29px}.dca-input{font-size:12.5px}.dca-primary{margin-top:8px;height:30px;font-size:12.5px}.dca-or{margin:6px 0 5px}.dca-soc{height:28px}.dca-foot{margin-top:7px}}" +
-  // Phones in portrait: the form on top, a short strip of the scene under it.
-  "@container dca (max-width:767px) and (max-aspect-ratio:1/1){.dca-panel{inset:12px;max-height:none;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) clamp(130px,20cqh,200px);border-radius:20px}.dca-col{border-right:0;border-bottom:1px solid rgba(255,236,224,.09);padding:26px 22px 22px}.dca-body{max-width:none}.dca-crt{bottom:6cqh;width:min(62cqw,92cqh)}}" +
+  // Too narrow for two columns but too short to stack (a 420 px demo on a phone):
+  // the form alone, full width, over the painted hills.
+  "@container dca (max-width:659px){.dca-panel{inset:12px;max-height:none;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);border-radius:20px}.dca-col{border-right:0}.dca-body{max-width:none}.dca-win{display:none}}" +
+  // Phones in portrait with room: the form on top, a short strip of the scene under it.
+  "@container dca (max-width:767px) and (max-aspect-ratio:1/1) and (min-height:700px){.dca-panel{inset:12px;max-height:none;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) clamp(130px,20cqh,200px);border-radius:20px}.dca-col{border-right:0;border-bottom:1px solid rgba(255,236,224,.09);padding:26px 22px 22px}.dca-body{max-width:none}.dca-win{display:block}.dca-crt{bottom:6cqh;width:min(62cqw,92cqh)}}" +
+  // A narrow form column drops the provider names and keeps the icons.
+  "@container dcc (max-width:200px){.dca-soc>span{display:none}}" +
   "@media (prefers-reduced-motion:reduce){.dca-root *,.dca-root *::before,.dca-root *::after{animation:none!important;transition:none!important}}"
 
 function Mark() {

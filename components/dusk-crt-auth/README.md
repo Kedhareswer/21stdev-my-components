@@ -10,7 +10,7 @@ A sign-up and log-in panel in one component: a frosted glass card floating over 
   The monitor collapses to a scanline and powers back on with its new message, right at the swap.
 - **A working form UI with no authentication behind it.** It has labelled inputs, a show/hide password toggle (`aria-pressed`) and inline validation (`aria-invalid` plus `aria-describedby`). It also has a loading state with `aria-busy` and a centred spinner.
 - **Restrained motion.** Pointer parallax moves the hills, the monitor and the panel by different amounts. The screen has a soft glow and scanlines, and the scene builds in on load. Parallax pauses off screen. Under `prefers-reduced-motion` there is no parallax, flicker or build-in, and the switch cuts straight over.
-- **Phones.** Below 768 px wide in portrait, the form stacks over a short strip of the scene.
+- **Phones.** Below 768 px wide in portrait, with at least 700 px of height, the form stacks over a short strip of the scene. Narrower than 660 px and too short to stack, the form stands alone over the hills.
 
 ## Props
 

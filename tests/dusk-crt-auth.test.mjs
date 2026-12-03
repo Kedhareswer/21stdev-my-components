@@ -23,8 +23,13 @@ assert.match(src, /height = "100svh"/, "root height defaults to a definite lengt
 assert.match(src, /style=\{\{ height, width: "100%"/, "root gets the height prop and width:100%")
 assert.doesNotMatch(src + demo, /\bh-full\b/, "no h-full: percentage heights collapse once installed")
 // 21st's preview frame is about 674 x 420: a taller demo scrolls inside it.
-const dh = +(demo.match(/height=\{(\d+)\}/) || [])[1]
-assert.ok(dh >= 420 && dh <= 440, "demo is 420-440 px tall")
+// Wide frames get at most 440 px; phones (under ~600 px wide) get the whole screen.
+const dh = (demo.match(/height="([^"]+)"/) || [])[1]
+assert.equal(dh, "min(100svh, max(440px, (720px - 100vw) * 8))", "demo height formula")
+const demoH = (vw, svh) => Math.min(svh, Math.max(440, (720 - vw) * 8))
+assert.equal(demoH(674, 420), 420, "fills 21st's 674 x 420 frame")
+assert.ok(demoH(674, 2000) <= 440 && demoH(1440, 900) === 440, "never taller than 440 on wide frames")
+assert.equal(demoH(390, 844), 844, "fills a phone")
 assert.match(demo, /from "@\/components\/ui\/dusk-crt-auth"/, "demo imports the installed path")
 assert.ok(ts.includes('"@/components/ui/' + slug + '": ["./components/' + slug + "/" + slug + '.tsx"]'), "tsconfig paths line")
 assert.doesNotMatch(src + demo, /use(Ref|State|Memo|Callback|Reducer|Context)</, "no generic hook type arguments")
@@ -53,7 +58,10 @@ assert.match(css, /overflow:clip/, "focus can never scroll the root")
 assert.match(css, /@media \(prefers-reduced-motion:reduce\)/, "CSS honours reduced motion")
 assert.match(src, /prefers-reduced-motion: reduce/, "JS honours reduced motion")
 assert.match(src, /new IntersectionObserver/, "parallax stops off screen")
-assert.match(css, /@container dca \(max-width:767px\) and \(max-aspect-ratio:1\/1\)/, "phones in portrait stack the form over the scene")
+assert.match(css, /@container dca \(max-width:767px\) and \(max-aspect-ratio:1\/1\) and \(min-height:700px\)\{[^}]*\}[^@]*\.dca-win\{display:block\}/, "phones in portrait with room stack the form over the scene")
+assert.match(css, /@container dca \(max-width:659px\)\{[^@]*\.dca-win\{display:none\}/, "narrow and short: the form alone")
+assert.ok(css.indexOf("(max-width:659px)") < css.indexOf("(min-height:700px)"), "the stacked rule comes after, so it wins when both match")
+assert.match(css, /@container dcc \(max-width:200px\)\{\.dca-soc>span\{display:none\}\}/, "narrow columns keep the social buttons inside")
 for (const v of (css.match(/var\(--[\w-]+/g) || []).map((s) => s.slice(4))) assert.ok(v.startsWith("--dca-"), "only its own variables: " + v)
 // Base transforms survive: the monitor's centring and its parallax live on different elements.
 assert.match(css, /\.dca-crt\{[^}]*transform:translateX\(-50%\)/, "monitor centred by its own element")
