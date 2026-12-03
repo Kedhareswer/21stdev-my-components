@@ -346,6 +346,7 @@
       "@/components/ui/work-wall-hero": ["./components/work-wall-hero/work-wall-hero.tsx"],
       "@/components/ui/wordmark-card-hero": ["./components/wordmark-card-hero/wordmark-card-hero.tsx"],
       "@/components/ui/hanging-glass-gallery": ["./components/hanging-glass-gallery/hanging-glass-gallery.tsx"],
+      "@/components/ui/dither-resolve-upload": ["./components/dither-resolve-upload/dither-resolve-upload.tsx"],
     }
   },
   "include": ["components", "dev", "vite.config.ts"]
