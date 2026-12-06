@@ -321,11 +321,14 @@ export default function SplashStencilHero({
     let raf = 0
     let alive = true
     let lastP = -1
+    // the stencil must be cut from the real face before the paper closes in
+    let fontDone = false, cutWithFont = false
 
     const setCtx = (c: CanvasRenderingContext2D) => c.setTransform(dpr, 0, 0, dpr, 0, 0)
 
     // Measure the wordmark at 100px and fit it between the nav and the copy.
     const layout = () => {
+      cutWithFont = fontDone
       W = root.clientWidth
       H = root.clientHeight
       dpr = Math.min(2, window.devicePixelRatio || 1)
@@ -699,7 +702,8 @@ export default function SplashStencilHero({
           })
         }
       }
-      if (phase === "seal" && now - tSeal > 1.25) startCover(now)
+      // hold the paper back (capped) until the stencil is cut from the real face
+      if (phase === "seal" && now - tSeal > 1.25 && (cutWithFont || now - tSeal > 3.75)) startCover(now)
       if (phase === "cover") {
         const el = now - tCover
         while (coverNext < coverPlan.length && coverPlan[coverNext].at * 1.05 <= el) {
@@ -795,10 +799,12 @@ export default function SplashStencilHero({
       if (!link || link.sheet) load()
       else { link.addEventListener("load", load, { once: true }); link.addEventListener("error", () => res(null), { once: true }) }
     })
-    Promise.race([fontReady, new Promise((r) => setTimeout(r, 300))]).then(begin)
-    // a late face: recut the stencil while the paint still hides the letter band
+    fontReady.then(() => { fontDone = true })
+    // the still has no motion to protect, so it waits longer for the face
+    Promise.race([fontReady, new Promise((r) => setTimeout(r, still ? 2500 : 300))]).then(begin)
+    // a late face: recut the stencil while the paint still covers the whole stage
     fontReady.then(() => {
-      if (!alive || !started || phase !== "load" || lastP > 0.6) return
+      if (!alive || !started || cutWithFont || (phase !== "load" && phase !== "seal")) return
       for (const w of wet) if (w.layer === "paint" && w.rec) recs.push(w.rec)
       wet = []
       layout()
