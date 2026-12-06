@@ -80,6 +80,7 @@
       "@/components/ui/cutout-sentence": ["./components/cutout-sentence/cutout-sentence.tsx"],
       "@/components/ui/prompt-composer": ["./components/prompt-composer/prompt-composer.tsx"],
       "@/components/ui/ember-petal-preloader": ["./components/ember-petal-preloader/ember-petal-preloader.tsx"],
+      "@/components/ui/glimmer-pool-preloader": ["./components/glimmer-pool-preloader/glimmer-pool-preloader.tsx"],
       "@/components/ui/fresco-interview-template": ["./components/fresco-interview-template/fresco-interview-template.tsx"],
       "@/components/ui/mosaic-prompt-template": ["./components/mosaic-prompt-template/mosaic-prompt-template.tsx"],
       "@/components/ui/summit-teams-template": ["./components/summit-teams-template/summit-teams-template.tsx"],
