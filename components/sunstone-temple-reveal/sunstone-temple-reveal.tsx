@@ -149,8 +149,9 @@ const SST_CSS = `
 .sst-stage { position: absolute; inset: 0; overflow: hidden; }
 .sst-group { position: absolute; left: 0; top: 0; }
 .sst-img { position: absolute; left: 0; top: 0; display: block; max-width: none; user-select: none; -webkit-user-drag: none; pointer-events: none; }
-.sst-glow { position: absolute; left: 0; top: 0; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgba(255,214,128,0.62), rgba(255,190,104,0.26) 42%, rgba(255,170,96,0.08) 70%, rgba(255,170,96,0) 100%); }
-.sst-sphere { position: absolute; left: 0; top: 0; border-radius: 50%; overflow: hidden; pointer-events: none;
+.sst-ring { position: absolute; left: 0; top: 0; border-radius: 50%; pointer-events: none; }
+.sst-glow { position: absolute; left: 0; top: 0; border-radius: 50%; pointer-events: none; transform-origin: 50% 50%; will-change: transform; background: radial-gradient(closest-side, rgba(255,214,128,0.62), rgba(255,190,104,0.26) 42%, rgba(255,170,96,0.08) 70%, rgba(255,170,96,0) 100%); }
+.sst-sphere { position: absolute; left: 0; top: 0; border-radius: 50%; overflow: hidden; pointer-events: none; transform-origin: 50% 50%; will-change: transform;
   background:
     radial-gradient(ellipse 9% 12% at 9% 43%, rgba(255,252,226,0.85) 0%, rgba(255,246,208,0) 100%),
     radial-gradient(ellipse 34% 48% at 10% 46%, rgba(255,230,184,0.5) 0%, rgba(255,230,184,0) 100%),
@@ -190,6 +191,7 @@ export function SunstoneTempleReveal({
   const farRef = React.useRef(null as HTMLImageElement | null)
   const templeRef = React.useRef(null as HTMLImageElement | null)
   const glowRef = React.useRef(null as HTMLDivElement | null)
+  const ringRef = React.useRef(null as HTMLDivElement | null)
   const sphereRef = React.useRef(null as HTMLDivElement | null)
   const wordRef = React.useRef(null as HTMLHeadingElement | null)
   const navRef = React.useRef(null as HTMLElement | null)
@@ -207,9 +209,9 @@ export function SunstoneTempleReveal({
   React.useEffect(() => {
     const root = rootRef.current, stage = stageRef.current, group = groupRef.current
     const soft = softRef.current, far = farRef.current, temple = templeRef.current
-    const glow = glowRef.current, sphere = sphereRef.current, word = wordRef.current
+    const glow = glowRef.current, ring = ringRef.current, sphere = sphereRef.current, word = wordRef.current
     const nav = navRef.current, sub = subRef.current
-    if (!root || !stage || !group || !soft || !far || !temple || !glow || !sphere || !word || !nav || !sub) return
+    if (!root || !stage || !group || !soft || !far || !temple || !glow || !ring || !sphere || !word || !nav || !sub) return
     const still = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
     const chars = Array.from(word.querySelectorAll(".sst-ch")) as HTMLElement[]
     const B = SST_BEATS
@@ -223,7 +225,7 @@ export function SunstoneTempleReveal({
       const navH = W < 640 ? 60 : 72
       root.style.setProperty("--sst-g", G + "px")
       root.style.setProperty("--sst-nav", navH + "px")
-      root.style.setProperty("--sst-b", (W < 640 ? 22 : H < 500 ? 18 : 30) + "px")
+      root.style.setProperty("--sst-b", (W < 640 ? 56 : H < 500 ? 18 : 30) + "px")
       root.style.setProperty("--sst-subfs", (W < 640 ? 13 : H < 500 ? 13 : 15) + "px")
       // keep the line out of the host's bottom-right overlay on short preview frames
       root.style.setProperty("--sst-subw", (W < 640 ? W - 2 * G : W < 900 ? W - 2 * 140 : 640) + "px")
@@ -297,6 +299,22 @@ export function SunstoneTempleReveal({
       el.style.height = h.toFixed(2) + "px"
       el.style.transform = "translate3d(" + x.toFixed(2) + "px," + y.toFixed(2) + "px,0)"
     }
+    // A shrinking disc. Re-laying out a 2000 px gradient every frame costs 60-100 ms, so the
+    // disc is laid out at a radius lr and composited down to r (never up: 0.5 < r/lr <= 1).
+    // It is laid out again only when it halves, and at exactly r once the camera stops, so
+    // the resting sphere is rasterised at its on-screen size.
+    const lay = new Map()
+    const disc = (el: HTMLElement, cx: number, cy: number, r: number, exact: boolean) => {
+      let lr = lay.get(el) || 0
+      if (r > lr || r < lr * 0.5 || (exact && lr !== r)) {
+        lr = r
+        lay.set(el, lr)
+        el.style.width = (lr * 2).toFixed(2) + "px"
+        el.style.height = (lr * 2).toFixed(2) + "px"
+      }
+      const q = Math.min(1, r / lr)
+      el.style.transform = "translate3d(" + (cx - lr).toFixed(2) + "px," + (cy - lr).toFixed(2) + "px,0) scale(" + q.toFixed(5) + ")"
+    }
 
     const frame = (now: number) => {
       const dt = Math.min(0.05, (now - prev) / 1000)
@@ -318,25 +336,31 @@ export function SunstoneTempleReveal({
         far.style.opacity = String(S.focus)
         far.style.visibility = S.focus > 0 ? "visible" : "hidden"
         // sunlight spreads out from the sphere and reveals the architecture
+        // A narrow edge (a light front, not a dissolve) with a warm ring of light riding it.
         if (S.wipe <= 0) temple.style.visibility = "hidden"
-        else {
-          temple.style.visibility = "visible"
-          if (S.wipe >= 1) { temple.style.maskImage = ""; temple.style.setProperty("-webkit-mask-image", "") }
-          else {
-            const cx = S.sphere.x - S.group.x, cy = S.sphere.y - S.group.y
-            const far2 = Math.hypot(Math.max(cx, S.group.w - cx), Math.max(cy, S.group.h - cy))
-            const feather = 0.2 * Math.max(W, H)
-            const rad = sstLerp(S.sphere.r * 0.6, far2 + feather, S.wipe)
-            const m = "radial-gradient(circle at " + cx.toFixed(1) + "px " + cy.toFixed(1) + "px, #000 " + Math.max(0, rad - feather).toFixed(1) + "px, transparent " + rad.toFixed(1) + "px)"
-            temple.style.maskImage = m
-            temple.style.setProperty("-webkit-mask-image", m)
-          }
+        else temple.style.visibility = "visible"
+        if (S.wipe <= 0 || S.wipe >= 1) {
+          temple.style.maskImage = ""
+          temple.style.setProperty("-webkit-mask-image", "")
+          ring.style.visibility = "hidden"
+        } else {
+          const cx = S.sphere.x - S.group.x, cy = S.sphere.y - S.group.y
+          const reach = Math.hypot(Math.max(S.sphere.x, W - S.sphere.x), Math.max(S.sphere.y, H - S.sphere.y))
+          const edge = Math.max(16, 0.025 * Math.max(W, H))
+          const rad = sstLerp(S.sphere.r * 0.6, reach + edge, S.wipe)
+          const m = "radial-gradient(circle at " + cx.toFixed(1) + "px " + cy.toFixed(1) + "px, #000 " + Math.max(0, rad - edge).toFixed(1) + "px, transparent " + rad.toFixed(1) + "px)"
+          temple.style.maskImage = m
+          temple.style.setProperty("-webkit-mask-image", m)
+          const band = edge * 2.2, outer = rad + band
+          box(ring, S.sphere.x - outer, S.sphere.y - outer, outer * 2, outer * 2)
+          const a = (0.5 * (1 - S.wipe)).toFixed(3)
+          ring.style.background = "radial-gradient(circle closest-side, rgba(255,222,160,0) " + Math.max(0, rad - band * 1.6).toFixed(1) + "px, rgba(255,222,160," + a + ") " + (rad - edge * 0.5).toFixed(1) + "px, rgba(255,222,160,0) " + outer.toFixed(1) + "px)"
+          ring.style.visibility = "visible"
         }
         // the vector sphere and its bloom; drawn half a plate pixel proud of the measured rim
         const r = S.sphere.r + 0.5 * S.f.s * Math.min(S.k, 3)
-        box(sphere, S.sphere.x - r, S.sphere.y - r, r * 2, r * 2)
-        const gr = r * 2.3
-        box(glow, S.sphere.x - gr, S.sphere.y - gr, gr * 2, gr * 2)
+        disc(sphere, S.sphere.x, S.sphere.y, r, u >= 1)
+        disc(glow, S.sphere.x, S.sphere.y, r * 2.3, u >= 1)
         glow.style.opacity = S.glow.toFixed(3)
         nav.style.opacity = String(S.nav)
         sub.style.opacity = String(S.sub)
@@ -392,6 +416,7 @@ export function SunstoneTempleReveal({
           <img ref={farRef} className="sst-img" src={assets + "far.webp"} alt="" style={{ maxWidth: "none", visibility: "hidden" }} />
           <img ref={templeRef} className="sst-img" src={assets + "temple.webp"} alt="" style={{ maxWidth: "none", visibility: "hidden" }} />
         </div>
+        <div ref={ringRef} className="sst-ring" style={{ visibility: "hidden" }} />
         <div ref={glowRef} className="sst-glow" />
         {/* The depth sandwich: the wordmark sits over the temple and under the sphere. The
             sphere is not text, so the overlap is deliberate and needs no audit exemption. */}

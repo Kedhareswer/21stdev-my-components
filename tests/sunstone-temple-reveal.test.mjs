@@ -31,7 +31,12 @@ assert.match(src, /const u = still \? 2 :/, "reduced motion jumps straight to th
 assert.ok(src.includes("data-audit-noscroll"), "a hero never scrolls")
 assert.ok(src.includes("cancelAnimationFrame(raf)") && src.includes("ro.disconnect()") && src.includes("window.clearTimeout(timer)") && src.includes('removeEventListener("pointermove"'), "loop, observer, timer and listeners torn down")
 assert.doesNotMatch(src, /useRef<|useState<|useMemo<|useCallback</, "no hook generics (the 21st CLI tokenizer hangs on them)")
-assert.doesNotMatch(src, /scale\(/, "nothing is enlarged with a transform: every layer is laid out at its on-screen size")
+// nothing is enlarged with a transform: the only scale() is the shrinking disc, clamped to <= 1,
+// laid out again whenever it halves and at exactly its on-screen size once the camera stops
+assert.equal((src.match(/scale\(/g) || []).length, 1, "one scale(), in the disc helper")
+assert.match(src, /const q = Math\.min\(1, r \/ lr\)[\s\S]{0,200}scale\(" \+ q/, "the disc only ever scales down")
+assert.match(src, /r > lr \|\| r < lr \* 0\.5 \|\| \(exact && lr !== r\)/, "laid out again when it would grow, when it halves, and exactly at rest")
+assert.match(src, /disc\(sphere, [^)]*u >= 1\)/, "the resting sphere is rasterised at its on-screen size")
 assert.doesNotMatch(src, /filter: blur|style\.filter/, "no animated blur filters (focus is a crossfade of two identical boxes)")
 
 const css = src.match(/const SST_CSS = `([\s\S]*?)`/)[1]
