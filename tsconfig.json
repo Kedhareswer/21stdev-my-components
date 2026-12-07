@@ -89,6 +89,7 @@
       "@/components/ui/toybox-drive-world": ["./components/toybox-drive-world/toybox-drive-world.tsx"],
       "@/components/ui/concrete-hall-showroom": ["./components/concrete-hall-showroom/concrete-hall-showroom.tsx"],
       "@/components/ui/unfold-services-ledger": ["./components/unfold-services-ledger/unfold-services-ledger.tsx"],
+      "@/components/ui/wander-object-canvas": ["./components/wander-object-canvas/wander-object-canvas.tsx"],
       "@/components/ui/fresco-interview-template": ["./components/fresco-interview-template/fresco-interview-template.tsx"],
       "@/components/ui/mosaic-prompt-template": ["./components/mosaic-prompt-template/mosaic-prompt-template.tsx"],
       "@/components/ui/summit-teams-template": ["./components/summit-teams-template/summit-teams-template.tsx"],
