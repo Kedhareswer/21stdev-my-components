@@ -63,7 +63,31 @@ for (const m of body.matchAll(/(?<=^|[{}"])\s*([^{}"+]+?)\s*\{/g)) {
 assert.ok(rules >= 150, "the scope check saw real rules, saw " + rules)
 
 // ---- motion maths ---------------------------------------------------------
-const { clamp01, damp, readProgress, wordInk, easeOut, queueStates, connector, hatch, PRE_MIN, preTarget, preCount } = await liftRegion(src, "motion")
+const { clamp01, damp, readProgress, wordInk, easeOut, queueStates, connector, hatch, PRE_MIN, preTarget, preCount, signOff, stepFill, activeSection } = await liftRegion(src, "motion")
+// queue sign-off: the visitor moves the flagged row on, and it stays theirs
+assert.equal(queueStates(signOff(0))[2], "work", "signing off moves the flagged row straight to work")
+assert.equal(signOff(1), 1, "signing off outside the flag changes nothing")
+assert.equal(signOff(3), 4, "it works on every lap of the cycle")
+assert.deepEqual(queueStates(signOff(0) + 1), ["done", "done", "done", "work"], "the queue settles with the signed-off row shipped")
+assert.match(src, /if \(reduced\(\) \|\| \(mine && \(\(k % 3\) \+ 3\) % 3 === 2\)\) return/, "after a sign-off the queue settles instead of looping back")
+assert.match(src, /const waits = queueStates\(k\)\[2\] === "flag"/, "only the flagged state waits for a resting pointer or focus")
+assert.match(src, /focus\(\{ preventScroll: true \}\)/, "moving focus off the disabled button never scrolls the page")
+assert.match(src, /role="status"/, "the sign-off is announced")
+assert.match(src, /setK\(\(n\) => \(reduced\(\) \? signOff\(n\) \+ 1 : signOff\(n\)\)\)/, "under reduced motion a sign-off ships at once (no cycle would finish it)")
+assert.match(css, /\.td-row-title\{[^}]*white-space:nowrap/, "titles stay on one line, so the button can't make a row taller")
+assert.match(css, /\.td-row-top\{[^}]*min-height:20px/, "the tag line reserves the button's height in every state")
+// steps rail: lights in reading order and ends fully lit
+for (let p = 0; p <= 1; p += 0.05) for (let i = 1; i < 4; i++) assert.ok(stepFill(p, i, 4) <= stepFill(p, i - 1, 4), "steps light in order")
+assert.deepEqual([0, 1, 2, 3].map((i) => stepFill(1, i, 4)), [1, 1, 1, 1], "every step lit at the end")
+assert.match(css, /\.td-col-label::before\{[^}]*margin-right:8px;[^}]*transform:scale\(0\)/, "the label tile reserves its space, so lighting it never moves the text")
+assert.match(css, /\.td-col-label\{[^}]*margin-left:-14px/, "the tile hangs into the padding and the label text stays on the column's text edge")
+// current section
+assert.equal(activeSection([500, 900, 1500], 900), -1, "no section above the first")
+assert.equal(activeSection([-200, 300, 900], 900), 1, "the last section past 40% is current")
+assert.match(src, /aria-current=\{sec === i \? "location" : undefined\}/, "the current section is exposed to assistive tech")
+assert.match(css, /\.td-nav\{position:sticky;top:0/, "the nav sticks, so the marker is visible while reading")
+assert.match(css, /scroll-margin-top:72px/, "anchored sections land below the sticky nav")
+assert.match(readme, /Its job:[\s\S]*Its job:[\s\S]*Its job:/, "each new interaction states its job in the README")
 assert.equal(preTarget(0, true), 0, "the preloader starts at 0")
 assert.equal(preTarget(PRE_MIN, true), 1, "it reaches 100 at PRE_MIN once the page is ready")
 assert.equal(preTarget(PRE_MIN * 5, false), 0.86, "it holds at 86 while the page is still loading")

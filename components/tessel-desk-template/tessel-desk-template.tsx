@@ -86,6 +86,23 @@ export function queueStates(k: number): string[] {
   return p === 0 ? ["done", "done", "flag", "wait"] : p === 1 ? ["done", "done", "work", "wait"] : ["done", "done", "done", "work"]
 }
 
+/** The queue's next phase when the visitor signs off the flagged row: straight to "work", never skipping a state. */
+export function signOff(k: number): number {
+  return ((k % 3) + 3) % 3 === 0 ? k + 1 : k
+}
+
+/** Fill of step i (of n) at read progress p: the rail lights the steps one after another, in reading order. */
+export function stepFill(p: number, i: number, n: number): number {
+  return clamp01(p * n - i)
+}
+
+/** The section the reader is in: the last one whose top has passed 40% of the screen, or -1 above the first. */
+export function activeSection(tops: number[], vh: number): number {
+  let a = -1
+  for (let i = 0; i < tops.length; i++) if (tops[i] <= vh * 0.4) a = i
+  return a
+}
+
 /** A connector between two points: a horizontal S-curve, or a vertical one when the diagram is stacked. */
 export function connector(x1: number, y1: number, x2: number, y2: number, vertical: boolean): string {
   const r = (n: number) => Math.round(n * 10) / 10
@@ -304,28 +321,65 @@ function Ghost({ variant }: { variant: number }) {
 }
 
 function Queue() {
+  // The flagged row waits for the visitor: "Sign off" moves it on at once, and the queue never changes under the pointer.
   const [k, setK] = React.useState(0)
+  const [mine, setMine] = React.useState(false)
+  const hold = React.useRef(false)
+  const card = React.useRef(null as HTMLDivElement | null)
   React.useEffect(() => {
-    if (reduced()) return
-    const id = window.setInterval(() => setK((n) => n + 1), 3400)
-    return () => window.clearInterval(id)
-  }, [])
+    // once the visitor has signed off, their row stays shipped: the queue settles instead of looping back to the flag
+    if (reduced() || (mine && ((k % 3) + 3) % 3 === 2)) return
+    let id = 0
+    // only the flagged state waits: its button must not vanish from under a pointer or a focused key
+    const waits = queueStates(k)[2] === "flag"
+    const step = () => {
+      if (waits && hold.current) { id = window.setTimeout(step, 500); return }
+      setK((n) => n + 1)
+    }
+    id = window.setTimeout(step, 3400)
+    return () => window.clearTimeout(id)
+  }, [k, mine])
   const st = queueStates(k)
+  const flagged = st[2] === "flag"
+  const sign = () => {
+    setMine(true)
+    // reduced motion has no cycle to finish the work, so the row ships at once
+    setK((n) => (reduced() ? signOff(n) + 1 : signOff(n)))
+    // the button goes disabled, so focus moves to the card; preventScroll, or the page jumps to bring the card into view
+    card.current?.focus({ preventScroll: true })
+  }
   return (
-    <div className="td-queue" role="group" aria-label="Open work queue">
+    <div
+      ref={card}
+      tabIndex={-1}
+      className={"td-queue" + (k > 0 ? " is-live" : "")}
+      role="group"
+      aria-label="Open work queue"
+      onPointerEnter={(e) => { if (e.pointerType === "mouse") hold.current = true }}
+      onPointerLeave={() => { hold.current = false }}
+      onFocus={() => { hold.current = true }}
+      onBlur={() => { hold.current = false }}
+    >
       <div className="td-queue-head">
         <span className="td-mono"><i className="td-dot-grey" />Open queue</span>
-        <span className="td-mono td-live"><i className="td-dot-live" />On the desk</span>
+        <span className="td-mono td-live"><i className="td-dot-live" />{mine ? "Signed off by you" : "On the desk"}</span>
       </div>
       <ul className="td-queue-list">
         {QUEUE.map((row, i) => {
           const s = st[i]
-          const sub = (row.sub as Record<string, string>)[s] ?? ""
+          const sub = i === 2 && s === "done" && mine ? "Shipped · signed off by you" : (row.sub as Record<string, string>)[s] ?? ""
           return (
             <li key={row.tag} className={"td-row td-row-" + s} style={{ ["--d" as string]: 1.15 + i * 0.14 + "s" }}>
               <span className="td-row-ic">{s === "done" ? <Check /> : s === "flag" ? <i className="td-flag" /> : s === "work" ? <i className="td-spin" /> : <i className="td-wait" />}</span>
               <span className="td-row-tx">
-                <span className="td-mono td-row-tag">{row.tag}</span>
+                <span className="td-row-top">
+                  <span className="td-mono td-row-tag">{row.tag}</span>
+                  {i === 2 ? (
+                    <button type="button" className="td-sign td-mono" disabled={!flagged} aria-hidden={flagged ? undefined : true} onClick={sign}>
+                      Sign off
+                    </button>
+                  ) : null}
+                </span>
                 <span className="td-row-title">{row.title}</span>
                 <span className="td-row-sub" key={s}>{sub}</span>
               </span>
@@ -333,6 +387,7 @@ function Queue() {
           )
         })}
       </ul>
+      <span className="td-sr" role="status">{mine && st[2] === "work" ? "Signed off. " + QUEUE[2].sub.work + "." : ""}</span>
     </div>
   )
 }
@@ -547,6 +602,10 @@ export default function TesselDeskTemplate({
   const preCountEl = React.useRef(null as HTMLSpanElement | null)
   const preBar = React.useRef(null as HTMLDivElement | null)
   const navMark = React.useRef(null as HTMLSpanElement | null)
+  const navLinks = React.useRef([] as (HTMLAnchorElement | null)[])
+  const [sec, setSec] = React.useState(-1)
+  const [ind, setInd] = React.useState({ x: 0, w: 0 })
+  const [stuck, setStuck] = React.useState(false)
   const mailto = "mailto:" + email + "?subject=" + encodeURIComponent("A project for " + name)
   const statement = STATEMENT.replace("Kedhareswer", name).split(" ")
 
@@ -582,11 +641,18 @@ export default function TesselDeskTemplate({
     const still = reduced()
     let raf = 0
     let last = 0
-    const cur = { read: still ? 1 : 0, px: 0, py: 0, gx: 0.24, gy: 0.3 }
-    const tgt = { read: still ? 1 : 0, px: 0, py: 0, gx: 0.24, gy: 0.3 }
+    const cur = { read: still ? 1 : 0, steps: still ? 1 : 0, px: 0, py: 0, gx: 0.24, gy: 0.3 }
+    const tgt = { read: still ? 1 : 0, steps: still ? 1 : 0, px: 0, py: 0, gx: 0.24, gy: 0.3 }
+    const cols = Array.from(el.querySelectorAll(".td-col")) as HTMLElement[]
+    const colBox = el.querySelector(".td-cols")
     const paint = () => {
       const n = words.current.length
       words.current.forEach((w, i) => { if (w) w.style.opacity = String(0.16 + 0.84 * wordInk(cur.read, i, n)) })
+      cols.forEach((c, i) => {
+        const f = stepFill(cur.steps, i, cols.length)
+        c.style.setProperty("--k", f.toFixed(4))
+        c.classList.toggle("is-lit", f > 0.98)
+      })
       el.style.setProperty("--td-px", cur.px.toFixed(4))
       el.style.setProperty("--td-py", cur.py.toFixed(4))
       cta.current?.style.setProperty("--td-gx", (cur.gx * 100).toFixed(2) + "%")
@@ -597,7 +663,7 @@ export default function TesselDeskTemplate({
       last = t
       let busy = false
       for (const k of Object.keys(cur) as (keyof typeof cur)[]) {
-        cur[k] = damp(cur[k], tgt[k], dt, k === "read" ? 0.28 : 0.55)
+        cur[k] = damp(cur[k], tgt[k], dt, k === "read" ? 0.28 : k === "steps" ? 0.4 : 0.55)
         if (Math.abs(cur[k] - tgt[k]) > 0.0005) busy = true
         else cur[k] = tgt[k]
       }
@@ -611,6 +677,10 @@ export default function TesselDeskTemplate({
       if (p && !still) {
         const r = p.getBoundingClientRect()
         tgt.read = readProgress(r.top, r.bottom, window.innerHeight)
+      }
+      if (colBox && !still) {
+        const r = colBox.getBoundingClientRect()
+        tgt.steps = readProgress(r.top, r.bottom, window.innerHeight)
       }
       kick()
     }
@@ -685,6 +755,44 @@ export default function TesselDeskTemplate({
     return () => window.clearTimeout(id)
   }, [pre])
 
+  // Current section: one marker slides between the nav links as the reader moves down the page.
+  React.useEffect(() => {
+    const el = root.current
+    if (!el) return
+    let raf = 0
+    const read = () => {
+      raf = 0
+      const tops = NAV.map(([, h]) => {
+        const s = el.querySelector(h)
+        return s ? s.getBoundingClientRect().top : Infinity
+      })
+      setSec(activeSection(tops, window.innerHeight))
+      const nav = el.querySelector(".td-nav")
+      setStuck(!!nav && nav.getBoundingClientRect().top <= 0.5 && window.scrollY > 0)
+    }
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(read) }
+    read()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("resize", onScroll)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("resize", onScroll)
+    }
+  }, [])
+
+  useIso(() => {
+    const place = () => {
+      const a = sec >= 0 ? navLinks.current[sec] : null
+      // the mono caps carry trailing letter-spacing: end the bar on the last glyph, not after it
+      if (a && a.offsetWidth > 0) setInd({ x: a.offsetLeft, w: a.offsetWidth - (parseFloat(getComputedStyle(a).letterSpacing) || 0) })
+      else setInd((p) => ({ x: p.x, w: 0 }))
+    }
+    place()
+    window.addEventListener("resize", place)
+    return () => window.removeEventListener("resize", place)
+  }, [sec])
+
   // Phone menu: Escape closes it and focus goes back to the button.
   React.useEffect(() => {
     if (!menu) return
@@ -709,11 +817,14 @@ export default function TesselDeskTemplate({
           <Arrow />
         </a>
 
-        <header className="td-nav">
+        <header className={"td-nav" + (stuck ? " is-stuck" : "")}>
           <div className="td-wrap td-nav-in">
             <a className="td-logo" href="#td-top" aria-label={brand + " home"}><span className="td-nav-mark" ref={navMark}><Mark /></span>{brand}</a>
             <nav className="td-links" aria-label="Sections">
-              {NAV.map(([l, h]) => (<a key={l} className="td-link td-mono" href={h}>{l}</a>))}
+              {NAV.map(([l, h], i) => (
+                <a key={l} ref={(n) => { navLinks.current[i] = n }} className={"td-link td-mono" + (sec === i ? " is-here" : "")} href={h} aria-current={sec === i ? "location" : undefined}>{l}</a>
+              ))}
+              <i className="td-ind" aria-hidden="true" style={{ width: ind.w, transform: "translateX(" + ind.x + "px)", opacity: ind.w ? 1 : 0 }} />
             </nav>
             <div className="td-nav-cta"><Btn href={mailto}>Book a call</Btn></div>
             <button ref={menuBtn} className="td-burger" type="button" aria-expanded={menu} aria-controls="td-menu" aria-label={menu ? "Close menu" : "Open menu"} onClick={() => setMenu((m) => !m)}>
@@ -721,7 +832,7 @@ export default function TesselDeskTemplate({
             </button>
           </div>
           <div id="td-menu" ref={menuPanel} className={"td-menu" + (menu ? " is-open" : "")} hidden={!menu}>
-            {NAV.map(([l, h]) => (<a key={l} className="td-menu-link" href={h} onClick={() => setMenu(false)}>{l}</a>))}
+            {NAV.map(([l, h], i) => (<a key={l} className={"td-menu-link" + (sec === i ? " is-here" : "")} href={h} aria-current={sec === i ? "location" : undefined} onClick={() => setMenu(false)}>{l}</a>))}
             <Btn href={mailto} onClick={() => setMenu(false)}>Book a call</Btn>
           </div>
         </header>
@@ -939,14 +1050,19 @@ const CSS =
   /* strip + nav */
   ".td-strip{display:flex;align-items:center;justify-content:center;gap:8px;min-height:30px;padding:6px 16px;background:var(--td-mint);color:var(--td-mint-ink);font-size:12px;font-weight:500;text-align:center;animation:td-drop .7s var(--td-ease) both}" +
   ".td-strip svg{transition:transform .35s var(--td-ease)}" +
-  ".td-nav{position:relative;z-index:5;animation:td-fade .8s var(--td-ease) .1s both}" +
+  ".td-nav{position:sticky;top:0;z-index:20;background:var(--td-page);transition:box-shadow .45s var(--td-ease);animation:td-fade .8s var(--td-ease) .1s both}" +
+  ".td-nav.is-stuck{box-shadow:0 1px 0 var(--td-line2),0 18px 30px -26px rgba(60,30,10,.4)}" +
+  ".td-clients,.td-statement,.td-flow,.td-steps,.td-numbers,.td-faq,.td-cta-sec{scroll-margin-top:72px}" +
   ".td-nav-in{display:flex;align-items:center;gap:24px;height:72px}" +
   ".td-logo{display:inline-flex;align-items:center;gap:9px;font-weight:600;font-size:17px;letter-spacing:-.01em}" +
   ".td-logo .td-mark{color:var(--td-red)}" +
-  ".td-links{display:flex;gap:30px;margin:0 auto}" +
+  ".td-links{position:relative;display:flex;gap:30px;margin:0 auto}" +
   ".td-link{position:relative;color:var(--td-mute);padding:6px 0;transition:color .3s}" +
+  ".td-link.is-here{color:var(--td-ink)}" +
+  ".td-ind{position:absolute;left:0;bottom:-1px;height:2px;background:var(--td-red);pointer-events:none;transition:transform .6s var(--td-ease),width .6s var(--td-ease),opacity .35s}" +
   ".td-link::after{content:\"\";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--td-red);transform:scaleX(0);transform-origin:right;transition:transform .45s var(--td-ease)}" +
-  ".td-btn{display:inline-flex;align-items:stretch;height:38px;font-family:" + MONO + ";font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#fff}" +
+  ".td-btn{display:inline-flex;align-items:stretch;height:38px;font-family:" + MONO + ";font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#fff;transition:transform .18s var(--td-ease)}" +
+  ".td-btn:active{transform:scale(.97)}" +
   ".td-btn-l{display:flex;align-items:center;padding:0 18px;background:var(--td-red);transition:background .3s}" +
   ".td-btn-a{display:flex;align-items:center;justify-content:center;width:38px;background:var(--td-box);color:var(--td-box-ink);overflow:hidden}" +
   ".td-btn-a svg{transition:transform .45s var(--td-ease)}" +
@@ -961,6 +1077,7 @@ const CSS =
   ".td-menu[hidden]{display:none}" +
   ".td-menu.is-open{animation:td-drop .45s var(--td-ease) both}" +
   ".td-menu-link{padding:12px 0;font-size:20px;border-bottom:1px solid var(--td-line)}" +
+  ".td-menu-link.is-here{color:var(--td-red-ink)}" +
   ".td-menu .td-btn{margin-top:14px;align-self:flex-start}" +
   /* hero */
   ".td-hero{position:relative;display:flex;flex-direction:column;align-items:center;padding:clamp(28px,6vh,64px) 0 0;overflow:hidden}" +
@@ -1007,8 +1124,16 @@ const CSS =
   ".td-spin{width:12px;height:12px;border-radius:50%;border:1.6px solid var(--td-line2);border-top-color:var(--td-red);animation:td-spin .9s linear infinite}" +
   ".td-wait{width:10px;height:10px;border-radius:50%;border:1.4px dashed var(--td-soft)}" +
   ".td-row-tx{display:flex;flex-direction:column;gap:3px;min-width:0}" +
-  ".td-row-tag{font-size:9px;color:var(--td-soft)}" +
-  ".td-row-title{font-size:13.5px;font-weight:500;letter-spacing:-.01em}" +
+  ".td-row-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:20px}" +
+  ".td-row-tag{font-size:9px;color:var(--td-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+  ".td-sign{flex:none;height:20px;padding:0 9px;border-radius:3px;background:var(--td-red);color:#fff;font-size:9px;letter-spacing:.12em;text-transform:uppercase;opacity:0;transform:translateX(6px);pointer-events:none;transition:opacity .35s var(--td-ease),transform .45s var(--td-ease),background .25s}" +
+  ".td-row-flag .td-sign{opacity:1;transform:translateX(0);pointer-events:auto;transition-delay:.15s}" +
+  ".td-row-flag .td-sign:active{transform:scale(.94);transition-delay:0s}" +
+  ".td-sign:focus-visible{outline:2px solid var(--td-ink);outline-offset:2px}" +
+  ".td-queue:focus{outline:none}" +
+  ".td-queue.is-live .td-row .td-tick{animation-delay:.1s}" +
+  ".td-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}" +
+  ".td-row-title{font-size:13.5px;font-weight:500;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
   ".td-row-sub{font-size:12px;color:var(--td-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:td-fade .6s var(--td-ease) both}" +
   ".td-row-flag .td-row-sub{color:var(--td-red-ink)}" +
   /* clients */
@@ -1072,8 +1197,12 @@ const CSS =
   ".td-chip{padding:4px 7px;border:1px solid var(--td-line2);font-size:8.5px;color:var(--td-mute);background:var(--td-card);animation:td-chip 3.6s ease-in-out infinite;animation-delay:calc(var(--i) * 1.2s)}" +
   /* steps */
   ".td-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:40px;border-left:1px solid var(--td-line2)}" +
-  ".td-col{display:flex;flex-direction:column;padding:18px 18px 26px;border-right:1px solid var(--td-line2);transition:background .4s}" +
-  ".td-col-label{color:var(--td-soft);font-size:9.5px}" +
+  ".td-col{position:relative;display:flex;flex-direction:column;padding:18px 18px 26px;border-right:1px solid var(--td-line2);transition:background .4s}" +
+  ".td-col::before{content:\"\";position:absolute;left:-1px;right:-1px;top:-1px;height:2px;background:var(--td-red);transform:scaleX(var(--k,0));transform-origin:left}" +
+  ".td-col-label{display:flex;align-items:center;margin-left:-14px;color:var(--td-soft);font-size:9.5px;transition:color .5s var(--td-ease)}" +
+  ".td-col-label::before{content:\"\";flex:none;width:6px;height:6px;margin-right:8px;background:var(--td-red);transform:scale(0);transition:transform .5s var(--td-ease)}" +
+  ".td-col.is-lit .td-col-label{color:var(--td-red-ink)}" +
+  ".td-col.is-lit .td-col-label::before{transform:scale(1)}" +
   ".td-col-art{display:block;margin:22px 0 26px;aspect-ratio:4/3;color:var(--td-ink)}" +
   ".td-col-art svg{display:block;width:100%;height:100%;overflow:visible}" +
   ".td-col-art path,.td-col-art circle{fill:none;stroke:currentColor;stroke-width:.8}" +
@@ -1138,6 +1267,7 @@ const CSS =
   ".td-client:hover{color:var(--td-ink)}" +
   ".td-node:hover{border-color:var(--td-red);box-shadow:0 10px 24px -14px rgba(229,69,43,.55)}" +
   ".td-col:hover{background:color-mix(in srgb,var(--td-card) 70%,transparent)}" +
+  ".td-sign:hover{background:var(--td-red-ink)}" +
   ".td-col:hover .td-layer-0{transform:translateY(-8px)}.td-col:hover .td-layer-2{transform:translateY(8px)}" +
   ".td-q-btn:hover{color:var(--td-red-ink)}" +
   ".td-foot-a:hover{color:var(--td-ink)}" +
