@@ -16,7 +16,7 @@ A product story told sideways. The stage pins, and scrolling down carries three 
 |---|---|---|
 | `height` | `min(100svh, 900px)` | Give it a definite length. |
 | `eyebrow` | `Kedhareswer · Design engineer` | Centred at the top. |
-| `chapters` | three chapters | `kicker`, `title`, `line`, `meta`, and a `plate` (`off`, `on`, `size`, `crop`, `light`, `alt`, `frame`). |
+| `chapters` | three chapters | `kicker`, `title`, `line`, `meta`, and a `plate` (`off`, `on`, `size`, `crop`, `light`, `alt`, `frame`, and an optional `bleed` pair). `bleed` is a baked, edge-extended blurred copy of the off and on plate; leave it out and the plate simply feathers into the page. |
 | `cta` | `Start a project` | The one filled call to action. |
 | `defaultOn` | `false` | Start with the lamp on. |
 | `onLightChange` | none | Called with the new state. |

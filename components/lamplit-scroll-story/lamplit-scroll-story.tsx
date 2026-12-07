@@ -34,6 +34,8 @@ export type LamplitPlate = {
   /** Where the light comes from (the shade), in px of the picture. */
   light: [number, number]
   alt: string
+  /** Optional off/on bleed files: the plate edge-extended 30% on every side, blurred, alpha falling to 0 at the outer edge. They carry the light past the picture onto the wall. */
+  bleed?: [string, string]
   /** "feather" dissolves the picture into the wall; "card" shows it as a crisp close-up print. */
   frame?: "feather" | "card"
 }
@@ -77,21 +79,21 @@ const DEFAULT_CHAPTERS: LamplitChapter[] = [
     title: "Every room starts in the dark.",
     line: "I'm Kedhareswer, a design engineer. I build interfaces the way a good lamp works: one switch, and the room makes sense.",
     meta: "Project 01 · Client 1",
-    plate: { off: "solo-off.webp", on: "solo-on.webp", size: [766, 1024], crop: [0, 0, 766, 1024], light: [383, 268], alt: "A floor lamp with a pleated linen shade alone against a plaster wall" },
+    plate: { off: "solo-off.webp", on: "solo-on.webp", bleed: ["solo-off-bleed.webp", "solo-on-bleed.webp"], size: [766, 1024], crop: [0, 0, 766, 1024], light: [383, 268], alt: "A floor lamp with a pleated linen shade alone against a plaster wall" },
   },
   {
     kicker: "Material",
     title: "Linen, brass, nothing more.",
     line: "The detail carries the work: type set to the pixel, motion that eases, code that stays light on a phone.",
     meta: "Project 02 · Client 2",
-    plate: { off: "detail-off.webp", on: "detail-on.webp", size: [766, 1022], crop: [0, 0, 766, 1022], light: [383, 470], frame: "card", alt: "Close-up of the pleated linen shade and the knurled brass collar on the stem" },
+    plate: { off: "detail-off.webp", on: "detail-on.webp", bleed: ["detail-off-bleed.webp", "detail-on-bleed.webp"], size: [766, 1022], crop: [0, 0, 766, 1022], light: [383, 470], frame: "card", alt: "Close-up of the pleated linen shade and the knurled brass collar on the stem" },
   },
   {
     kicker: "Lived in",
     title: "Made to be lived with.",
     line: "Products for Client 1, Client 2 and Client 3, shipped and still switched on every day.",
     meta: "Client 1 · Client 2 · Client 3",
-    plate: { off: "room-off.webp", on: "room-on.webp", size: [766, 1024], crop: [0, 0, 766, 1024], light: [234, 318], alt: "The lamp beside a boucle lounge chair, a side table with books and a cup, and an olive tree" },
+    plate: { off: "room-off.webp", on: "room-on.webp", bleed: ["room-off-bleed.webp", "room-on-bleed.webp"], size: [766, 1024], crop: [0, 0, 766, 1024], light: [234, 318], alt: "The lamp beside a boucle lounge chair, a side table with books and a cup, and an olive tree" },
   },
 ]
 
@@ -234,6 +236,10 @@ export default function LamplitScrollStory({
   const kickRef = React.useRef(null as ((on: boolean) => void) | null)
   const [on, setOn] = React.useState(defaultOn)
   const n = chapters.length
+  // light level and tween live outside the effect, so a host re-render never resets the lamp
+  const lightRef = React.useRef({ light: defaultOn ? 1 : 0, tween: null as null | { from: number; to: number; t0: number; dur: number } })
+  const namesRef = React.useRef(chapters.map((c) => c.kicker))
+  namesRef.current = chapters.map((c) => c.kicker)
 
   React.useEffect(() => {
     if (document.querySelector("link[data-lss-font]")) return
@@ -257,8 +263,7 @@ export default function LamplitScrollStory({
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     let target = 0
     let cur = 0
-    let light = defaultOn ? 1 : 0
-    let tween = null as null | { from: number; to: number; t0: number; dur: number }
+    const ls = lightRef.current
     let raf = 0
     let last = 0
     let width = root.clientWidth
@@ -269,6 +274,7 @@ export default function LamplitScrollStory({
       target = Math.min(1, Math.max(0, sc.scrollTop / max))
     }
     const paintLight = () => {
+      const light = ls.light
       root.style.setProperty("--l", light.toFixed(4))
       root.style.setProperty("--rad", lssRadius(light).toFixed(3) + "%")
       const bg = lssMix(NIGHT.bg, EVENING.bg, light)
@@ -292,7 +298,7 @@ export default function LamplitScrollStory({
       if (a !== shown) {
         shown = a
         if (count) count.textContent = String(a + 1).padStart(2, "0") + " / " + String(n).padStart(2, "0")
-        if (name) name.textContent = chapters[a].kicker
+        if (name) name.textContent = namesRef.current[a] || ""
       }
       if (fill) fill.style.transform = "scaleX(" + ((1 + cur * (n - 1)) / n).toFixed(4) + ")"
     }
@@ -301,14 +307,15 @@ export default function LamplitScrollStory({
       last = t
       cur = reduce ? target : lssDamp(cur, target, dt)
       if (Math.abs(target - cur) < 0.0002) cur = target
-      if (tween) {
-        const k = tween.dur > 0 ? (t - tween.t0) / 1000 / tween.dur : 1
-        light = tween.from + (tween.to - tween.from) * lssEase(k)
-        if (k >= 1) { light = tween.to; tween = null }
+      const tw = ls.tween
+      if (tw) {
+        const k = tw.dur > 0 ? (t - tw.t0) / 1000 / tw.dur : 1
+        ls.light = tw.from + (tw.to - tw.from) * lssEase(k)
+        if (k >= 1) { ls.light = tw.to; ls.tween = null }
         paintLight()
       }
       paintScroll()
-      if (cur !== target || tween) raf = requestAnimationFrame(tick)
+      if (cur !== target || ls.tween) raf = requestAnimationFrame(tick)
       else { raf = 0; last = 0 }
     }
     const start = () => {
@@ -320,7 +327,7 @@ export default function LamplitScrollStory({
     }
     kickRef.current = (next: boolean) => {
       const to = next ? 1 : 0
-      tween = { from: light, to, t0: performance.now(), dur: reduce ? 0 : lssLightDuration(light, to) }
+      ls.tween = { from: ls.light, to, t0: performance.now(), dur: reduce ? 0 : lssLightDuration(ls.light, to) }
       start()
     }
     const resize = () => {
@@ -331,6 +338,7 @@ export default function LamplitScrollStory({
     cur = target
     paintLight()
     paintScroll()
+    if (ls.tween) start()
     sc.addEventListener("scroll", kick, { passive: true })
     const ro = new ResizeObserver(resize)
     ro.observe(root)
@@ -340,7 +348,7 @@ export default function LamplitScrollStory({
       cancelAnimationFrame(raf)
       kickRef.current = null
     }
-  }, [n, chapters, defaultOn])
+  }, [n])
 
   const toggle = () => {
     const next = !on
@@ -419,10 +427,10 @@ export default function LamplitScrollStory({
                     </div>
                     <div className="lss-depth lss-depth-plate">
                       <div className="lss-plate" style={{ ["--ar" as string]: p.crop[2] + " / " + p.crop[3] }}>
-                        <span className="lss-bleed" aria-hidden="true" style={{ ["--bx" as string]: pct((gxv + 0.302) / 1.604), ["--by" as string]: pct((gyv + 0.301) / 1.602) }}>
-                          <img className="lss-bleed-off" src={assets + p.off.replace(".webp", "-bleed.webp")} alt="" draggable={false} decoding="async" style={{ maxWidth: "none" }} />
-                          <img className="lss-bleed-on" src={assets + p.on.replace(".webp", "-bleed.webp")} alt="" draggable={false} decoding="async" style={{ maxWidth: "none" }} />
-                        </span>
+                        {p.bleed && (<span className="lss-bleed" aria-hidden="true" style={{ ["--bx" as string]: pct((gxv + 0.302) / 1.604), ["--by" as string]: pct((gyv + 0.301) / 1.602) }}>
+                          <img className="lss-bleed-off" src={assets + p.bleed[0]} alt="" draggable={false} decoding="async" style={{ maxWidth: "none" }} />
+                          <img className="lss-bleed-on" src={assets + p.bleed[1]} alt="" draggable={false} decoding="async" style={{ maxWidth: "none" }} />
+                        </span>)}
                         <span className="lss-glow" aria-hidden="true" style={{ left: gx, top: gy }} />
                         <div className={"lss-frame" + (p.frame === "card" ? " is-card" : "")}>
                           <img className="lss-img lss-off" src={assets + p.off} alt={p.alt} draggable={false} decoding="async" style={box} />

@@ -71,9 +71,10 @@ assert.match(tsconfig, /"@\/components\/ui\/lamplit-scroll-story"/, "tsconfig pa
 assert.match(demo, /@\/components\/ui\/lamplit-scroll-story/, "demo imports the install path")
 
 // ---- 4. Assets: every off/on pair exists, same size, no duplicates ----------
-const plates = [...src.matchAll(/plate: \{ off: "([^"]+)", on: "([^"]+)", size: \[(\d+), (\d+)\], crop: \[(\d+), (\d+), (\d+), (\d+)\], light: \[(\d+), (\d+)\]/g)]
+const plates = [...src.matchAll(/plate: \{ off: "([^"]+)", on: "([^"]+)", bleed: \["([^"]+)", "([^"]+)"\], size: \[(\d+), (\d+)\], crop: \[(\d+), (\d+), (\d+), (\d+)\], light: \[(\d+), (\d+)\]/g)]
 assert.equal(plates.length, 3, "three chapters, three plates")
 const files = plates.flatMap((m) => [m[1], m[2]])
+const bleeds = new Map(plates.flatMap((m) => [[m[1], m[3]], [m[2], m[4]]]))
 assert.equal(new Set(files).size, 6, "no picture used twice")
 const pub = new URL("../dev/public/lamplit-scroll-story/", import.meta.url)
 const webpSize = (f) => {
@@ -85,12 +86,12 @@ const webpSize = (f) => {
   return [1 + buf.readUIntLE(24, 3), 1 + buf.readUIntLE(27, 3)]
 }
 for (const m of plates) {
-  const [off, on, W, H, cx, cy, cw, ch, lx, ly] = [m[1], m[2], ...m.slice(3).map(Number)]
+  const [off, on, W, H, cx, cy, cw, ch, lx, ly] = [m[1], m[2], ...m.slice(5).map(Number)]
   for (const f of [off, on]) {
     assert.ok(existsSync(new URL(f, pub)), f + " exists in dev/public")
     assert.deepEqual(webpSize(f), [W, H], f + " matches its declared size")
     assert.ok(statSync(new URL(f, pub)).size < 400 * 1024, f + " stays light")
-    const bleed = f.replace(".webp", "-bleed.webp")
+    const bleed = bleeds.get(f)
     assert.ok(existsSync(new URL(bleed, pub)), bleed + " exists")
     const [bw, bh] = webpSize(bleed)
     assert.ok(Math.abs(bw / bh - (W * 1.604) / (H * 1.602)) < 0.01, bleed + " has its plate's padded aspect")
@@ -98,6 +99,11 @@ for (const m of plates) {
   assert.ok(cx >= 0 && cy >= 0 && cx + cw <= W && cy + ch <= H, off + " crop inside the picture")
   assert.ok(lx > cx && lx < cx + cw && ly > cy && ly < cy + ch, off + " light source inside the crop")
 }
+
+// a host that re-renders (passing chapters inline, storing onLightChange) must never reset the lamp
+assert.match(src, /const lightRef = React\.useRef\(\{ light: defaultOn \? 1 : 0/, "light level lives in a ref, outside the effect")
+assert.match(src, /\}, \[n\]\)/, "the loop effect does not re-run on chapters or defaultOn")
+assert.match(src, /\{p\.bleed && \(/, "the bleed is optional, so custom chapters need no extra files")
 
 // ---- 5. Choreography -------------------------------------------------------
 const start = src.indexOf("// #region choreography")
