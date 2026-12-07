@@ -50,6 +50,8 @@ assert.doesNotMatch(css, /\.td-root (a|button|h1|h2|p|ul|li|img)[,{]/, "no bare 
 assert.doesNotMatch(css, /\[pathLength\]/, "drawn strokes are matched by class: Chrome never re-matches [pathLength] when an ancestor's class changes")
 assert.match(css, /\.td-count>span\{grid-area:1\/1\}\.td-count-size\{visibility:hidden\}/, "counters reserve their final width")
 assert.match(css, /\.td-line\{display:block;white-space:nowrap\}/, "headline lines never rewrap")
+assert.match(css, /\.td-root\{[^}]*box-sizing:border-box;width:100%;padding:var\(--td-pad\)/, "the root's padding sits inside its 100% width even on a host without Preflight (else the page is 2 x padding wider than the screen)")
+assert.match(css, /\.td-row-sub\{[^}]*white-space:nowrap/, "queue labels change text per state and stay on one line, so the rows never change height")
 let rules = 0
 const body = css.replace(/^const CSS =\s*/, "").replace(/"\s*\+\s*(SANS|MONO)\s*\+\s*"/g, "").replace(/\/\*[^*]*\*\//g, "")
 for (const m of body.matchAll(/(?<=^|[{}"])\s*([^{}"+]+?)\s*\{/g)) {
@@ -61,7 +63,17 @@ for (const m of body.matchAll(/(?<=^|[{}"])\s*([^{}"+]+?)\s*\{/g)) {
 assert.ok(rules >= 150, "the scope check saw real rules, saw " + rules)
 
 // ---- motion maths ---------------------------------------------------------
-const { clamp01, damp, readProgress, wordInk, easeOut, queueStates, connector, hatch } = await liftRegion(src, "motion")
+const { clamp01, damp, readProgress, wordInk, easeOut, queueStates, connector, hatch, PRE_MIN, preTarget, preCount } = await liftRegion(src, "motion")
+assert.equal(preTarget(0, true), 0, "the preloader starts at 0")
+assert.equal(preTarget(PRE_MIN, true), 1, "it reaches 100 at PRE_MIN once the page is ready")
+assert.equal(preTarget(PRE_MIN * 5, false), 0.86, "it holds at 86 while the page is still loading")
+for (let t = 0.1; t < PRE_MIN; t += 0.1) assert.ok(preTarget(t, true) >= preTarget(t - 0.1, true), "progress never goes back")
+assert.deepEqual([preCount(0), preCount(0.07), preCount(0.5), preCount(1), preCount(2)], ["000", "007", "050", "100", "100"], "the counter is always three digits")
+assert.match(src, /preloader = true/, "the preloader is on by default")
+assert.match(src, /if \(reduced\(\)\) \{ setPre\("off"\); return \}/, "reduced motion skips the preloader")
+assert.match(css, /\.td-pulses,\.td-hub-ring,\.td-pre\{display:none\}/, "reduced-motion CSS hides the preloader before hydration")
+assert.match(css, /\.td-root\.is-loading \.td-page \*\{animation-play-state:paused!important\}/, "the hero's entrance waits under the preloader")
+assert.match(css, /\.td-pre-num\{[^}]*font-variant-numeric:tabular-nums/, "the counter's digits keep their width")
 assert.equal(clamp01(-1), 0)
 assert.equal(clamp01(2), 1)
 assert.ok(Math.abs(damp(0, 1, 0.28, 0.28) - (1 - Math.exp(-1))) < 1e-12, "damping is exponential in time")

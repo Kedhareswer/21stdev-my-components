@@ -10,6 +10,9 @@ import * as React from "react"
      briefs, through the Tessel hub, out to four results · four steps with line icons that draw
      on arrival · stats that count up over a hatched rising curve · an accordion FAQ · a peach
      closing call whose glow follows the pointer · a footer.
+   A preloader opens it: the Tessel tiles assemble on a vermilion field while a counter and a tile
+   bar fill; then the mark flies into the nav logo and the field opens from the centre until all
+   that is left of it is the page's own frame, and the hero plays its entrance.
    Everything is inline SVG and CSS; nothing is fetched. */
 
 export type TesselDeskTemplateProps = {
@@ -19,6 +22,8 @@ export type TesselDeskTemplateProps = {
   name?: string
   /** Contact address for every mailto link. */
   email?: string
+  /** Play the opening preloader (skipped under reduced motion). */
+  preloader?: boolean
   className?: string
   style?: React.CSSProperties
 }
@@ -51,6 +56,22 @@ export function readProgress(top: number, bottom: number, vh: number): number {
 /** Ink of word i (of n) at read progress p: words light up in order with a soft four-word front. */
 export function wordInk(p: number, i: number, n: number): number {
   return clamp01(p * (n + 4) - i)
+}
+
+/** Shortest time the preloader shows, in seconds, so the assembly always reads. */
+export const PRE_MIN = 2.4
+
+/** Where the preloader's progress is heading after t seconds: eased over PRE_MIN, held at 86% until the page is ready. */
+export function preTarget(t: number, ready: boolean): number {
+  const k = clamp01(t / PRE_MIN)
+  const e = 1 - Math.pow(1 - k, 2.2)
+  return ready ? e : Math.min(e, 0.86)
+}
+
+/** The counter's three digits. */
+export function preCount(p: number): string {
+  const n = Math.round(clamp01(p) * 100)
+  return (n < 10 ? "00" : n < 100 ? "0" : "") + n
 }
 
 /** easeOutCubic, for the counters. */
@@ -424,6 +445,41 @@ function Diagram({ onLine }: { onLine: (y: number) => void }) {
   )
 }
 
+/* ------------------------------------------------------------ preloader */
+
+const PRE_TILES = 20
+
+function Preloader({ height, out, markRef, countRef, barRef, flight }: {
+  height: string
+  out: boolean
+  markRef: React.Ref<HTMLDivElement>
+  countRef: React.Ref<HTMLSpanElement>
+  barRef: React.Ref<HTMLDivElement>
+  flight: React.CSSProperties
+}) {
+  return (
+    <div className={"td-pre" + (out ? " is-out" : "")} style={{ height }} role="status" aria-label="Loading">
+      <div className="td-pre-field" aria-hidden="true">
+        <i className="td-pre-grid" />
+        <i className="td-pre-glow" />
+        <div className="td-pre-bar" ref={barRef}>
+          {Array.from({ length: PRE_TILES }, (_, i) => (<i key={i} />))}
+        </div>
+        <p className="td-pre-cap td-mono"><span>Setting the desk</span></p>
+        <p className="td-pre-num"><span ref={countRef}>000</span></p>
+      </div>
+      <div className="td-pre-mark" ref={markRef} style={flight} aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="96" height="96">
+          <rect className="td-pt td-pt-0" x="2" y="2" width="9" height="9" rx="1.6" fill="currentColor" />
+          <rect className="td-pt td-pt-1" x="2" y="13" width="9" height="9" rx="1.6" fill="currentColor" opacity=".42" />
+          <rect className="td-pt td-pt-2" x="13" y="13" width="9" height="9" rx="1.6" fill="currentColor" />
+          <path className="td-pt td-pt-3" d="M17.5 2.6l4.9 4.9-4.9 4.9-4.9-4.9z" fill="currentColor" opacity=".75" />
+        </svg>
+      </div>
+    </div>
+  )
+}
+
 /* ---------------------------------------------------------------- steps */
 
 function StepIcon({ i }: { i: number }) {
@@ -471,6 +527,7 @@ export default function TesselDeskTemplate({
   brand = "Tessel",
   name = "Kedhareswer",
   email = "hello@example.com",
+  preloader = true,
   className,
   style,
 }: TesselDeskTemplateProps) {
@@ -484,6 +541,12 @@ export default function TesselDeskTemplate({
   const [open, setOpen] = React.useState(0)
   const [statsIn, setStatsIn] = React.useState(false)
   const [lineY, setLineY] = React.useState(-1)
+  const [pre, setPre] = React.useState(preloader ? "load" : "off")
+  const [flight, setFlight] = React.useState({} as React.CSSProperties)
+  const preMark = React.useRef(null as HTMLDivElement | null)
+  const preCountEl = React.useRef(null as HTMLSpanElement | null)
+  const preBar = React.useRef(null as HTMLDivElement | null)
+  const navMark = React.useRef(null as HTMLSpanElement | null)
   const mailto = "mailto:" + email + "?subject=" + encodeURIComponent("A project for " + name)
   const statement = STATEMENT.replace("Kedhareswer", name).split(" ")
 
@@ -575,6 +638,53 @@ export default function TesselDeskTemplate({
     }
   }, [])
 
+  // Preloader: progress eases towards preTarget; at 100 the mark flies into the nav logo and the field opens into the frame.
+  useIso(() => {
+    if (pre !== "load") return
+    if (reduced()) { setPre("off"); return }
+    let raf = 0
+    let last = 0
+    let shown = 0
+    let lit = 0
+    const t0 = performance.now()
+    const fontsReady = () => !document.fonts || document.fonts.status === "loaded"
+    const tiles = preBar.current ? Array.from(preBar.current.children) : []
+    const tick = (t: number) => {
+      const dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016
+      last = t
+      const ready = document.readyState === "complete" && fontsReady()
+      const target = preTarget((t - t0) / 1000, ready)
+      shown = damp(shown, target, dt, 0.12)
+      // the counter reads 100 from 0.995, so the hand-off starts on the frame it first shows 100 (no dead hold)
+      if (target >= 1 && shown >= 0.995) shown = 1
+      if (preCountEl.current) preCountEl.current.textContent = preCount(shown)
+      const on = Math.floor(shown * tiles.length + 0.0001)
+      for (; lit < on; lit++) tiles[lit].classList.add("is-on")
+      if (shown >= 1) {
+        const a = preMark.current?.getBoundingClientRect()
+        const b = navMark.current?.getBoundingClientRect()
+        if (a && b && a.width > 0) {
+          setFlight({
+            ["--fx" as string]: (b.left + b.width / 2 - (a.left + a.width / 2)).toFixed(1) + "px",
+            ["--fy" as string]: (b.top + b.height / 2 - (a.top + a.height / 2)).toFixed(1) + "px",
+            ["--fs" as string]: (b.width / a.width).toFixed(4),
+          })
+        }
+        setPre("out")
+        return
+      }
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [pre])
+
+  React.useEffect(() => {
+    if (pre !== "out") return
+    const id = window.setTimeout(() => setPre("off"), 1500)
+    return () => window.clearTimeout(id)
+  }, [pre])
+
   // Phone menu: Escape closes it and focus goes back to the button.
   React.useEffect(() => {
     if (!menu) return
@@ -590,8 +700,9 @@ export default function TesselDeskTemplate({
   const gid = "tdg" + React.useId().replace(/[^a-zA-Z0-9]/g, "")
 
   return (
-    <div ref={root} className={"td-root" + (className ? " " + className : "")} style={style}>
+    <div ref={root} className={"td-root" + (pre === "load" ? " is-loading" : "") + (pre !== "off" ? " is-pre" : "") + (className ? " " + className : "")} style={style} aria-busy={pre === "load" ? true : undefined}>
       <style>{CSS}</style>
+      {pre !== "off" ? <Preloader height={height} out={pre === "out"} markRef={preMark} countRef={preCountEl} barRef={preBar} flight={flight} /> : null}
       <div className="td-page">
         <a className="td-strip" href={mailto}>
           <span>Now booking two projects for January</span>
@@ -600,7 +711,7 @@ export default function TesselDeskTemplate({
 
         <header className="td-nav">
           <div className="td-wrap td-nav-in">
-            <a className="td-logo" href="#td-top" aria-label={brand + " home"}><Mark />{brand}</a>
+            <a className="td-logo" href="#td-top" aria-label={brand + " home"}><span className="td-nav-mark" ref={navMark}><Mark /></span>{brand}</a>
             <nav className="td-links" aria-label="Sections">
               {NAV.map(([l, h]) => (<a key={l} className="td-link td-mono" href={h}>{l}</a>))}
             </nav>
@@ -785,13 +896,43 @@ export default function TesselDeskTemplate({
 
 const CSS =
   ".td-root{--td-frame:#e5452b;--td-page:#f5f1e8;--td-card:#fffdf8;--td-ink:#17140f;--td-mute:#6d665a;--td-soft:#a39b8c;--td-line:rgba(23,20,15,.11);--td-line2:rgba(23,20,15,.2);--td-red:#e5452b;--td-red-ink:#c9341c;--td-mint:#c4ecd6;--td-mint-ink:#1e5c3e;--td-green:#2a9a63;--td-box:#17140f;--td-box-ink:#fff;--td-peach:#ffd2b5;--td-px:0;--td-py:0;" +
-  "--td-g:clamp(20px,5vw,64px);--td-ease:cubic-bezier(.22,.8,.24,1);position:relative;width:100%;padding:clamp(8px,2.4vw,34px);background:var(--td-frame);color:var(--td-ink);font-family:" + SANS + ";-webkit-font-smoothing:antialiased;overflow-x:clip}" +
+  "--td-g:clamp(20px,5vw,64px);--td-pad:clamp(8px,2.4vw,34px);--td-ease:cubic-bezier(.22,.8,.24,1);position:relative;box-sizing:border-box;width:100%;padding:var(--td-pad);background:var(--td-frame);color:var(--td-ink);font-family:" + SANS + ";-webkit-font-smoothing:antialiased;overflow-x:clip}" +
   ":where(.dark) .td-root{--td-page:#15120e;--td-card:#1f1a15;--td-ink:#f3ede1;--td-mute:#b0a797;--td-soft:#7a7265;--td-line:rgba(243,237,225,.1);--td-line2:rgba(243,237,225,.2);--td-red-ink:#ff6a4d;--td-mint:#1c3a2b;--td-mint-ink:#b8ecd0;--td-green:#4cc38a;--td-box:#f3ede1;--td-box-ink:#17140f;--td-peach:#5a2a1a}" +
   ".td-root *{box-sizing:border-box}" +
   ".td-root :where(a,button){color:inherit;text-decoration:none;font:inherit;background:none;border:0;padding:0;cursor:pointer}" +
   ".td-root :where(h1,h2,h3,p,ul,ol,li,dl,dt,dd){margin:0;padding:0;list-style:none;font:inherit}" +
   ".td-root :where(a,button):focus-visible{outline:2px solid var(--td-red);outline-offset:3px;border-radius:2px}" +
   ".td-page{position:relative;background:var(--td-page);overflow:clip}" +
+  /* preloader */
+  ".td-root.is-loading .td-page *{animation-play-state:paused!important}" +
+  ".td-nav-mark{display:inline-flex}" +
+  ".td-root.is-pre .td-nav-mark{opacity:0}" +
+  ".td-pre{position:absolute;left:0;top:0;width:100%;z-index:40;color:#fff6ec}" +
+  ".td-pre.is-out{pointer-events:none}" +
+  ".td-pre-field{position:absolute;inset:0;overflow:hidden;background:var(--td-frame);" +
+  "clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%);" +
+  "transition:clip-path 1.1s cubic-bezier(.7,0,.18,1) .3s}" +
+  ".td-pre.is-out .td-pre-field{clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,var(--td-pad) var(--td-pad),calc(100% - var(--td-pad)) var(--td-pad),calc(100% - var(--td-pad)) 101%,var(--td-pad) 101%,var(--td-pad) var(--td-pad))}" +
+  ".td-pre-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,246,236,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,246,236,.08) 1px,transparent 1px);background-size:56px 56px;background-position:center;-webkit-mask-image:radial-gradient(70% 70% at 50% 50%,#000,transparent);mask-image:radial-gradient(70% 70% at 50% 50%,#000,transparent);animation:td-gridpan 6s linear infinite}" +
+  ".td-pre-glow{position:absolute;left:50%;top:50%;width:min(70vw,620px);aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,214,190,.34),transparent);transform:translate(-50%,-50%);animation:td-breathe 2.4s ease-in-out infinite alternate}" +
+  ".td-pre-mark{position:absolute;left:calc(50% - 48px);top:calc(50% - 67px);width:96px;height:96px;transform:translate(0,0) scale(1);transform-origin:50% 50%;transition:transform 1s cubic-bezier(.7,0,.2,1) .15s,color .3s ease 1.1s}" +
+  ".td-pre-mark svg{display:block;overflow:visible}" +
+  ".td-pt{transform-box:fill-box;transform-origin:50% 50%;animation:td-tile .95s cubic-bezier(.2,.9,.25,1.12) both}" +
+  ".td-pt-0{--tx:-60px;--ty:-40px;--r:-35deg;animation-delay:.1s}.td-pt-1{--tx:-50px;--ty:56px;--r:28deg;animation-delay:.24s}" +
+  ".td-pt-2{--tx:56px;--ty:48px;--r:-24deg;animation-delay:.38s}.td-pt-3{--tx:60px;--ty:-56px;--r:180deg;animation-delay:.52s}" +
+  ".td-pre.is-out .td-pre-mark{transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--fs,1));color:var(--td-red)}" +
+  ".td-pre-bar{position:absolute;left:calc(50% - 127.5px);top:calc(50% + 59px);display:grid;grid-template-columns:repeat(20,8px);gap:5px}" +
+  ".td-pre-bar i{width:8px;height:8px;border:1px solid rgba(255,246,236,.45);border-radius:1.5px;transition:background .3s,border-color .3s,transform .45s cubic-bezier(.3,1.6,.5,1)}" +
+  ".td-pre-bar i.is-on{background:#fff6ec;border-color:#fff6ec;transform:rotate(90deg)}" +
+  ".td-pre-cap{position:absolute;right:calc(var(--td-pad) + var(--td-g));top:calc(var(--td-pad) + 22px);font-size:10px;letter-spacing:.2em;color:rgba(255,246,236,.82)}" +
+  ".td-pre-cap span{display:inline-block;animation:td-rise .8s var(--td-ease) .2s both}" +
+  ".td-pre-num{position:absolute;left:calc(var(--td-pad) + var(--td-g));bottom:calc(var(--td-pad) + 14px);font-family:" + MONO + ";font-size:clamp(48px,8vw,112px);line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:#fff6ec}" +
+  ".td-pre-num span{display:inline-block;animation:td-rise .8s var(--td-ease) .3s both}" +
+  ".td-pre-bar,.td-pre-cap,.td-pre-num,.td-pre-grid,.td-pre-glow{transition:opacity .45s ease,transform .5s var(--td-ease)}" +
+  ".td-pre.is-out .td-pre-bar{opacity:0;transform:translateY(14px)}" +
+  ".td-pre.is-out .td-pre-cap{opacity:0;transform:translateY(-10px);transition-delay:.05s}" +
+  ".td-pre.is-out .td-pre-num{opacity:0;transform:translateY(16px);transition-delay:.1s}" +
+  ".td-pre.is-out .td-pre-grid,.td-pre.is-out .td-pre-glow{opacity:0;transition-duration:.7s}" +
   ".td-wrap{width:min(1120px,100% - 2 * var(--td-g));margin:0 auto}" +
   ".td-mono{font-family:" + MONO + ";font-size:11px;letter-spacing:.14em;text-transform:uppercase}" +
   ".td-red{color:var(--td-red-ink)}" +
@@ -868,7 +1009,7 @@ const CSS =
   ".td-row-tx{display:flex;flex-direction:column;gap:3px;min-width:0}" +
   ".td-row-tag{font-size:9px;color:var(--td-soft)}" +
   ".td-row-title{font-size:13.5px;font-weight:500;letter-spacing:-.01em}" +
-  ".td-row-sub{font-size:12px;color:var(--td-mute);animation:td-fade .6s var(--td-ease) both}" +
+  ".td-row-sub{font-size:12px;color:var(--td-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:td-fade .6s var(--td-ease) both}" +
   ".td-row-flag .td-row-sub{color:var(--td-red-ink)}" +
   /* clients */
   ".td-clients{position:relative;padding:22px 0 30px}" +
@@ -1031,9 +1172,12 @@ const CSS =
   "}" +
   "@media (prefers-reduced-motion:reduce){" +
   ".td-root *,.td-root *::before,.td-root *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important}" +
-  ".td-pulses,.td-hub-ring{display:none}" +
+  ".td-pulses,.td-hub-ring,.td-pre{display:none}" +
   "}" +
   "@keyframes td-draw{to{stroke-dashoffset:0}}" +
+  "@keyframes td-tile{from{opacity:0;transform:translate(var(--tx),var(--ty)) rotate(var(--r)) scale(.4)}to{opacity:1;transform:translate(0,0) rotate(0deg) scale(1)}}" +
+  "@keyframes td-gridpan{to{background-position:calc(50% + 56px) calc(50% + 56px)}}" +
+  "@keyframes td-breathe{from{opacity:.65;transform:translate(-50%,-50%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%) scale(1.06)}}" +
   "@keyframes td-rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}" +
   "@keyframes td-fade{from{opacity:0}to{opacity:1}}" +
   "@keyframes td-drop{from{opacity:0;transform:translateY(-100%)}to{opacity:1;transform:translateY(0)}}" +
