@@ -249,6 +249,7 @@ function Room() {
   for (const c of [[-1, -1], [1, -1]]) {
     rays.push("M" + (vx + c[0] * vx * near * 1.05) + " " + (vy - vy * near * 1.25) + "L" + (vx + c[0] * vx * far * 1.05) + " " + (vy - vy * far * 1.25))
   }
+  const rungs = [0.24, 0.31, 0.4, 0.51, 0.65, 0.82, 1].map((t) => "M0 " + (vy + (H - vy) * t * t) + "H" + W)
   return (
     <svg className="td-room" viewBox={"0 0 " + W + " " + H} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <g className="td-arcs">
@@ -259,6 +260,7 @@ function Room() {
       <g className="td-grid">
         {frames.map((s, i) => (<path key={s} d={box(s)} pathLength={1} style={{ ["--d" as string]: 0.3 + i * 0.1 + "s" }} />))}
         {rays.map((d, i) => (<path key={i} d={d} pathLength={1} style={{ ["--d" as string]: 0.5 + i * 0.04 + "s" }} />))}
+        {rungs.map((d, i) => (<path key={d} d={d} pathLength={1} style={{ ["--d" as string]: 0.7 + i * 0.06 + "s" }} />))}
       </g>
     </svg>
   )
@@ -273,7 +275,8 @@ function Ghost({ variant }: { variant: number }) {
         <i className="td-ghost-line" style={{ width: "44%" }} />
         <i className="td-ghost-line" style={{ width: "54%" }} />
         {variant === 1 ? <i className="td-ghost-sq" /> : null}
-        {variant === 3 ? <i className="td-ghost-glow" /> : null}
+        {variant === 0 || variant === 3 || variant === 5 ? <i className="td-ghost-glow" /> : null}
+        <i className="td-ghost-stand" />
       </div>
     </div>
   )
@@ -315,9 +318,9 @@ function Queue() {
 
 /* -------------------------------------------------------------- diagram */
 
-type Wire = { id: string; d: string; delay: number }
+type Wire = { id: string; d: string; delay: number; px: number; py: number }
 
-function Diagram() {
+function Diagram({ onLine }: { onLine: (y: number) => void }) {
   const box = React.useRef(null as HTMLDivElement | null)
   const hub = React.useRef(null as HTMLDivElement | null)
   const lefts = React.useRef([] as (HTMLElement | null)[])
@@ -350,7 +353,7 @@ function Diagram() {
         const d = vertical
           ? connector(r.left + r.width / 2 - b.left, r.bottom - b.top, h.left + h.width / 2 - b.left, h.top - b.top, true)
           : connector(r.right - b.left, r.top + r.height / 2 - b.top, h.left - b.left, h.top + h.height / 2 - b.top, false)
-        out.push({ id: "L" + i, d, delay: i * 0.12 })
+        out.push({ id: "L" + i, d, delay: i * 0.12, px: vertical ? r.left + r.width / 2 : r.right, py: vertical ? r.bottom : r.top + r.height / 2 })
       })
       rights.current.forEach((n, i) => {
         if (!n) return
@@ -358,22 +361,31 @@ function Diagram() {
         const d = vertical
           ? connector(h.left + h.width / 2 - b.left, h.bottom - b.top, r.left + r.width / 2 - b.left, r.top - b.top, true)
           : connector(h.right - b.left, h.top + h.height / 2 - b.top, r.left - b.left, r.top + r.height / 2 - b.top, false)
-        out.push({ id: "R" + i, d, delay: 0.55 + i * 0.12 })
+        out.push({ id: "R" + i, d, delay: 0.55 + i * 0.12, px: vertical ? r.left + r.width / 2 : r.left, py: vertical ? r.top : r.top + r.height / 2 })
       })
       setSize({ w: Math.round(b.width), h: Math.round(b.height) })
+      // The full-width rule sits in the section, level with the hub's centre.
+      let top = 0
+      let c: HTMLElement | null = el
+      const sec = el.closest(".td-flow")
+      while (c && c !== sec) { top += c.offsetTop; c = c.offsetParent as HTMLElement | null }
+      onLine(vertical || !sec ? -1 : Math.round(top + h.top + h.height / 2))
       setWires(out)
     }
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(el)
     return () => ro.disconnect()
-  }, [])
+  }, [onLine])
 
   return (
     <div className="td-diagram" data-r="" ref={box} onPointerLeave={() => setHot("")}>
       <svg className="td-wires" width={size.w} height={size.h} viewBox={"0 0 " + size.w + " " + size.h} aria-hidden="true">
         {wires.map((w) => (
           <path key={w.id} id={uid + w.id} d={w.d} pathLength={1} className={"td-wire" + (hot === w.id ? " is-hot" : "")} style={{ ["--d" as string]: 0.35 + w.delay + "s" }} />
+        ))}
+        {wires.map((w) => (
+          <circle key={w.id} className="td-port" cx={w.px} cy={w.py} r="3.5" style={{ ["--d" as string]: 1.2 + w.delay + "s" }} />
         ))}
         <g className="td-pulses">
           {wires.map((w, i) => (
@@ -396,7 +408,7 @@ function Diagram() {
       <div className="td-dhub">
         <div className="td-hub" ref={hub}><span className="td-hub-ring" /><Mark size={30} /></div>
         <div className="td-hub-chips" aria-label="Read, decide, make">
-          {["Read", "Decide", "Make"].map((c, i) => (<span key={c} className="td-chip td-mono" style={{ ["--i" as string]: i }}>{c}</span>))}
+          {["Read", "Decide", "Make"].map((c, i) => (<span key={c} className="td-chip td-mono" style={{ ["--i" as string]: i }}><i className="td-chip-dot" />{c}</span>))}
         </div>
       </div>
       <div className="td-dcol td-dcol-r">
@@ -471,6 +483,7 @@ export default function TesselDeskTemplate({
   const [menu, setMenu] = React.useState(false)
   const [open, setOpen] = React.useState(0)
   const [statsIn, setStatsIn] = React.useState(false)
+  const [lineY, setLineY] = React.useState(-1)
   const mailto = "mailto:" + email + "?subject=" + encodeURIComponent("A project for " + name)
   const statement = STATEMENT.replace("Kedhareswer", name).split(" ")
 
@@ -506,8 +519,8 @@ export default function TesselDeskTemplate({
     const still = reduced()
     let raf = 0
     let last = 0
-    const cur = { read: still ? 1 : 0, px: 0, py: 0, gx: 0.5, gy: 0.4 }
-    const tgt = { read: still ? 1 : 0, px: 0, py: 0, gx: 0.5, gy: 0.4 }
+    const cur = { read: still ? 1 : 0, px: 0, py: 0, gx: 0.24, gy: 0.3 }
+    const tgt = { read: still ? 1 : 0, px: 0, py: 0, gx: 0.24, gy: 0.3 }
     const paint = () => {
       const n = words.current.length
       words.current.forEach((w, i) => { if (w) w.style.opacity = String(0.16 + 0.84 * wordInk(cur.read, i, n)) })
@@ -573,7 +586,8 @@ export default function TesselDeskTemplate({
     return () => window.removeEventListener("keydown", onKey)
   }, [menu])
 
-  const bars = hatch(72)
+  const bars = hatch(110)
+  const gid = "tdg" + React.useId().replace(/[^a-zA-Z0-9]/g, "")
 
   return (
     <div ref={root} className={"td-root" + (className ? " " + className : "")} style={style}>
@@ -604,8 +618,8 @@ export default function TesselDeskTemplate({
         <section id="td-top" className="td-hero" style={{ minHeight: height }}>
           <Room />
           <i className="td-ping" aria-hidden="true" />
-          <div className="td-par td-par-l" aria-hidden="true"><Ghost variant={0} /><Ghost variant={1} /></div>
-          <div className="td-par td-par-r" aria-hidden="true"><Ghost variant={2} /><Ghost variant={3} /></div>
+          <div className="td-par td-par-l" aria-hidden="true"><Ghost variant={4} /><Ghost variant={0} /><Ghost variant={1} /></div>
+          <div className="td-par td-par-r" aria-hidden="true"><Ghost variant={5} /><Ghost variant={2} /><Ghost variant={3} /></div>
           <div className="td-hero-copy">
             <h1 className="td-h1">
               <span className="td-line"><span style={{ ["--d" as string]: "0.15s" }}>Product pages,</span> <span className="td-red" style={{ ["--d" as string]: "0.27s" }}>shipped</span></span>
@@ -641,6 +655,7 @@ export default function TesselDeskTemplate({
         </section>
 
         <section id="td-flow" className="td-flow">
+          {lineY >= 0 ? <i className="td-hline" style={{ top: lineY }} aria-hidden="true" /> : null}
           <div className="td-wrap">
             <p className="td-eyebrow td-mono" data-r="">How a project runs</p>
             <h2 className="td-h2" data-r="" style={{ ["--d" as string]: "0.08s" }}>From a loose brief to a live page.</h2>
@@ -648,7 +663,7 @@ export default function TesselDeskTemplate({
               <div className="td-panel-head td-mono">
                 <span>01 / Briefs arrive</span><span>02 / The desk reads</span><span>03 / Work ships</span>
               </div>
-              <Diagram />
+              <Diagram onLine={setLineY} />
             </div>
           </div>
         </section>
@@ -673,8 +688,14 @@ export default function TesselDeskTemplate({
         <section id="td-numbers" className="td-numbers">
           <div className="td-wrap">
             <div className="td-statcard" data-r="stats">
-              <svg className="td-curve" viewBox="0 0 720 400" preserveAspectRatio="none" aria-hidden="true">
-                <g className="td-hatch">
+              <svg className="td-curve" viewBox="0 0 1100 400" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor="currentColor" stopOpacity=".55" />
+                    <stop offset="1" stopColor="currentColor" stopOpacity=".04" />
+                  </linearGradient>
+                </defs>
+                <g className="td-hatch" fill={"url(#" + gid + ")"}>
                   {bars.map((b, i) => (<rect key={i} x={i * 10 + 2} y={400 - b * 400} width="1.4" height={b * 400} />))}
                 </g>
                 <path className="td-curve-line" pathLength={1} d={"M0 " + (400 - bars[0] * 400) + bars.map((b, i) => "L" + (i * 10 + 2.7) + " " + (400 - b * 400).toFixed(1)).join("")} />
@@ -816,12 +837,16 @@ const CSS =
   ".td-par-r{transform:translate(calc(var(--td-px) * -14px),calc(var(--td-py) * 8px))}" +
   ".td-ghost{position:absolute;width:clamp(120px,13vw,190px);aspect-ratio:1.55;animation:td-fade 1.4s var(--td-ease) 1s both}" +
   ".td-ghost-in{position:absolute;inset:0;border:1px solid var(--td-line2);background:color-mix(in srgb,var(--td-card) 55%,transparent);padding:12%;display:flex;flex-direction:column;gap:9%;animation:td-float 7s ease-in-out infinite alternate}" +
-  ".td-ghost-0{left:3%;top:57%}.td-ghost-1{left:11%;top:73%}.td-ghost-2{right:10%;top:56%}.td-ghost-3{right:2.5%;top:72%}" +
+  ".td-ghost-0{left:3%;top:57%}.td-ghost-1{left:11%;top:73%}.td-ghost-2{right:7%;top:56%}.td-ghost-3{right:2.5%;top:72%}" +
   ".td-ghost-1 .td-ghost-in{animation-delay:-2.5s}.td-ghost-2 .td-ghost-in{animation-delay:-4s}.td-ghost-3 .td-ghost-in{animation-delay:-1s}" +
   ".td-ghost-bar{display:block;height:6%;width:30%;background:var(--td-line2)}" +
   ".td-ghost-line{display:block;height:3%;background:var(--td-line)}" +
+  ".td-ghost-4{left:22%;top:50%;width:clamp(80px,8vw,124px)}.td-ghost-5{right:22%;top:49%;width:clamp(80px,8vw,124px)}" +
+  ".td-ghost-4 .td-ghost-in{animation-delay:-5.5s}.td-ghost-5 .td-ghost-in{animation-delay:-3s}" +
+  ".td-ghost-stand{position:absolute;left:50%;top:100%;width:1px;height:24%;background:var(--td-line2)}" +
+  ".td-ghost-stand::after{content:\"\";position:absolute;left:-18px;bottom:0;width:36px;height:1px;background:var(--td-line2)}" +
   ".td-ghost-sq{position:absolute;left:-7%;top:18%;width:14%;aspect-ratio:1;background:var(--td-red)}" +
-  ".td-ghost-glow{position:absolute;right:16%;top:20%;width:10px;height:10px;border-radius:50%;background:var(--td-red);box-shadow:0 0 18px 8px rgba(229,69,43,.35)}" +
+  ".td-ghost-glow{position:absolute;right:16%;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--td-red);box-shadow:0 0 18px 8px rgba(229,69,43,.35)}" +
   ".td-queue-wrap{position:relative;z-index:2;width:min(440px,100% - 2 * var(--td-g));margin:clamp(36px,6vh,60px) 0 0;animation:td-rise 1.1s var(--td-ease) .9s both}" +
   ".td-queue{background:var(--td-card);border:1px solid var(--td-line2);border-bottom:0;box-shadow:0 30px 60px -30px rgba(60,30,10,.28)}" +
   ".td-queue-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--td-line);color:var(--td-mute);font-size:9.5px}" +
@@ -850,13 +875,14 @@ const CSS =
   ".td-rule{display:flex;align-items:center;gap:16px;padding:0 var(--td-g);color:var(--td-mute);font-size:10px}" +
   ".td-rule::before,.td-rule::after{content:\"\";flex:1;height:1px;background:var(--td-line2)}" +
   ".td-rule .td-mono{font-size:10px}" +
-  ".td-marquee{display:flex;overflow:hidden;margin-top:22px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}" +
+  ".td-marquee{display:flex;overflow:hidden;margin-top:14px;padding:16px 0;background:color-mix(in srgb,var(--td-ink) 3.5%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}" +
   ".td-track{display:flex;flex:none;gap:64px;padding-right:64px;animation:td-slide 38s linear infinite}" +
   ".td-client{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;color:var(--td-mute);font-size:15px;font-weight:500;letter-spacing:-.01em;transition:color .3s}" +
   ".td-client-mark{width:14px;height:14px;border:1.5px solid currentColor}" +
   ".td-cm-1{border-radius:50%}.td-cm-2{transform:rotate(45deg) scale(.82)}.td-cm-3{border-radius:3px 50% 3px 50%}" +
   /* statement */
-  ".td-statement{padding:clamp(90px,16vh,180px) 0}" +
+  ".td-statement{position:relative;padding:clamp(90px,16vh,180px) 0}" +
+  ".td-statement::after{content:\"\";position:absolute;right:0;top:8%;bottom:8%;width:calc((100% - min(1120px,100% - 2 * var(--td-g))) / 2);background-image:radial-gradient(circle,var(--td-line2) 1px,transparent 1.6px);background-size:14px 14px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 70%);mask-image:linear-gradient(90deg,transparent,#000 70%);pointer-events:none}" +
   ".td-say{max-width:23em;font-size:clamp(26px,3.1vw,44px);line-height:1.18;letter-spacing:-.03em;font-weight:500}" +
   ".td-word{opacity:.16}" +
   /* shared section type */
@@ -866,7 +892,7 @@ const CSS =
   ".td-root [data-r]{opacity:0;transform:translateY(22px);transition:opacity .9s var(--td-ease) var(--d,0s),transform 1s var(--td-ease) var(--d,0s)}" +
   ".td-root [data-r].is-in{opacity:1;transform:translateY(0)}" +
   /* diagram */
-  ".td-panel{margin-top:36px;border:1px solid var(--td-line2);background:color-mix(in srgb,var(--td-card) 45%,transparent)}" +
+  ".td-panel{position:relative;margin-top:36px;border:1px solid var(--td-line2);background:color-mix(in srgb,var(--td-card) 45%,transparent)}" +
   ".td-panel-head{display:grid;grid-template-columns:1fr 1fr 1fr;padding:14px 20px;border-bottom:1px solid var(--td-line);color:var(--td-soft);font-size:9.5px}" +
   ".td-panel-head span:nth-child(2){text-align:center}.td-panel-head span:nth-child(3){text-align:right}" +
   ".td-diagram{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,.7fr) minmax(0,1fr);align-items:center;gap:20px;padding:34px 28px}" +
@@ -896,6 +922,12 @@ const CSS =
   ".td-diagram.is-in .td-hub{transform:scale(1);opacity:1}" +
   ".td-hub-ring{position:absolute;inset:-10px;border-radius:20px;border:1px solid var(--td-red);opacity:0;animation:td-ring 2.8s ease-out 1.6s infinite}" +
   ".td-hub-chips{display:flex;gap:6px}" +
+  ".td-chip-dot{display:inline-block;width:4px;height:4px;margin-right:5px;border-radius:50%;background:currentColor;vertical-align:1px}" +
+  ".td-flow{position:relative}" +
+  ".td-hline{position:absolute;left:0;right:0;height:1px;background:var(--td-red);opacity:.32;transform:scaleX(0);transition:transform 1.8s var(--td-ease) .1s;pointer-events:none}" +
+  ".td-flow:has(.td-diagram.is-in) .td-hline{transform:scaleX(1)}" +
+  ".td-port{fill:var(--td-page);stroke:var(--td-red);stroke-width:1.2;opacity:0;transition:opacity .45s var(--td-ease) var(--d,0s)}" +
+  ".td-diagram.is-in .td-port{opacity:1}" +
   ".td-chip{padding:4px 7px;border:1px solid var(--td-line2);font-size:8.5px;color:var(--td-mute);background:var(--td-card);animation:td-chip 3.6s ease-in-out infinite;animation-delay:calc(var(--i) * 1.2s)}" +
   /* steps */
   ".td-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:40px;border-left:1px solid var(--td-line2)}" +
@@ -915,15 +947,15 @@ const CSS =
   ".td-col-body{margin-top:10px;font-size:13px;line-height:1.55;color:var(--td-mute)}" +
   /* numbers */
   ".td-statcard{position:relative;overflow:hidden;border:1px solid var(--td-line);background:linear-gradient(160deg,var(--td-card),color-mix(in srgb,var(--td-peach) 28%,var(--td-page)));min-height:clamp(380px,46vw,520px)}" +
-  ".td-curve{position:absolute;right:0;bottom:0;width:72%;height:88%;clip-path:inset(0 100% 0 0);transition:clip-path 2.4s cubic-bezier(.6,0,.2,1) .2s}" +
+  ".td-curve{position:absolute;right:0;bottom:0;width:100%;height:84%;color:var(--td-red);clip-path:inset(0 100% 0 0);transition:clip-path 2.4s cubic-bezier(.6,0,.2,1) .2s}" +
   ".td-statcard.is-in .td-curve{clip-path:inset(0 0 0 0)}" +
-  ".td-hatch rect{fill:var(--td-red);opacity:.38}" +
+
   ".td-curve-line{fill:none;stroke:var(--td-red);stroke-width:1.6;vector-effect:non-scaling-stroke}" +
-  ".td-stat-copy{position:relative;padding:clamp(24px,3.4vw,44px);max-width:440px}" +
+  ".td-stat-copy{position:relative;padding:clamp(24px,3.4vw,44px) clamp(24px,3.4vw,44px) clamp(90px,10vw,130px);max-width:460px}" +
   ".td-h3{margin-top:14px;font-size:clamp(22px,2.2vw,30px);line-height:1.15;letter-spacing:-.025em;font-weight:500}" +
   ".td-soft{color:var(--td-soft)}" +
   ".td-stats{display:grid;grid-template-columns:1fr 1fr;gap:28px 32px;margin-top:34px}" +
-  ".td-stat{border-top:1px solid var(--td-line2);padding-top:12px}" +
+  ".td-stat{border-left:1px solid var(--td-line2);padding-left:14px}" +
   ".td-stat-n{font-size:clamp(30px,3vw,42px);letter-spacing:-.04em;font-weight:500;font-variant-numeric:tabular-nums}" +
   ".td-count{display:inline-grid}.td-count>span{grid-area:1/1}.td-count-size{visibility:hidden}" +
   ".td-stat-l{margin-top:6px;font-size:12px;line-height:1.45;color:var(--td-mute);max-width:16em}" +
@@ -943,7 +975,7 @@ const CSS =
   ".td-q.is-open .td-a-in p{opacity:1;transform:translateY(0);transition-delay:.12s}" +
   /* cta */
   ".td-cta-sec{padding:clamp(70px,12vh,130px) 0 0}" +
-  ".td-cta{--td-gx:50%;--td-gy:40%;position:relative;overflow:hidden;display:flex;justify-content:center;text-align:center;padding:clamp(56px,9vw,96px) var(--td-g);background:radial-gradient(60% 90% at var(--td-gx) var(--td-gy),var(--td-peach),color-mix(in srgb,var(--td-peach) 45%,var(--td-page)) 55%,var(--td-page) 100%)}" +
+  ".td-cta{--td-gx:24%;--td-gy:30%;position:relative;overflow:hidden;display:flex;justify-content:center;text-align:center;padding:clamp(56px,9vw,96px) var(--td-g);background:radial-gradient(42% 80% at var(--td-gx) var(--td-gy),var(--td-peach),transparent 72%),radial-gradient(60% 55% at 50% 112%,color-mix(in srgb,var(--td-red) 60%,var(--td-peach)),transparent 72%),linear-gradient(100deg,color-mix(in srgb,var(--td-peach) 45%,var(--td-page)),color-mix(in srgb,var(--td-peach) 12%,var(--td-page)) 75%)}" +
   ".td-cta-dots{position:absolute;left:0;right:0;bottom:0;height:46%;background-image:radial-gradient(circle,color-mix(in srgb,var(--td-red) 55%,transparent) 1px,transparent 1.6px);background-size:12px 12px;-webkit-mask-image:linear-gradient(to top,#000,transparent);mask-image:linear-gradient(to top,#000,transparent);opacity:.55}" +
   ".td-cta-in{position:relative;display:flex;flex-direction:column;align-items:center}" +
   ".td-h2-cta{max-width:none;font-size:clamp(30px,3.6vw,52px)}" +
@@ -970,12 +1002,14 @@ const CSS =
   ".td-foot-a:hover{color:var(--td-ink)}" +
   "}" +
   /* responsive */
+  "@media (max-width:1180px){.td-ghost-4,.td-ghost-5{display:none}}" +
   "@media (max-width:980px){" +
   ".td-links,.td-nav-cta{display:none}.td-burger{display:block}" +
   ".td-cols{grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--td-line2)}" +
   ".td-col{border-bottom:1px solid var(--td-line2)}" +
   ".td-foot-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.td-foot-grid>.td-logo{grid-column:1/-1}" +
   ".td-ghost-1,.td-ghost-3{display:none}" +
+  ".td-statement::after{display:none}" +
   "}" +
   "@media (max-width:760px){" +
   ".td-par{display:none}" +
@@ -987,7 +1021,7 @@ const CSS =
   ".td-faq-grid{grid-template-columns:minmax(0,1fr);gap:26px}" +
   "}" +
   "@media (max-width:520px){" +
-  ".td-h1{font-size:8.4vw}" +
+  ".td-h1{font-size:7.6vw}" +
   ".td-cols{grid-template-columns:minmax(0,1fr)}" +
   ".td-col-art{max-width:260px}" +
   ".td-stats{grid-template-columns:minmax(0,1fr)}" +
