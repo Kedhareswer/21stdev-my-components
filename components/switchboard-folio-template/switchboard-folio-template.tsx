@@ -504,21 +504,33 @@ const SERIES = [1180, 1320, 1290, 1510, 1470, 1640, 1590, 1720, 1910, 1850, 2010
 function ChartSpecimen({ live }: { live: boolean }) {
   const [t, setT] = React.useState(SERIES.length - 1)
   const cur = React.useRef(0)
+  const reach = React.useRef(0)
+  const opened = React.useRef(false)
+  const clipId = "sb-clip-" + React.useId().replace(/:/g, "")
   const [shown, setShown] = React.useState(0)
   React.useEffect(() => {
     if (!live) return
     if (reduced()) {
       cur.current = t
+      reach.current = SERIES.length - 1
       setShown(t)
       return
     }
     let raf = 0
-    let last = performance.now()
+    // the first run waits for the panel to rise, then the dot draws the line behind it
+    const first = !opened.current
+    opened.current = true
+    let last = performance.now() + (first ? 350 : 0)
     const tick = (now: number) => {
+      if (now < last) {
+        raf = requestAnimationFrame(tick)
+        return
+      }
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
-      cur.current = damp(cur.current, t, dt, 0.22)
+      cur.current = damp(cur.current, t, dt, first ? 0.42 : 0.22)
       if (Math.abs(cur.current - t) < 0.002) cur.current = t
+      reach.current = Math.max(reach.current, cur.current)
       setShown(cur.current)
       if (cur.current !== t) raf = requestAnimationFrame(tick)
     }
@@ -578,8 +590,13 @@ function ChartSpecimen({ live }: { live: boolean }) {
           {[0.25, 0.5, 0.75].map((g) => (
             <line key={g} className="sb-grid" x1="14" x2={W - 14} y1={14 + g * (Hh - 28)} y2={14 + g * (Hh - 28)} />
           ))}
-          <path className="sb-area" d={d + " L" + X(SERIES.length - 1) + " " + (Hh - 14) + " L14 " + (Hh - 14) + " Z"} />
-          <path className="sb-path" d={d} pathLength={1} />
+          <clipPath id={clipId}>
+            <rect x="0" y="0" width={X(reach.current) + 1.5} height={Hh} />
+          </clipPath>
+          <g clipPath={"url(#" + clipId + ")"}>
+            <path className="sb-area" d={d + " L" + X(SERIES.length - 1) + " " + (Hh - 14) + " L14 " + (Hh - 14) + " Z"} />
+            <path className="sb-path" d={d} />
+          </g>
           <line className="sb-scrub" x1={X(shown)} x2={X(shown)} y1="10" y2={Hh - 10} />
         </svg>
         <span className="sb-dot" style={{ left: (X(shown) / W) * 100 + "%", top: (Y(v) / Hh) * 100 + "%" }} />
@@ -628,13 +645,13 @@ export default function SwitchboardFolioTemplate({
   useIso(() => {
     const root = rootRef.current
     if (!root) return
-    const els = Array.from(root.querySelectorAll("[data-reveal]"))
+    const els = Array.from(root.querySelectorAll("[data-sb-reveal]"))
     const io = new IntersectionObserver(
       (es) => {
         for (const e of es)
           if (e.isIntersecting) {
             e.target.classList.add("is-in")
-            if ((e.target as HTMLElement).dataset.reveal === "chart") setChartLive(true)
+            if ((e.target as HTMLElement).dataset.sbReveal === "chart") setChartLive(true)
             io.unobserve(e.target)
           }
       },
@@ -727,7 +744,7 @@ export default function SwitchboardFolioTemplate({
 
       <main className="sb-page">
         <section className="sb-work" id="work" aria-label="Work">
-          <article className="sb-project" data-reveal>
+          <article className="sb-project" data-sb-reveal>
             <div className="sb-ptext">
               <h2 className="sb-h2">A checkout that answers in one press.</h2>
               <p className="sb-body">The pay button becomes its own progress and its own receipt, so nobody presses twice. Try it.</p>
@@ -735,7 +752,7 @@ export default function SwitchboardFolioTemplate({
             </div>
             <PaySpecimen />
           </article>
-          <article className="sb-project is-flip" data-reveal="chart">
+          <article className="sb-project is-flip" data-sb-reveal="chart">
             <div className="sb-ptext">
               <h2 className="sb-h2">A dashboard you read at a glance.</h2>
               <p className="sb-body">One line, one number, and a scrubber that follows your hand. Drag across it, or use the arrow keys.</p>
@@ -746,7 +763,7 @@ export default function SwitchboardFolioTemplate({
         </section>
 
         <section className="sb-process" id="process" aria-labelledby="sb-process-h">
-          <h2 className="sb-h2 sb-process-h" id="sb-process-h" data-reveal>
+          <h2 className="sb-h2 sb-process-h" id="sb-process-h" data-sb-reveal>
             How a project runs
           </h2>
           <ol className="sb-steps">
@@ -764,13 +781,13 @@ export default function SwitchboardFolioTemplate({
         </section>
 
         <section className="sb-contact" id="contact" aria-labelledby="sb-contact-h">
-          <h2 className="sb-h2" id="sb-contact-h" data-reveal>
+          <h2 className="sb-h2" id="sb-contact-h" data-sb-reveal>
             Have an interface that should feel better?
           </h2>
-          <a className="sb-mail" href={mail} data-reveal>
+          <a className="sb-mail" href={mail} data-sb-reveal>
             {email}
           </a>
-          <div className="sb-row" data-reveal aria-hidden="true">
+          <div className="sb-row" data-sb-reveal aria-hidden="true">
             {Array.from({ length: 24 }, (_, i) => (
               <span className="sb-sw sb-sw-s" key={i} style={{ "--i": i } as React.CSSProperties}>
                 <span className="sb-sw-knob" />
@@ -825,6 +842,7 @@ const CSS =
   ".sb-root.is-ready .sb-in{opacity:1;translate:0 0}" +
   /* 21st's preview frame covers the top-left corner: on short, narrow-ish frames the logo joins the nav at the right */
   "@media (max-height:520px) and (min-width:560px){.sb-head{justify-content:flex-end;gap:clamp(18px,3vw,40px)}}" +
+  "@media (max-width:420px){.sb-nav{gap:12px}}" +
   "@media (max-width:599px){.sb-copy{flex-direction:column;align-items:flex-start}.sb-side{flex:none;width:100%;min-width:0}.sb-line{white-space:normal}}" +
   /* page */
   ".sb-page{padding:0 var(--sb-g)}" +
@@ -834,8 +852,8 @@ const CSS =
   ".sb-ptext{display:grid;gap:16px;justify-items:start}" +
   ".sb-credit{color:var(--sb-cobalt);padding-top:12px;border-top:1px solid var(--sb-line);min-width:min(100%,24ch)}" +
   ".sb-spec{position:relative;display:grid;place-items:center;aspect-ratio:7/5;border-radius:clamp(18px,2vw,28px);background-color:var(--sb-cobalt);background-image:radial-gradient(circle,rgba(122,139,246,.42) 0 3px,transparent 3.6px);background-size:27px 27px;background-position:center;padding:clamp(20px,4vw,56px);overflow:hidden}" +
-  "[data-reveal]{opacity:0;translate:0 24px;transition:opacity 1s var(--sb-ease),translate 1s var(--sb-ease)}" +
-  "[data-reveal].is-in{opacity:1;translate:0 0}" +
+  ".sb-root [data-sb-reveal]{opacity:0;translate:0 24px;transition:opacity 1s var(--sb-ease),translate 1s var(--sb-ease)}" +
+  ".sb-root [data-sb-reveal].is-in{opacity:1;translate:0 0}" +
   ".sb-project .sb-spec{opacity:0;translate:0 32px;transition:opacity 1s var(--sb-ease) .18s,translate 1s var(--sb-ease) .18s}" +
   ".sb-project.is-in .sb-spec{opacity:1;translate:0 0}" +
   /* checkout specimen */
@@ -865,8 +883,7 @@ const CSS =
   ".sb-plot svg{display:block;width:100%;height:100%;overflow:visible}" +
   ".sb-grid{stroke:rgba(244,245,250,.18);stroke-width:1;vector-effect:non-scaling-stroke}" +
   ".sb-area{fill:rgba(244,245,250,.12)}" +
-  ".sb-path{fill:none;stroke:var(--sb-white);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s var(--sb-ease) .3s}" +
-  ".sb-project.is-in .sb-path{stroke-dashoffset:0}" +
+  ".sb-path{fill:none;stroke:var(--sb-white);stroke-width:2.5;stroke-linecap:round}" +
   ".sb-scrub{stroke:rgba(244,245,250,.5);stroke-width:1;vector-effect:non-scaling-stroke}" +
   ".sb-dot{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--sb-white);box-shadow:0 0 0 4px rgba(244,245,250,.25);pointer-events:none}" +
   /* steps: each row unfolds and its switch turns on as it reaches the middle of the screen */
@@ -882,7 +899,7 @@ const CSS =
   "@media (max-width:719px){.sb-project,.sb-project.is-flip{grid-template-columns:minmax(0,1fr)}.sb-project.is-flip .sb-ptext{order:0}.sb-step{grid-template-columns:auto minmax(0,1fr)}.sb-num{display:none}.sb-step-d{grid-column:2}.sb-sw-s:nth-child(n+10){display:none}}" +
   /* contact */
   ".sb-contact{display:grid;justify-items:start;gap:clamp(20px,3vw,40px);padding:clamp(64px,8vw,128px) 0 clamp(56px,7vw,112px)}" +
-  ".sb-mail{font-family:var(--sb-display);font-weight:600;font-size:var(--sb-f4);line-height:1;letter-spacing:-.035em;white-space:nowrap;color:var(--sb-cobalt);padding-bottom:.06em;background:linear-gradient(currentColor,currentColor) left bottom/0 3px no-repeat;transition:background-size .5s var(--sb-ease),opacity 1s var(--sb-ease),translate 1s var(--sb-ease)}" +
+  ".sb-root .sb-mail{font-family:var(--sb-display);font-weight:600;font-size:var(--sb-f4);line-height:1;letter-spacing:-.035em;white-space:nowrap;color:var(--sb-cobalt);padding-bottom:.06em;background:linear-gradient(currentColor,currentColor) left bottom/0 3px no-repeat;transition:background-size .5s var(--sb-ease),opacity 1s var(--sb-ease),translate 1s var(--sb-ease)}" +
   ".sb-row{display:flex;gap:8px}" +
   ".sb-sw-s{width:30px;height:18px;border-radius:9px;margin:0}" +
   ".sb-sw-s .sb-sw-knob{left:3px;top:3px;width:12px;height:12px;translate:0 0;transition:translate .34s var(--sb-ease) calc(var(--i)*45ms + .2s)}" +
@@ -897,4 +914,4 @@ const CSS =
   ":where(.dark) .sb-root .sb-mail,:where(.dark) .sb-root .sb-num,:where(.dark) .sb-root .sb-credit{color:#8d9bff}" +
   ":where(.dark) .sb-root .sb-receipt{--sb-ink:#0d1030;--sb-soft:#4a4f72;--sb-line:rgba(13,16,48,.14)}" +
   ":where(.dark) .sb-root .sb-cta{color:#0d1030}" +
-  "@media (prefers-reduced-motion:reduce){.sb-in,[data-reveal],.sb-project .sb-spec,.sb-path,.sb-tick,.sb-paybtn,.sb-pay-l,.sb-sw-s,.sb-sw-s .sb-sw-knob,.sb-mail{transition:none!important}.sb-pay-spin{animation:none}}"
+  "@media (prefers-reduced-motion:reduce){.sb-in,.sb-root [data-sb-reveal],.sb-project .sb-spec,.sb-tick,.sb-paybtn,.sb-pay-l,.sb-sw-s,.sb-sw-s .sb-sw-knob,.sb-root .sb-mail{transition:none!important}.sb-pay-spin{animation:none}}"

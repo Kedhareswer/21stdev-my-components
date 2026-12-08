@@ -67,11 +67,10 @@ for (const m of body.matchAll(/(?<=^|[{}"])\s*([^{}"+]+?)\s*\{/g)) {
   const sel = m[1].trim()
   if (sel.startsWith("@") || /^(from|to|\d)/.test(sel)) continue
   rules++
-  assert.ok(sel.split(/,(?![^(]*\))/).every((x) => /^(\.sb-|:where\(\.dark\) \.sb-|\[data-reveal\])/.test(x.trim())), "unscoped selector: " + sel)
+  assert.ok(sel.split(/,(?![^(]*\))/).every((x) => /^(\.sb-|:where\(\.dark\) \.sb-)/.test(x.trim())), "unscoped selector: " + sel)
 }
 assert.ok(rules >= 80, "the scope check saw real rules, saw " + rules)
-// [data-reveal] rules only ever match inside the component (the attribute is ours), but keep them few
-assert.ok((body.match(/^\s*\[data-reveal\]|"\[data-reveal\]/gm) || []).length <= 2, "bare [data-reveal] rules stay at two")
+assert.doesNotMatch(src, /data-reveal/, "reveal hooks use our own attribute (data-reveal is used by other libraries)")
 
 // ---- type scale and eyebrows -----------------------------------------------
 const sizes = new Set([...css.matchAll(/font-size:([^;}]+)/g)].map((m) => m[1]))
@@ -142,6 +141,7 @@ assert.equal(stepProgress(900, 900), 0, "a step below the fold is off")
 assert.equal(stepProgress(400, 900), 1, "a step past the middle is on")
 assert.match(src, /if \(Math\.abs\(next - target\) < 0\.002\) next = target/, "step damping snaps home instead of stalling short of 1")
 assert.match(src, /const waving = !still && clock < waveAt \+ 2/, "relayouts during the opening wave keep its timing")
+assert.match(src, /<rect x="0" y="0" width=\{X\(reach\.current\) \+ 1\.5\}/, "the chart line is drawn up to the dot, never behind or ahead of it")
 assert.match(src, /armed=\{fontsOk\}/, "the board waits for the web fonts, so its quiet zones never jump")
 
 // ---- copy -----------------------------------------------------------------
