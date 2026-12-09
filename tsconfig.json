@@ -36,6 +36,7 @@
       "@/components/ui/shutter-roll-template": ["./components/shutter-roll-template/shutter-roll-template.tsx"],
       "@/components/ui/deck-rack-add-to-cart": ["./components/deck-rack-add-to-cart/deck-rack-add-to-cart.tsx"],
       "@/components/ui/flipboard-checkout-counter": ["./components/flipboard-checkout-counter/flipboard-checkout-counter.tsx"],
+      "@/components/ui/film-ridge-gallery-hero": ["./components/film-ridge-gallery-hero/film-ridge-gallery-hero.tsx"],
       "@/components/ui/sketch-city-hero": ["./components/sketch-city-hero/sketch-city-hero.tsx"],
       "@/components/ui/cloud-ledge-hero": ["./components/cloud-ledge-hero/cloud-ledge-hero.tsx"],
       "@/components/ui/featured-cities-carousel": ["./components/featured-cities-carousel/featured-cities-carousel.tsx"],
