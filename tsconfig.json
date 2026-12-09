@@ -184,6 +184,7 @@
       "@/components/ui/lunar-boarding-pass": ["./components/lunar-boarding-pass/lunar-boarding-pass.tsx"],
       "@/components/ui/shutter-glyph-footer": ["./components/shutter-glyph-footer/shutter-glyph-footer.tsx"],
       "@/components/ui/kiln-wordmark-footer": ["./components/kiln-wordmark-footer/kiln-wordmark-footer.tsx"],
+      "@/components/ui/marker-wordmark-footer": ["./components/marker-wordmark-footer/marker-wordmark-footer.tsx"],
       "@/components/ui/starburst-thanks-footer": ["./components/starburst-thanks-footer/starburst-thanks-footer.tsx"],
       "@/components/ui/isoline-bloom": ["./components/isoline-bloom/isoline-bloom.tsx"],
       "@/components/ui/ink-orbit-testimonials": ["./components/ink-orbit-testimonials/ink-orbit-testimonials.tsx"],
