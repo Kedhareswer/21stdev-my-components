@@ -732,10 +732,10 @@ export default function SwitchboardFolioTemplate({
             </span>
           </h1>
           <div className="sb-side" data-quiet>
-            <p className="sb-lede sb-in" style={{ "--d": "1.85s" } as React.CSSProperties}>
+            <p className="sb-lede sb-in" style={{ "--d": "1.3s" } as React.CSSProperties}>
               I design and build product interfaces where motion and finish do the explaining, for Client 1, Client 2 and Client 3.
             </p>
-            <a className="sb-cta sb-in" href={mail} style={{ "--d": "2.15s" } as React.CSSProperties}>
+            <a className="sb-cta sb-in" href={mail} style={{ "--d": "1.5s" } as React.CSSProperties}>
               Start a project
             </a>
           </div>
