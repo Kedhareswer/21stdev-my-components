@@ -195,6 +195,7 @@
       "@/components/ui/focus-pull-carousel": ["./components/focus-pull-carousel/focus-pull-carousel.tsx"],
       "@/components/ui/arc-card-carousel": ["./components/arc-card-carousel/arc-card-carousel.tsx"],
       "@/components/ui/lightwell-case-orbit": ["./components/lightwell-case-orbit/lightwell-case-orbit.tsx"],
+      "@/components/ui/stamp-feed-diary": ["./components/stamp-feed-diary/stamp-feed-diary.tsx"],
       "@/components/ui/dish-orbit-carousel": ["./components/dish-orbit-carousel/dish-orbit-carousel.tsx"],
       "@/components/ui/aperture-carousel": ["./components/aperture-carousel/aperture-carousel.tsx"],
       "@/components/ui/index-list-carousel": ["./components/index-list-carousel/index-list-carousel.tsx"],
@@ -360,6 +361,7 @@
       "@/components/ui/hanging-glass-gallery": ["./components/hanging-glass-gallery/hanging-glass-gallery.tsx"],
       "@/components/ui/dusk-crt-auth": ["./components/dusk-crt-auth/dusk-crt-auth.tsx"],
       "@/components/ui/reading-morph-card": ["./components/reading-morph-card/reading-morph-card.tsx"],
+      "@/components/ui/tuck-pile-footer": ["./components/tuck-pile-footer/tuck-pile-footer.tsx"],
     }
   },
   "include": ["components", "dev", "vite.config.ts"]
