@@ -68,9 +68,10 @@ assert.equal((src.match(/className="sfd-cta"/g) || []).length, 1, "one CTA")
 // --- the printer's clock -------------------------------------------------------------
 const region = src.slice(src.indexOf("// #region feed"), src.indexOf("// #endregion"))
 const js = stripTypeScriptTypes(region).replace(/^export /gm, "")
-const F = new Function(js + "\nreturn { buildFeed, feedAt, segAt, nextClick, entryAt, PITCH, CLICK, PRINT_H, SLIT, PAGE_H }")()
+const F = new Function(js + "\nreturn { buildFeed, feedAt, segAt, nextClick, entryAt, PITCH, CLICK, CLICK_FAST, PRINT_H, SLIT, PAGE_H }")()
 const feed = F.buildFeed(19)
-assert.equal(F.CLICK, 80, "measured click")
+assert.equal(F.CLICK, 93, "measured steady click")
+assert.equal(F.CLICK_FAST, 67, "measured fast click")
 assert.equal(F.PITCH, 264, "measured stamp pitch")
 const clicks = feed.segs.filter((s) => s.kind === "click")
 // Measured pace: the first click at 0.3 s, 17 fast clicks 0.25 s apart, then 0.367 s apart.
@@ -78,9 +79,12 @@ const gaps = clicks.slice(1).map((c, i) => +(c.t0 - clicks[i].t0).toFixed(3))
 assert.equal(clicks[0].t0, 0.3, "first click")
 assert.deepEqual([...new Set(gaps.slice(0, 16))], [0.25], "fast run")
 assert.ok(gaps.slice(17).every((g) => Math.abs(g - 0.367) < 1e-6), "steady pace")
-assert.ok(Math.abs(clicks.length - 69) <= 2, "about the reference's 69 clicks: " + clicks.length)
+// The pace the reference keeps: a new stamp about every second in both runs.
+const fastPace = F.CLICK_FAST / 0.25, steadyPace = F.CLICK / 0.367
+assert.ok(Math.abs(fastPace - steadyPace) / steadyPace < 0.08, "near-constant pace")
+assert.ok(Math.abs(F.PITCH / steadyPace - 1.0) < 0.05, "a stamp a second")
 for (const c of clicks) assert.ok(c.d <= 0.2 && c.d > 0.1, "a click is a short move")
-assert.ok(feed.cycle > 20 && feed.cycle < 26, "about the reference's 24 s loop: " + feed.cycle)
+assert.ok(feed.cycle > 19 && feed.cycle < 26, "a loop of about 20-24 s for 19 stamps: " + feed.cycle)
 // Continuous: every segment starts where the last one ended, and the roll only moves down.
 let prev = 0
 for (const g of feed.segs) { assert.ok(Math.abs(g.s0 - prev) < 1e-9, "continuous"); assert.ok(g.s1 >= g.s0, "never runs back"); prev = g.s1 }

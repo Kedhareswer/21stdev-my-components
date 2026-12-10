@@ -148,8 +148,12 @@ export const SLIT = 47
 export const PRINT_H = 230
 /** One stamp plus the gap to the next one. */
 export const PITCH = 264
-/** One ratchet click; clicks are not locked to the stamps (a stamp takes 3.3 clicks). */
-export const CLICK = 80
+/**
+ * Ratchet clicks. The strip keeps a near-constant pace of about 265 units/s, so a new stamp
+ * shows every second: short clicks while the roll runs fast, longer ones at the steady pace.
+ */
+export const CLICK_FAST = 67
+export const CLICK = 93
 
 export type Seg = { t0: number; d: number; s0: number; s1: number; kind: "click" | "out" }
 export type Feed = { segs: Seg[]; cycle: number; end: number }
@@ -157,8 +161,8 @@ export type Feed = { segs: Seg[]; cycle: number; end: number }
 /**
  * The printer's clock, measured from the reference at 30 fps by tracking the warm sepia
  * of the stamps row by row. The first stamp peeks out of the slot; at 0.3 s the roll
- * starts clicking fast (one 80-unit click every 0.25 s, 17 clicks), then settles
- * into its steady pace of one click every 0.367 s. It keeps clicking until the last stamp
+ * starts clicking fast (a 67-unit click every 0.25 s, 17 clicks), then settles into
+ * its steady pace (a 93-unit click every 0.367 s); either way a new stamp shows every second. It keeps clicking until the last stamp
  * has left the foot of the page, holds the empty page for a beat, and starts a new roll.
  * `pageH` is the dark page's height in reference units, so the roll always clears it.
  */
@@ -173,7 +177,7 @@ export function buildFeed(n: number, pageH: number = PAGE_H): Feed {
   }
   // The first stamp eases into its peek (the page is empty at the wrap), then the clicks.
   add(0, 0.3, 34, "out")
-  for (let i = 0; i < 17; i++) add(0.3 + 0.25 * i, 0.19, CLICK, "click")
+  for (let i = 0; i < 17; i++) add(0.3 + 0.25 * i, 0.19, CLICK_FAST, "click")
   let tc = 4.633
   const lastTop = () => s - (n - 1) * PITCH - PRINT_H
   // Keep clicking until the last stamp has left the foot of the page.

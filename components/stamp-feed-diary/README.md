@@ -6,8 +6,9 @@ A spiral-bound diary spread that prints its photographs. The left page is cream 
 
 The printer's clock is measured from a 24-second reference loop at 30 fps, by tracking the stamps row by row:
 - the first stamp peeks out of the slot, and at 0.3 s the roll starts clicking;
-- it runs fast for 17 clicks (one every 0.25 s), then settles into one click every 0.367 s;
-- each click is a cosine-eased move of 0.19–0.2 s, and the clicks are not locked to the stamps (one stamp takes about 3.3 clicks);
+- it runs fast for 17 short clicks (one every 0.25 s), then settles into longer clicks, one every 0.367 s;
+- the strip keeps a near-constant pace either way, so a new stamp shows every second;
+- each click is a cosine-eased move of 0.19–0.2 s.
 - the roll keeps clicking until the last stamp has left the foot of the page, holds the empty page for a beat, and starts again.
 
 ```tsx
