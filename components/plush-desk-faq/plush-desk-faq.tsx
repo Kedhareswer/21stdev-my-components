@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as RKeyboardEvent, type ReactNode } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent as RKeyboardEvent, type ReactNode } from "react"
 
 /**
  * PlushDeskFaq
@@ -96,6 +96,11 @@ export function listHeight(rows: number[], gap: number, tallestAnswer: number) {
   return rows.reduce((s, h) => s + h, 0) + gap * (rows.length - 1) + tallestAnswer
 }
 
+/** Top of the wide card: centred while closed, but never so low that the tallest answer pushes it within 12px of the bottom. */
+export function cardTop(frame: number, closed: number, tallestAnswer: number) {
+  return Math.round(Math.max(12, Math.min((frame - closed) / 2, frame - 12 - closed - tallestAnswer)))
+}
+
 /** Exponential damping toward a target: frame-rate independent (tau in seconds). */
 export function damp(cur: number, target: number, tau: number, dt: number) {
   return target + (cur - target) * Math.exp(-dt / tau)
@@ -114,13 +119,19 @@ export function splitEmail(text: string, email: string) {
 // #endregion
 
 // Mascot frames: a full base frame plus the two upper strips that change (desk, chair and mug are pixel-identical).
+const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect
+const MASCOT_GAP = 24
 const ART_W = 497
 const ART_H = 580
 const STRIP_H = 332
 
 const CSS =
+  // metric-matched fallbacks (widths and ascent/descent measured against the web fonts at title and row sizes;
+  // Newsreader's optical sizes make it 91-95% of Georgia between 24 and 44px), so the font swap moves nothing
+  "@font-face{font-family:'pdf-newsreader-fb';src:local('Georgia');size-adjust:93.5%;ascent-override:78.07%;descent-override:28.88%;line-gap-override:0%}" +
+  "@font-face{font-family:'pdf-figtree-fb';src:local('Arial');size-adjust:101.53%;ascent-override:93.57%;descent-override:24.62%;line-gap-override:0%}" +
   ".pdf-root{position:relative;box-sizing:border-box;width:100%;overflow:hidden;isolation:isolate;container-type:size;container-name:pdf;" +
-  "font-family:Figtree,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;text-align:left}" +
+  "font-family:Figtree,'pdf-figtree-fb',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;text-align:left}" +
   ".pdf-root *,.pdf-root *::before,.pdf-root *::after{box-sizing:border-box}" +
   ".pdf-fur{position:absolute;inset:-32px;background-repeat:repeat;background-size:560px 560px;background-position:center;" +
   "transform:translate3d(calc(var(--px,0) * -14px),calc(var(--py,0) * -10px),0)}" +
@@ -129,16 +140,16 @@ const CSS =
   ".pdf-shade{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 50%,rgba(10,30,110,0) 55%,rgba(10,30,110,.22) 100%)}" +
   ".pdf-panel{position:absolute;left:50%;top:50%;width:min(1050px,calc(100% - 2 * clamp(20px,6.25cqw,110px)));background:#ffffff;color:#14172a;" +
   "translate:-50% -50%;display:grid;grid-template-columns:minmax(0,419fr) minmax(0,467fr);" +
-  "padding:clamp(28px,6cqh,66px) clamp(28px,5.2cqw,73px) clamp(28px,6cqh,66px) clamp(28px,6.5cqw,91px);" +
+  "padding:clamp(28px,8cqh,66px) clamp(28px,5.2cqw,73px) clamp(28px,8cqh,66px) clamp(28px,6.5cqw,91px);" +
   "box-shadow:0 1px 0 rgba(255,255,255,.4),0 28px 60px -28px rgba(6,22,92,.55),0 10px 22px -14px rgba(6,22,92,.35)}" +
-  ".pdf-left{display:flex;flex-direction:column;justify-content:space-between;min-width:0;padding-right:clamp(16px,3cqw,48px)}" +
-  ".pdf-h{margin:0;font-family:Newsreader,'Iowan Old Style','Palatino Linotype',Georgia,serif;font-weight:400;" +
-  "font-size:clamp(28px,3.3cqw,44px);line-height:1.04;letter-spacing:-.022em;color:#14172a}" +
-  ".pdf-line{display:block;overflow:hidden;padding-bottom:.12em;margin-bottom:-.12em}" +
+  ".pdf-left{display:flex;flex-direction:column;justify-content:space-between;align-self:start;min-width:0;padding-right:clamp(16px,3cqw,48px)}" +
+  ".pdf-h{margin:0;font-family:Newsreader,'pdf-newsreader-fb','Iowan Old Style','Palatino Linotype',Georgia,serif;font-weight:400;" +
+  "font-size:clamp(28px,3.3cqw,44px);line-height:1.04;letter-spacing:-.022em;color:#14172a;padding-top:.18em}" +
+  ".pdf-line{display:block;overflow:hidden;padding:.14em 0 .12em;margin:-.14em 0 -.12em}" +
   ".pdf-line>span{display:block;translate:0 125%;transition:translate .9s cubic-bezier(.22,1,.36,1) var(--d,0s)}" +
   ".pdf-line.is-accent{color:#1f4fd6}" +
   ".pdf-root.is-in .pdf-line>span{translate:0 0}" +
-  ".pdf-mascot{position:relative;width:min(100%,clamp(220px,25cqw,300px));aspect-ratio:497/580;margin-top:24px;" +
+  ".pdf-mascot{position:relative;width:min(100%,clamp(196px,19cqw,240px),var(--mw,9999px));aspect-ratio:497/580;margin-top:24px;flex:none;" +
   "opacity:0;translate:0 18px;transition:opacity .8s ease .7s,translate .9s cubic-bezier(.22,1,.36,1) .7s}" +
   ".pdf-root.is-in .pdf-mascot{opacity:1;translate:0 0}" +
   ".pdf-bob{position:absolute;inset:0;transform-origin:50% 100%}" +
@@ -179,6 +190,10 @@ const CSS =
   ".pdf-at a:focus-visible{outline:2px solid #1f4fd6;outline-offset:2px;border-radius:3px}" +
   ".pdf-panel{opacity:0;transition:opacity .45s ease,translate .9s cubic-bezier(.22,1,.36,1);translate:-50% calc(-50% + 22px)}" +
   ".pdf-root.is-in .pdf-panel{opacity:1;translate:-50% -50%}" +
+  // wide frames anchor the card at a measured top; the query (not a class set after measuring) owns the translate,
+  // so anchoring never starts a translate transition
+  "@container pdf (min-width:760px) and (min-height:521px){" +
+  ".pdf-panel{top:var(--pt,12px);translate:-50% 22px}.pdf-root.is-in .pdf-panel{translate:-50% 0}}" +
   "@container pdf (max-width:759px) and (min-height:521px){" +
   ".pdf-panel{width:calc(100% - 24px);grid-template-columns:minmax(0,1fr);padding:22px 16px 18px}" +
   ".pdf-left{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:12px;padding:0 0 18px 2px}" +
@@ -229,6 +244,9 @@ export default function PlushDeskFaq({
   const [wave, setWave] = useState(false)
   const [inView, setInView] = useState(false)
   const [lh, setLh] = useState(0)
+  const [ch, setCh] = useState(0)
+  const [pt, setPt] = useState(null as number | null)
+  const [mw, setMw] = useState(0)
   const [bump, setBump] = useState(0)
   const waveTimer = useRef(0)
   const mood = moodFor({ wave, hover })
@@ -279,8 +297,9 @@ export default function PlushDeskFaq({
     }
   }, [])
 
-  // the list reserves room for its tallest answer, so the card never changes size
-  useEffect(() => {
+  // the list reserves room for its tallest answer, so the card never changes size.
+  // measured before paint: measuring after it would slide the card in from its unanchored spot on a cold load
+  useIsoLayoutEffect(() => {
     const root = rootRef.current
     const list = listRef.current
     if (!root || !list) return
@@ -289,8 +308,30 @@ export default function PlushDeskFaq({
       const answers = [...list.querySelectorAll(".pdf-at")].map((p) => (p as HTMLElement).offsetHeight)
       const li = list.children
       const gap = li.length > 1 ? (li[1] as HTMLElement).offsetTop - ((li[0] as HTMLElement).offsetTop + (li[0] as HTMLElement).offsetHeight) : 0
-      const next = Math.ceil(listHeight(rows, gap, answers.length ? Math.max(...answers) : 0)) + 2 * rows.length
-      setLh((cur) => (Math.abs(cur - next) > 0.5 ? next : cur))
+      const tallest = answers.length ? Math.max(...answers) : 0
+      const borders = 2 * rows.length
+      const wide = root.clientWidth >= 760 && root.clientHeight > 520
+      if (wide) {
+        // wide: the closed card is centred like the reference; an open answer grows its bottom edge into the fur
+        // fractional sizes: the mascot column must end exactly on the closed list's last row
+        const qs = [...list.querySelectorAll(".pdf-q")].map((e) => e.getBoundingClientRect().height)
+        const r0 = li[0].getBoundingClientRect()
+        const g = li.length > 1 ? li[1].getBoundingClientRect().top - r0.bottom : 0
+        const inner = listHeight(qs, g, 0) + borders
+        const h2 = (root.querySelector(".pdf-h") as HTMLElement).getBoundingClientRect().height
+        setMw(Math.floor(((inner - h2 - MASCOT_GAP) * ART_W) / ART_H))
+        const top = cardTop(root.clientHeight, 2 * list.offsetTop + inner, tallest)
+        setLh(0)
+        setCh((cur) => (Math.abs(cur - inner) > 0.25 ? inner : cur))
+        setPt((cur) => (cur !== null && Math.abs(cur - top) < 0.5 ? cur : top))
+      } else {
+        // phone and short frames: the list reserves its tallest answer, so the card never changes size
+        const next = Math.ceil(listHeight(rows, gap, tallest)) + borders
+        setLh((cur) => (Math.abs(cur - next) > 0.5 ? next : cur))
+        setCh(0)
+        setPt(null)
+        setMw(0)
+      }
     }
     measure()
     const ro = new ResizeObserver(measure)
@@ -395,8 +436,12 @@ export default function PlushDeskFaq({
       <div className="pdf-sheen" aria-hidden="true" />
       <div className="pdf-shade" aria-hidden="true" />
 
-      <section className="pdf-panel" aria-labelledby="pdf-title">
-        <div className="pdf-left">
+      <section
+        className="pdf-panel"
+        aria-labelledby="pdf-title"
+        style={pt !== null ? ({ "--pt": pt + "px" } as CSSProperties) : undefined}
+      >
+        <div className="pdf-left" style={ch ? { height: ch + "px" } : undefined}>
           <h2 id="pdf-title" className="pdf-h">
             <span className="pdf-line" style={{ "--d": ".42s" } as CSSProperties}>
               <span>{title[0]}</span>
@@ -405,7 +450,7 @@ export default function PlushDeskFaq({
               <span>{title[1]}</span>
             </span>
           </h2>
-          <div className="pdf-mascot" aria-hidden="true">
+          <div className="pdf-mascot" aria-hidden="true" style={mw ? ({ "--mw": mw + "px" } as CSSProperties) : undefined}>
             <div className="pdf-bob" data-b={bump ? (bump % 2 ? "a" : "b") : undefined}>
               <img className="pdf-img" src={M0} width={ART_W} height={ART_H} alt="" draggable={false} style={{ maxWidth: "none" }} />
               <img className="pdf-img pdf-strip is-1" src={M1} width={ART_W} height={STRIP_H} alt="" draggable={false} style={{ maxWidth: "none" }} />

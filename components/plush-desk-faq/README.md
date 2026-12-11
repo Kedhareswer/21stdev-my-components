@@ -14,8 +14,11 @@ doubts.
 - **Accordion**: one question opens at a time. The row grows on a 0.72 s
   in-out height transition and the plus turns into a minus. The answer rises
   in 0.26 s after the row starts opening; when you switch questions, the old
-  answer fades out before its row closes. The card never changes size: the
-  list keeps room for its tallest answer, so the rows below never jump.
+  answer fades out before its row closes. On wide layouts the closed card is
+  centred with equal padding above and below, like the reference; opening an
+  answer grows only its bottom edge into the fur, so the clicked row, the rows
+  above it, the headline and the mascot never move. On phones and short frames
+  the list keeps room for its tallest answer, so the card never changes size.
 - **Mascot poses**: at rest it looks out at you. While the pointer is on the
   list, or focus is in it, it turns to the questions. Opening an answer makes
   it wave for about 1.3 s. Poses cut like sprite frames under a small squash
@@ -62,8 +65,13 @@ doubts.
 - The art was generated for this piece (an original plush character) and the
   fur colour was matched to the reference's blue.
 - Fonts: Newsreader (headline) and Figtree (text) from Google Fonts, added
-  once to `<head>`. Without them it falls back to Georgia and the system sans.
+  once to `<head>`. Until they load (or without them) it uses Georgia and Arial
+  faces resized to the web fonts' metrics, so the swap moves nothing (measured:
+  0 layout shift on a cold Slow 4G load at 390 and 1440 px).
+- The card's size is measured before first paint, so on a slow load it never
+  slides in from the wrong place.
 - The palette is fixed on the root (white card, ink `#14172a`, accent
   `#1f4fd6`), so a dark host page doesn't change it.
-- At 2× pixel density the mascot draws at about 1.2 device px per source px,
-  so its fur is slightly soft on retina screens.
+- The mascot draws at 240 css px at most, so even at 2× pixel density it is
+  shown at about its source resolution (497 px). The fur tile is 560 px drawn
+  at 560 css px, so it is soft at 2×; the fur's own texture hides that.
