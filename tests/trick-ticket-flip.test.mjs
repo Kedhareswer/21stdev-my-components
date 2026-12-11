@@ -11,7 +11,10 @@ const demo = readFileSync(new URL("demo.tsx", dir), "utf8")
 const readme = readFileSync(new URL("README.md", dir), "utf8")
 
 // ---------- install safety ----------
-assert.deepEqual(readdirSync(dir).sort(), ["README.md", "demo.tsx", slug + ".tsx"].sort(), "folder holds only the publishable files")
+assert.deepEqual(readdirSync(dir).sort(), ["README.md", "demo-compact.tsx", "demo.tsx", slug + ".tsx"].sort(), "folder holds only the publishable files")
+const compact = readFileSync(new URL("demo-compact.tsx", dir), "utf8")
+assert.match(compact, /from "@\/components\/ui\/trick-ticket-flip"/, "compact demo imports the installed path")
+assert.match(compact, /height="420px"/, "compact demo fits 21st's 674x420 preview frame")
 const imports = [...src.matchAll(/^import .*?from ["']([^"']+)["']/gm)].map((m) => m[1])
 assert.deepEqual(imports, ["react"], "React only")
 const ts = readFileSync(new URL("../tsconfig.json", import.meta.url), "utf8")
