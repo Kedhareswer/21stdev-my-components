@@ -65,11 +65,17 @@ export const REST = 4
 /** The quote cell's doodle (a moon and stars). */
 export const QUOTE = 3
 
-/** Which doodle the sky shows: keyboard focus wins over the pointer, else the resting one. */
-export function activeDoodle(hover: number | null, focus: number | null): number {
+/** Which doodle the sky shows: keyboard focus wins over the pointer, else the idle one (resting, or the touch cycle). */
+export function activeDoodle(hover: number | null, focus: number | null, idle: number = REST): number {
   if (focus != null) return focus
   if (hover != null) return hover
-  return REST
+  return idle
+}
+
+/** Touch screens cannot hover, so the sky cycles: rest, then each cell's doodle, every CYCLE seconds. */
+export const CYCLE = 3.4
+export function nextIdle(i: number): number {
+  return (i + 1) % (REST + 1)
 }
 
 /** Seconds: the outgoing doodle is erased in ERASE, the incoming one starts after it. */
@@ -255,6 +261,7 @@ export default function SkyDoodleFooter({
   const [intro, setIntro] = useState(true)
   const [hover, setHover] = useState(null as number | null)
   const [focus, setFocus] = useState(null as number | null)
+  const [idle, setIdle] = useState(REST)
 
   // build in once a fifth of the footer is on screen
   useEffect(() => {
@@ -284,7 +291,24 @@ export default function SkyDoodleFooter({
     }
   }, [])
 
-  const on = activeDoodle(hover, focus)
+  // touch only: cycle the doodles while the footer is on screen
+  useEffect(() => {
+    const el = root.current
+    if (!el || !inView || typeof IntersectionObserver === "undefined") return
+    if (!window.matchMedia("(hover: none)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    let t = 0
+    const io = new IntersectionObserver((es) => {
+      window.clearInterval(t)
+      if (es.some((e) => e.isIntersecting)) t = window.setInterval(() => setIdle(nextIdle), CYCLE * 1000)
+    })
+    io.observe(el)
+    return () => {
+      io.disconnect()
+      window.clearInterval(t)
+    }
+  }, [inView])
+
+  const on = activeDoodle(hover, focus, idle)
   const hot = focus ?? hover
   const enter = (i: number) => (e: RPointerEvent) => {
     if (e.pointerType === "mouse") setHover(i)

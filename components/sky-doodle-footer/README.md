@@ -2,7 +2,7 @@
 
 A blue-sky closing footer. A big condensed line and a handwritten sub-line sit on the left. A boy and his scruffy dog sit on a grass ridge on the right, looking up. A cream tab of links rises out of the bottom edge.
 
-The bold idea is in the sky. Point at a link cell (or tab to it) and a chalk-line doodle draws itself where the two of them are looking: a pencil loop for Work, a paper plane for Components, a hot-air balloon for Clients, a moon for the quote. Move on and it rubs itself out before the next one starts. With no cell active, a cloud and two birds rest there.
+The bold idea is in the sky. Point at a link cell (or tab to it) and a chalk-line doodle draws itself where the two of them are looking: a pencil loop for Work, a paper plane for Components, a hot-air balloon for Clients, a moon for the quote. Move on and it rubs itself out before the next one starts. With no cell active, a cloud and two birds rest there. On touch screens, which cannot hover, the sky cycles through the doodles every 3.4 s while the footer is on screen.
 
 ## Usage
 
