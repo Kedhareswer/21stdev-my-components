@@ -361,7 +361,8 @@
       "@/components/ui/dusk-crt-auth": ["./components/dusk-crt-auth/dusk-crt-auth.tsx"],
       "@/components/ui/reading-morph-card": ["./components/reading-morph-card/reading-morph-card.tsx"],
       "@/components/ui/tuck-pile-footer": ["./components/tuck-pile-footer/tuck-pile-footer.tsx"],
-      "@/components/ui/gust-signpost-hero": ["./components/gust-signpost-hero/gust-signpost-hero.tsx"]
+      "@/components/ui/gust-signpost-hero": ["./components/gust-signpost-hero/gust-signpost-hero.tsx"],
+      "@/components/ui/sky-doodle-footer": ["./components/sky-doodle-footer/sky-doodle-footer.tsx"]
     }
   },
   "include": ["components", "dev", "vite.config.ts"]
