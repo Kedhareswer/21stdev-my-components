@@ -30,7 +30,6 @@
       "@/components/ui/point-bust-template": ["./components/point-bust-template/point-bust-template.tsx"],
       "@/components/ui/tessel-desk-template": ["./components/tessel-desk-template/tessel-desk-template.tsx"],
       "@/components/ui/switchboard-folio-template": ["./components/switchboard-folio-template/switchboard-folio-template.tsx"],
-      "@/components/ui/dot-vortex-hero": ["./components/dot-vortex-hero/dot-vortex-hero.tsx"],
       "@/components/ui/vale-waitlist-footer": ["./components/vale-waitlist-footer/vale-waitlist-footer.tsx"],
       "@/components/ui/tessera-vista-hero": ["./components/tessera-vista-hero/tessera-vista-hero.tsx"],
       "@/components/ui/shutter-roll-template": ["./components/shutter-roll-template/shutter-roll-template.tsx"],
@@ -195,7 +194,6 @@
       "@/components/ui/focus-pull-carousel": ["./components/focus-pull-carousel/focus-pull-carousel.tsx"],
       "@/components/ui/arc-card-carousel": ["./components/arc-card-carousel/arc-card-carousel.tsx"],
       "@/components/ui/lightwell-case-orbit": ["./components/lightwell-case-orbit/lightwell-case-orbit.tsx"],
-      "@/components/ui/stamp-feed-diary": ["./components/stamp-feed-diary/stamp-feed-diary.tsx"],
       "@/components/ui/dish-orbit-carousel": ["./components/dish-orbit-carousel/dish-orbit-carousel.tsx"],
       "@/components/ui/aperture-carousel": ["./components/aperture-carousel/aperture-carousel.tsx"],
       "@/components/ui/index-list-carousel": ["./components/index-list-carousel/index-list-carousel.tsx"],
@@ -363,7 +361,7 @@
       "@/components/ui/dusk-crt-auth": ["./components/dusk-crt-auth/dusk-crt-auth.tsx"],
       "@/components/ui/reading-morph-card": ["./components/reading-morph-card/reading-morph-card.tsx"],
       "@/components/ui/tuck-pile-footer": ["./components/tuck-pile-footer/tuck-pile-footer.tsx"],
-      "@/components/ui/gust-signpost-hero": ["./components/gust-signpost-hero/gust-signpost-hero.tsx"],
+      "@/components/ui/gust-signpost-hero": ["./components/gust-signpost-hero/gust-signpost-hero.tsx"]
     }
   },
   "include": ["components", "dev", "vite.config.ts"]
