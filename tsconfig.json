@@ -14,6 +14,7 @@
     /* tsc cannot expand a wildcard twice, so each component gets one line here.
        Vite resolves the same imports by pattern — see vite.config.ts. */
     "paths": {
+      "@/components/ui/beamwell-saas-template": ["./components/beamwell-saas-template/beamwell-saas-template.tsx"],
       "@/components/ui/bunkum-wordmark-hero": ["./components/bunkum-wordmark-hero/bunkum-wordmark-hero.tsx"],
       "@/components/ui/scrap-wall-archive": ["./components/scrap-wall-archive/scrap-wall-archive.tsx"],
       "@/components/ui/weird-brief-cta": ["./components/weird-brief-cta/weird-brief-cta.tsx"],
