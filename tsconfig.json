@@ -31,6 +31,7 @@
       "@/components/ui/point-bust-template": ["./components/point-bust-template/point-bust-template.tsx"],
       "@/components/ui/tessel-desk-template": ["./components/tessel-desk-template/tessel-desk-template.tsx"],
       "@/components/ui/switchboard-folio-template": ["./components/switchboard-folio-template/switchboard-folio-template.tsx"],
+      "@/components/ui/peelback-folio-template": ["./components/peelback-folio-template/peelback-folio-template.tsx"],
       "@/components/ui/vale-waitlist-footer": ["./components/vale-waitlist-footer/vale-waitlist-footer.tsx"],
       "@/components/ui/tessera-vista-hero": ["./components/tessera-vista-hero/tessera-vista-hero.tsx"],
       "@/components/ui/shutter-roll-template": ["./components/shutter-roll-template/shutter-roll-template.tsx"],
