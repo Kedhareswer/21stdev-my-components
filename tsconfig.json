@@ -365,7 +365,8 @@
       "@/components/ui/sky-doodle-footer": ["./components/sky-doodle-footer/sky-doodle-footer.tsx"],
       "@/components/ui/phone-case-bloom": ["./components/phone-case-bloom/phone-case-bloom.tsx"],
       "@/components/ui/waypoint-onboarding": ["./components/waypoint-onboarding/waypoint-onboarding.tsx"],
-      "@/components/ui/trick-ticket-flip": ["./components/trick-ticket-flip/trick-ticket-flip.tsx"]
+      "@/components/ui/trick-ticket-flip": ["./components/trick-ticket-flip/trick-ticket-flip.tsx"],
+      "@/components/ui/roast-sticker-template": ["./components/roast-sticker-template/roast-sticker-template.tsx"]
     }
   },
   "include": ["components", "dev", "vite.config.ts"]
