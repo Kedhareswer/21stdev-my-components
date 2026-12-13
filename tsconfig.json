@@ -14,7 +14,6 @@
     /* tsc cannot expand a wildcard twice, so each component gets one line here.
        Vite resolves the same imports by pattern — see vite.config.ts. */
     "paths": {
-      "@/components/ui/beamwell-saas-template": ["./components/beamwell-saas-template/beamwell-saas-template.tsx"],
       "@/components/ui/bunkum-wordmark-hero": ["./components/bunkum-wordmark-hero/bunkum-wordmark-hero.tsx"],
       "@/components/ui/scrap-wall-archive": ["./components/scrap-wall-archive/scrap-wall-archive.tsx"],
       "@/components/ui/weird-brief-cta": ["./components/weird-brief-cta/weird-brief-cta.tsx"],
@@ -32,6 +31,11 @@
       "@/components/ui/tessel-desk-template": ["./components/tessel-desk-template/tessel-desk-template.tsx"],
       "@/components/ui/switchboard-folio-template": ["./components/switchboard-folio-template/switchboard-folio-template.tsx"],
       "@/components/ui/peelback-folio-template": ["./components/peelback-folio-template/peelback-folio-template.tsx"],
+      "@/components/ui/pomo-kit": ["./components/pomo-kit/pomo-kit.tsx"],
+      "@/components/ui/pomo-onboarding": ["./components/pomo-onboarding/pomo-onboarding.tsx"],
+      "@/components/ui/pomo-assistant-app-template": ["./components/pomo-assistant-app-template/pomo-assistant-app-template.tsx"],
+      "@/components/ui/pomo-saas-landing-template": ["./components/pomo-saas-landing-template/pomo-saas-landing-template.tsx"],
+      "@/components/ui/beamwell-saas-template": ["./components/beamwell-saas-template/beamwell-saas-template.tsx"],
       "@/components/ui/vale-waitlist-footer": ["./components/vale-waitlist-footer/vale-waitlist-footer.tsx"],
       "@/components/ui/tessera-vista-hero": ["./components/tessera-vista-hero/tessera-vista-hero.tsx"],
       "@/components/ui/shutter-roll-template": ["./components/shutter-roll-template/shutter-roll-template.tsx"],
