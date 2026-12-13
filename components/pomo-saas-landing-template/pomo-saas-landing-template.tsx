@@ -354,10 +354,11 @@ const CSS = [
   '.pml .pml-tkp li b{font-variant-numeric:tabular-nums}',
   '.pml .pml-tkf{margin-top:12px;padding:10px 0 8px;border-top:1.5px dashed rgba(58,31,20,.3);font-size:13px;color:var(--pm-soft)}',
   '.pml .pml-ibar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 20px;margin-top:clamp(48px,7vw,88px);padding:18px 0 24px;border-top:1px solid rgba(243,236,223,.18);font-size:14px;color:rgba(243,236,223,.7)}',
-  '.pml .pml-iclock{font-variant-numeric:tabular-nums;min-width:12ch;text-align:center}',
   '.pml .pml-ibar .pml-il{font-size:14px}',
   '@media (max-width:959px){.pml .pml-ig{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pml .pml-ia{grid-column:1/-1}}',
-  '@media (max-width:599px){.pml .pml-ig{grid-template-columns:minmax(0,1fr)}.pml .pml-tk{max-width:320px;padding:0 10px}.pml .pml-iclock{display:none}}',
+  '@media (max-width:599px){.pml .pml-ig{grid-template-columns:minmax(0,1fr)}.pml .pml-tk{max-width:320px;padding:0 10px}}',
+  /* Phones: the words fill the width, so the stickers move into the gaps beside Pomo and the script instead of sitting on letters. */
+  '@media (max-width:599px){.pml .pml-foot .fsf-stk:nth-child(1 of .fsf-stk){--x:20%!important;--y:-34%!important}.pml .pml-foot .fsf-stk:nth-child(2 of .fsf-stk){--x:85%!important;--y:-38%!important}.pml .pml-foot .fsf-stk:nth-child(3 of .fsf-stk){--x:24%!important;--y:66%!important}.pml .pml-foot .fsf-stk:nth-child(4 of .fsf-stk){--x:76%!important;--y:65%!important}}',
   '@media (prefers-reduced-motion:reduce){.pml .pml-tkp{transition:none}}',
   /* responsive */
   '@media (max-width:899px){.pml .pml-bandin{grid-template-columns:minmax(0,1fr)}.pml .pml-pcol{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:20px 32px}',
@@ -2208,16 +2209,6 @@ const TICKET = [
  */
 function PomoInkFooter(props: { goTo: (id: string) => void }) {
   const [copied, setCopied] = React.useState(false)
-  const [clock, setClock] = React.useState("")
-  React.useEffect(() => {
-    const tick = () => {
-      const d = new Date()
-      setClock(String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"))
-    }
-    tick()
-    const id = window.setInterval(tick, 15000)
-    return () => window.clearInterval(id)
-  }, [])
   const copy = () => {
     const done = () => {
       setCopied(true)
@@ -2289,7 +2280,7 @@ function PomoInkFooter(props: { goTo: (id: string) => void }) {
       </div>
       <div className="pml-ibar">
         <span>© 2026 Kedhareswer</span>
-        <span className="pml-iclock">{clock ? "Your time " + clock : " "}</span>
+        <span>Made with one tomato</span>
         <button type="button" className="pml-il" onClick={() => props.goTo("top")}>
           Back to the top ↑
         </button>

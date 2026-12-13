@@ -79,8 +79,8 @@ const CSS = [
   ".pomo .pm-check i{width:24px;height:24px;flex:none;border-radius:8px;border:2px solid var(--pm-ink);display:grid;place-items:center;transition:background .2s,transform .2s var(--pm-out)}",
   ".pomo .pm-check[aria-checked=true] i{background:var(--pm-ink);color:var(--pm-on-ink);transform:scale(1.06)}",
   ".pomo .pm-check i svg{opacity:0;transition:opacity .15s}.pomo .pm-check[aria-checked=true] i svg{opacity:1}",
-  ".pomo .pm-sticker{width:58px;height:70px;flex:none;border-radius:14px;border:3px solid #fff;background:var(--pm-tone,var(--pm-tomato));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;",
-  "font-size:12px;font-weight:700;line-height:1.1;box-shadow:0 1px 0 rgba(58,31,20,.18);transition:transform .3s var(--pm-out),filter .3s,opacity .3s}",
+  ".pomo .pm-sticker{width:58px;height:70px;flex:none;border-radius:14px;border:3px solid #fff;background:var(--pm-tone,var(--pm-tomato));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0 5px;text-align:center;",
+  "font-size:12px;font-weight:700;line-height:1.04;box-shadow:0 1px 0 rgba(58,31,20,.18);transition:transform .3s var(--pm-out),filter .3s,opacity .3s}",
   ".pomo .pm-sticker span{font-weight:500;opacity:.9}",
   ".pomo .pm-sticker[aria-pressed=true]{transform:translateY(8px);filter:grayscale(1);opacity:.55}",
   ".pomo .pm-card{background:var(--pm-card);border-radius:var(--pm-r-card);padding:6px}",
@@ -432,7 +432,7 @@ export function PomoSticker(props: { tone: PomoTone; icon: PomoIconName; label: 
   const style = { ["--pm-tone" as string]: "var(--pm-" + props.tone + ")" } as React.CSSProperties
   return (
     <button type="button" className="pm-sticker" style={style} aria-pressed={props.skipped ? true : false} aria-label={props.label + (props.sub ? ", " + props.sub : "")} onClick={props.onClick} ref={props.btnRef}>
-      <PomoIcon name={props.icon} size={24} style={{ strokeWidth: 2.2 }} />
+      <PomoIcon name={props.icon} size={22} style={{ strokeWidth: 2.2 }} />
       {props.label}
       {props.sub ? <span>{props.sub}</span> : null}
     </button>
