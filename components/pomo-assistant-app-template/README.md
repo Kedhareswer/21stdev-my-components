@@ -6,7 +6,7 @@ from the composer into the thread, a plan card whose tiles you tap to skip, book
 tray, and a tray sheet. It answers three kinds of request: plan a day, draft a note, what's next.
 
 ```tsx
-<PomoAssistantAppTemplate height="min(100svh, 900px)" platform="ios" autoplay onEvent={(name) => {}} />
+<PomoAssistantAppTemplate height="min(100svh, 900px)" platform="ios" onEvent={(name) => {}} />
 ```
 
 | Prop | Default | What it does |

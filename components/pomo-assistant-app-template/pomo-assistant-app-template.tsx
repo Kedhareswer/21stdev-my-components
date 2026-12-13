@@ -83,6 +83,8 @@ const CSS = [
   ".pma .pma-tom:active{cursor:grabbing}",
   /* thread */
   ".pma .pma-thread{position:absolute;left:0;right:0;top:150px;bottom:144px;overflow:clip;z-index:10;-webkit-mask-image:linear-gradient(transparent,#000 24px);mask-image:linear-gradient(transparent,#000 24px)}",
+  // The thread only takes taps once the chat is open; on the home screen the starter chips sit under it.
+  ".pma .pma-screen[data-chat=false] .pma-thread{pointer-events:none}",
   ".pma .pma-col{position:relative;display:flex;flex-direction:column;gap:8px;padding:0 16px 4px}",
   ".pma .pma-it{display:flex;flex-direction:column}",
   ".pma .pma-it[data-k=me]{animation:pma-fade .42s var(--pm-out) both}",
@@ -287,7 +289,7 @@ export function PomoAssistantAppTemplate(props: { height?: string; platform?: "i
   evRef.current = props.onEvent
   const autoSub = React.useRef(false)
   const platform = props.platform ?? "ios"
-  const autoplay = props.autoplay ?? true
+  const autoplay = props.autoplay ?? false
 
   const phoneRef = React.useRef(null as HTMLDivElement | null)
   const screenRef = React.useRef(null as HTMLDivElement | null)
