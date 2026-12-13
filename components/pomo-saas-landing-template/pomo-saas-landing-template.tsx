@@ -8,9 +8,8 @@
  */
 import * as React from "react"
 import { Pomo, PomoBubble, PomoCheck, PomoIcon, PomoInkButton, PomoRoot, PomoRoll, PomoRound, PomoSticker, PomoUnderline, clamp, damp, fmtHours, type PomoIconName, type PomoPose, type PomoTone } from "@/components/ui/pomo-kit"
-import { PomoAssistantAppTemplate } from "@/components/ui/pomo-assistant-app-template"
-import InkPillNavbar from "@/components/ui/ink-pill-navbar"
 import FruitStickerFooter, { type FruitStickerFooterProps } from "@/components/ui/fruit-sticker-footer"
+import { PomoAssistantAppTemplate } from "@/components/ui/pomo-assistant-app-template"
 
 const useIso = typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect
 
@@ -171,15 +170,38 @@ const CSS = [
   /* preloader: paper, a breathing tomato and a count; its skin grows into the field */
   '.pml{scrollbar-width:none}.pml::-webkit-scrollbar{display:none}',
   '.pml .pml-pre-w{position:sticky;top:0;height:0;z-index:100}',
-  '.pml .pml-pre{position:absolute;left:0;top:0;width:100%;height:var(--pml-h);overflow:hidden;cursor:pointer;background:var(--pm-paper)}',
-  '.pml .pml-field{position:absolute;inset:0;z-index:1}',
-  '.pml .pml-ptom{position:absolute;left:50%;top:50%;width:120px;height:130px;margin:-65px 0 0 -60px;z-index:2;transform-origin:50% 100%}',
-  '.pml .pml-ptom .pm-tom{transform:scale(calc(1 - var(--b,0)),calc(1 + var(--b,0)));transform-origin:50% 100%}',
-  '.pml .pml-count{position:absolute;left:var(--pml-g);bottom:clamp(16px,4vh,32px);z-index:3;font-size:22px;letter-spacing:.06em;color:var(--pm-ink)}',
-  /* nav: the catalogue ink-pill bar, floating over the hero */
-  '.pml .pml-nav{position:sticky;top:0;z-index:30;height:0;--color-background:var(--pm-card);--color-foreground:var(--pm-ink)}',
-  '.pml .pml-nav>.ipn-root{position:absolute;left:0;right:0;top:clamp(10px,2vh,16px);padding:0 var(--pml-g)}',
-  '.pml .pml-brand{display:flex;align-items:center;gap:6px;font-size:18px;color:var(--pm-ink);text-decoration:none;padding:0 4px}',
+  '.pml .pml-pre{position:absolute;left:0;top:0;width:100%;height:var(--pml-h);overflow:hidden;cursor:pointer}',
+  '.pml .pml-paper{position:absolute;inset:0;background:var(--pm-paper)}',
+  /* the field is the tomato body colour, flat, so its last frame is his body */
+  '.pml .pml-field{position:absolute;inset:0;z-index:2;background:#e2372b}',
+  '.pml .pml-ptom{position:absolute;left:50%;top:50%;z-index:1;opacity:0;transform-origin:50% 92%;translate:-50% -54%}',
+  '.pml .pml-face{position:absolute;left:50%;top:50%;z-index:3;transform-origin:50% 54%}',
+  '.pml .pml-face svg{display:block;width:100%;height:100%;max-width:none;overflow:visible}',
+  /* nav: a cream pill floating over the hero, a rolling tomato marks the current section */
+  '.pml .pml-nav{position:sticky;top:0;z-index:30;height:0}',
+  '.pml .pml-pill{position:absolute;left:50%;top:clamp(10px,2vh,18px);transform:translateX(-50%);display:flex;align-items:center;gap:clamp(8px,1.6vw,20px);width:min(calc(100% - 2 * var(--pml-g)),760px);padding:6px 6px 6px 14px;border-radius:999px;background:var(--pm-card);color:var(--pm-ink);box-shadow:0 1px 0 rgba(58,31,20,.06),0 10px 30px -14px rgba(58,31,20,.35)}',
+  '.pml .pml-brand{display:flex;align-items:center;gap:6px;font-size:22px;line-height:1;color:var(--pm-ink);text-decoration:none;flex:none;padding-bottom:2px}',
+  '.pml .pml-brand:focus-visible,.pml .pml-nl:focus-visible,.pml .pml-ncta:focus-visible,.pml .pml-nmenu:focus-visible,.pml .pml-sl:focus-visible{outline:2px solid var(--pm-tomato);outline-offset:3px;border-radius:999px}',
+  '.pml .pml-nls{position:relative;display:flex;justify-content:center;gap:clamp(4px,1vw,14px);flex:1;margin:0;padding:0 0 8px;list-style:none;min-width:0}',
+  '.pml .pml-nl{padding:8px 10px 4px;border:0;background:none;color:var(--pm-ink);font:500 15px/1.2 var(--pm-body);cursor:pointer;white-space:nowrap;opacity:.7;transition:opacity .2s ease}',
+  '.pml .pml-nl[aria-current]{opacity:1}',
+  '@media (hover:hover) and (pointer:fine){.pml .pml-nl:hover{opacity:1}}',
+  '.pml .pml-ball{position:absolute;left:0;bottom:-4px;width:14px;height:14px;opacity:0;pointer-events:none}',
+  '.pml .pml-ball svg{display:block;width:100%;height:100%;overflow:visible;max-width:none}',
+  '.pml .pml-ncta{flex:none;height:42px;padding:0 20px;border:0;border-radius:999px;background:var(--pm-ink);color:var(--pm-paper);font:600 15px/1 var(--pm-body);cursor:pointer;transition:transform .16s var(--pm-out)}',
+  '.pml .pml-ncta:active,.pml .pml-nmenu:active,.pml .pml-sl:active{transform:scale(.97)}',
+  '.pml .pml-nmenu{display:none;align-items:center;gap:8px;height:42px;padding:0 16px;border:0;border-radius:999px;background:var(--pm-ink);color:var(--pm-paper);font:600 15px/1 var(--pm-body);cursor:pointer;transition:transform .16s var(--pm-out)}',
+  '.pml .pml-nmi{position:relative;width:14px;height:10px}',
+  '.pml .pml-nmi i{position:absolute;left:0;width:100%;height:2px;border-radius:2px;background:currentColor;transition:transform .25s var(--pm-out),top .25s var(--pm-out)}',
+  '.pml .pml-nmi i:first-child{top:1px}.pml .pml-nmi i:last-child{top:7px}',
+  '.pml .pml-nmi[data-open] i:first-child{top:4px;transform:rotate(45deg)}.pml .pml-nmi[data-open] i:last-child{top:4px;transform:rotate(-45deg)}',
+  '.pml .pml-sheet{position:absolute;right:0;top:calc(100% + 8px);display:none;flex-direction:column;gap:4px;width:min(260px,calc(100vw - 2 * var(--pml-g)));padding:10px;border-radius:24px;background:var(--pm-card);box-shadow:0 18px 40px -16px rgba(58,31,20,.45);transform-origin:calc(100% - 40px) 0;opacity:0;transform:translateY(-6px) scale(.96);pointer-events:none;transition:opacity .18s var(--pm-out),transform .18s var(--pm-out)}',
+  '.pml .pml-sheet[data-open]{opacity:1;transform:none;pointer-events:auto;transition-duration:.24s}',
+  '.pml .pml-sl{padding:12px 14px;border:0;border-radius:16px;background:none;color:var(--pm-ink);font:500 18px/1.2 var(--pm-body);text-align:left;cursor:pointer}',
+  '.pml .pml-sl[aria-current]{background:var(--pm-shelf)}',
+  '.pml .pml-scta{margin-top:6px;width:100%}',
+  '@media (max-width:719px){.pml .pml-nls,.pml .pml-pill>.pml-ncta{display:none}.pml .pml-nmenu{display:flex;margin-left:auto}.pml .pml-sheet{display:flex}}',
+  '@media (prefers-reduced-motion:reduce){.pml .pml-ball,.pml .pml-sheet{transition:opacity .2s ease!important}}',
   /* hero: the wordmark, its ink fitted to the width; the copy tucked beside the descender of the p */
   '.pml .pml-hero{position:relative;isolation:isolate;overflow:hidden;min-height:var(--pml-h);padding:calc(clamp(64px,10vh,84px) + var(--tomh,120px)) 0 clamp(20px,4vh,44px);display:flex;flex-direction:column;justify-content:center;color:#fbf1e6}',
   '.pml .pml-hero>*{position:relative;z-index:1}.pml .pml-hero>.pml-wm{position:static}',
@@ -220,12 +242,20 @@ const CSS = [
   '.pml [data-pml-reveal]{transition:opacity .42s var(--pm-out),transform .42s var(--pm-out)}',
   /* 1 try */
   '.pml .pml-try .pma{background:transparent!important}',
+  /* the phone's own drop shadow must not be cut by the app's stage box */
+  '.pml .pml-phonebox .pma,.pml .pml-phonebox .pm-stage{overflow:visible}',
+  /* one tomato: every stop keeps its place in the layout, but only the stop the tomato is at shows it */
+  '.pml [data-pomo-stop][data-away],.pml .pml-phonebox[data-away] .pma-tom{opacity:0!important;pointer-events:none!important}',
+  '.pml .pml-stop{display:inline-block;flex:none;line-height:0}',
+  '.pml .pml-trav{position:absolute;left:0;top:0;z-index:28;width:176px;height:191px;transform-origin:0 0;pointer-events:none;opacity:0}',
   '.pml .pml-band{position:relative;overflow:hidden;border-radius:28px;background:var(--pm-shelf);--pml-floor:132px;padding:clamp(24px,4vw,48px) clamp(16px,3vw,40px) var(--pml-floor)}',
   '.pml .pml-bandin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px) minmax(0,1fr);gap:24px;align-items:center;position:relative}',
   '.pml .pml-pcol{display:flex;flex-direction:column;gap:clamp(48px,14vh,140px);min-width:0}',
   '.pml .pml-pcol[data-side=l]{align-items:flex-start}.pml .pml-pcol[data-side=r]{align-items:flex-end}',
   '.pml .pml-phonebox{min-width:0;position:relative}',
-  '.pml .pml-dare{display:grid;gap:8px;justify-items:start;max-width:260px}',
+  '.pml .pml-dare{display:grid;gap:6px;justify-items:start;max-width:280px}',
+  '.pml .pml-dn{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--pm-ink);color:var(--pm-paper);font:700 14px/1 var(--pm-body);transition:background-color .25s var(--pm-out)}',
+  '.pml .pml-dare[data-done] .pml-dn{background:var(--pm-leaf)}',
   '.pml .pml-pcol[data-side=r] .pml-dare{justify-items:end;text-align:right}',
   '.pml .pml-dr{display:flex;align-items:center;gap:10px}',
   '.pml .pml-pcol[data-side=r] .pml-dr{flex-direction:row-reverse}',
@@ -233,10 +263,10 @@ const CSS = [
   '.pml .pml-strike{position:absolute;left:-2%;top:50%;width:104%;height:.3em;margin-top:-.15em;overflow:visible;fill:none;stroke:var(--pm-tomato);stroke-width:2.6;stroke-linecap:round;pointer-events:none;animation:pml-draw .45s var(--pm-out) both}',
   '.pml .pml-strike path,.pml .pml-tick path{vector-effect:non-scaling-stroke}',
   '.pml .pml-tick{width:28px;height:28px;flex:none;fill:none;stroke:var(--pm-leaf);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;animation:pml-draw .4s var(--pm-out) .2s both}',
-  '.pml .pml-arr{width:96px;height:58px;fill:none;stroke:var(--pm-ink);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;transition:opacity .3s var(--pm-out)}',
+  '.pml .pml-arr{width:96px;height:24px;margin-top:4px;fill:none;stroke:var(--pm-ink);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;transition:opacity .3s var(--pm-out)}',
   '.pml .pml-pcol[data-side=r] .pml-arr{transform:scaleX(-1)}',
   '.pml .pml-dare[data-done] .pml-arr{opacity:0}',
-  '.pml .pml-dh{font-size:14px;animation:pml-up .3s var(--pm-out) both}',
+  '.pml .pml-dh{font-size:14px;line-height:1.45;max-width:30ch}',
   '.pml .pml-rain{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden}',
   '.pml .pml-rt{position:absolute;left:0;top:0;width:58px;height:70px;opacity:0}',
   /* 2 sort */
@@ -248,6 +278,15 @@ const CSS = [
   '.pml .pml-tot{font-size:16px;font-weight:500;white-space:nowrap}',
   '.pml .pml-stage{position:relative}',
   '.pml .pml-desk{position:relative;background:var(--pm-shelf);border-radius:28px;min-height:clamp(260px,38vh,400px)}',
+  /* the recap enters only after the tiles have left the desk, and leaves fast before they scatter back */
+  '.pml .pml-recap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(16px,3vh,32px);padding:clamp(20px,4vw,56px);pointer-events:none}',
+  '.pml .pml-rsay{font-family:var(--pm-hand);font-size:clamp(26px,3.4vw,48px);line-height:1.1;letter-spacing:.02em;animation:pml-rin .6s var(--pm-out) .55s both}',
+  '.pml .pml-rfacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,24px);margin:0}',
+  '.pml .pml-rf{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:6px;padding:clamp(14px,2vw,22px);border-radius:20px;background:var(--pm-card);animation:pml-rin .6s var(--pm-out) both;animation-delay:calc(.62s + var(--i) * 70ms)}',
+  '.pml .pml-rf dd{margin:0;font:700 clamp(28px,3.6vw,52px)/1 var(--pm-body);letter-spacing:-.03em;font-variant-numeric:tabular-nums}',
+  '.pml .pml-rf dt{font-size:15px;line-height:1.35;color:var(--pm-soft)}',
+  '@keyframes pml-rin{from{opacity:0;transform:translateY(14px) scale(.97);filter:blur(6px)}}',
+  '@media (max-width:640px){.pml .pml-rfacts{grid-template-columns:minmax(0,1fr)}.pml .pml-rf{flex-direction:row-reverse;justify-content:space-between;align-items:baseline}.pml .pml-rf dd{font-size:24px}}',
   '.pml .pml-rail{position:relative;margin-top:12px;border-radius:16px;background:color-mix(in srgb,var(--pm-ink) 4%,transparent)}',
   '.pml .pml-rl{position:absolute;left:34px;right:34px;height:2px;border-radius:1px;background:var(--pm-ink);opacity:.5}',
   '.pml .pml-rk{position:absolute;width:2px;height:8px;margin-left:-1px;background:var(--pm-ink);opacity:.5}',
@@ -271,6 +310,7 @@ const CSS = [
   '.pml .pml-thr{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:6px}',
   '.pml .pml-stamp{font-family:var(--pm-hand);letter-spacing:.05em;font-size:22px;line-height:1.1;color:var(--pm-tomato);border:2px solid var(--pm-tomato);border-radius:8px;padding:2px 12px 4px;transform:rotate(-4deg);white-space:nowrap}',
   '.pml .pml-list{display:flex;flex-direction:column;gap:8px}',
+  '.pml .pml-lwrap{display:grid;align-items:start}.pml .pml-lwrap>.pml-list{grid-area:1/1}.pml .pml-ghost{visibility:hidden;pointer-events:none}.pml .pml-ghost .pml-bb{animation:none!important;opacity:1!important;transform:none!important}',
   '.pml .pml-bb{transform-origin:0 50%;transition:opacity .2s var(--pm-out)}',
   '.pml .pml-bb[data-shown=false]{opacity:0}',
   '.pml .pml-bb[data-phase=out]{animation:pml-out .18s var(--pm-out) both}',
@@ -280,6 +320,45 @@ const CSS = [
   /* 4 end */
   /* footer */
   '.pml .pml-foot{position:relative}.pml .pml-foot .fsf-stage{padding-top:clamp(40px,6cqw,88px);padding-bottom:clamp(40px,5cqw,72px)}.pml .pml-foot .fsf-sub{margin-top:1.4em}.pml .pml-foot .fsf-bar{margin:0 var(--pml-g)}',
+  /* the farewell word gets a line of its own: cycling it changes only that line, never the headline or what sits below */
+  '.pml .pml-foot .fsf-head{flex-direction:column;align-items:center}.pml .pml-foot .fsf-script{margin:.28em 0 .42em}',
+  /* the travelling tomato's last stop sits on top of the sign-off */
+  '.pml .pml-defs{position:absolute;width:0;height:0;overflow:hidden}.pml .pml-foot .fsf-script svg{filter:url(#pml-ink)}',
+  '.pml .pml-fstop{position:absolute;left:50%;top:clamp(20px,3cqw,40px);transform:translateX(-50%);z-index:3}',
+  '.pml .pml-foot .fsf-stage{padding-top:calc(clamp(20px,3cqw,40px) + 108px)}',
+  /* the sign-off keeps its headline and farewell; its email row and bar move into the ink footer below */
+  '.pml .pml-foot .fsf-contact,.pml .pml-foot .fsf-bar{display:none}',
+  '.pml .pml-ink{position:relative;margin-top:24px;background:var(--pm-ink);color:#f3ecdf;padding:clamp(56px,8vw,96px) var(--pml-g) 0}',
+  '.pml .pml-tear{position:absolute;left:0;top:-1px;width:100%;height:clamp(14px,2vw,24px);fill:var(--pm-paper);display:block;max-width:none}',
+  '.pml .pml-ig{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,300px);gap:clamp(32px,5vw,72px);align-items:start}',
+  '.pml .pml-iw{font-size:clamp(44px,5vw,72px);line-height:1;color:#e2372b;letter-spacing:.02em}',
+  '.pml .pml-ip{margin-top:14px;font-size:16px;line-height:1.55;max-width:36ch;color:rgba(243,236,223,.78)}',
+  '.pml .pml-im{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:24px}',
+  '.pml .pml-imail{color:#f3ecdf;font-size:16px;text-decoration:none;border-bottom:1.5px solid rgba(243,236,223,.35);padding-bottom:2px;overflow-wrap:anywhere;transition:border-color .2s ease}',
+  '.pml .pml-icopy{display:inline-grid;height:32px;padding:0 14px;border:1.5px solid rgba(243,236,223,.35);border-radius:999px;background:none;color:#f3ecdf;font:600 13px/1 var(--pm-body);cursor:pointer;transition:transform .16s var(--pm-out),border-color .2s ease}',
+  '.pml .pml-icopy>span{grid-area:1/1;align-self:center;justify-self:center;opacity:0;transform:translateY(4px);transition:opacity .2s var(--pm-out),transform .2s var(--pm-out)}',
+  '.pml .pml-icopy>span[data-on]{opacity:1;transform:none}',
+  '.pml .pml-icopy:active,.pml .pml-ink button.pml-il:active{transform:scale(.97)}',
+  '.pml .pml-icols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}',
+  '.pml .pml-ih{font-size:13px;font-weight:700;letter-spacing:.02em;color:rgba(243,236,223,.55);margin-bottom:14px}',
+  '.pml .pml-icols ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;justify-items:start}',
+  '.pml .pml-il{display:inline-block;padding:2px 0;border:0;background:none;color:#f3ecdf;font:500 16px/1.4 var(--pm-body);text-align:left;cursor:pointer;transition:color .2s ease}',
+  '.pml .pml-ilc{cursor:default;color:rgba(243,236,223,.78)}',
+  '@media (hover:hover) and (pointer:fine){.pml .pml-imail:hover{border-color:#f3ecdf}.pml .pml-icopy:hover{border-color:#f3ecdf}.pml .pml-ink button.pml-il:hover{color:#e2372b}.pml .pml-tk:hover .pml-tkp{transform:rotate(0deg) translateY(-4px)}}',
+  '.pml .pml-ink :is(button,a):focus-visible{outline:2px solid #e2372b;outline-offset:3px;border-radius:6px}',
+  '.pml .pml-tkp{background:#fbf8f2;color:var(--pm-ink);border-radius:6px;padding:18px 20px 16px;transform:rotate(3deg);transform-origin:50% 0;transition:transform .45s var(--pm-out);box-shadow:0 2px 0 rgba(0,0,0,.25),0 22px 36px -18px rgba(0,0,0,.7);-webkit-mask:radial-gradient(circle 5px at 50% 100%,transparent 98%,#000) 0 0/14px 100% repeat-x;mask:radial-gradient(circle 5px at 50% 100%,transparent 98%,#000) 0 0/14px 100% repeat-x}',
+  '.pml .pml-tkh{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:10px;border-bottom:1.5px dashed rgba(58,31,20,.3)}',
+  '.pml .pml-tkh .pm-hand{font-size:26px;color:#e2372b;letter-spacing:.03em}.pml .pml-tkh>span:last-child{font-size:13px;font-weight:700;color:var(--pm-soft)}',
+  '.pml .pml-tkp ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}',
+  '.pml .pml-tkp li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;font-size:15px;line-height:1.35}',
+  '.pml .pml-tkp li b{font-variant-numeric:tabular-nums}',
+  '.pml .pml-tkf{margin-top:12px;padding:10px 0 8px;border-top:1.5px dashed rgba(58,31,20,.3);font-size:13px;color:var(--pm-soft)}',
+  '.pml .pml-ibar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 20px;margin-top:clamp(48px,7vw,88px);padding:18px 0 24px;border-top:1px solid rgba(243,236,223,.18);font-size:14px;color:rgba(243,236,223,.7)}',
+  '.pml .pml-iclock{font-variant-numeric:tabular-nums;min-width:12ch;text-align:center}',
+  '.pml .pml-ibar .pml-il{font-size:14px}',
+  '@media (max-width:959px){.pml .pml-ig{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pml .pml-ia{grid-column:1/-1}}',
+  '@media (max-width:599px){.pml .pml-ig{grid-template-columns:minmax(0,1fr)}.pml .pml-tk{max-width:320px;padding:0 10px}.pml .pml-iclock{display:none}}',
+  '@media (prefers-reduced-motion:reduce){.pml .pml-tkp{transition:none}}',
   /* responsive */
   '@media (max-width:899px){.pml .pml-bandin{grid-template-columns:minmax(0,1fr)}.pml .pml-pcol{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:20px 32px}',
   '.pml .pml-pcol[data-side=l]{order:1}.pml .pml-pcol[data-side=r]{order:2}.pml .pml-phonebox{order:3;max-width:420px;margin:0 auto;width:100%}',
@@ -289,7 +368,7 @@ const CSS = [
   '@media (max-width:699px){.pml .pml-band{--pml-floor:236px}.pml .pml-sctl{order:-1;width:100%;justify-content:flex-start}}',
   '@media (max-width:599px){.pml .pml-rh[data-skip]{display:none}}',
   '@media (prefers-reduced-motion:reduce){.pml .pml-b,.pml [data-pml-reveal],.pml .pml-nl,.pml .pml-nl::after,.pml .pml-tom .pm-tom-sq,.pml .pml-lt,.pml .pml-title,.pml .pml-bb,.pml .pml-tchip{transition:none}',
-  '.pml .pml-sheet,.pml .pml-hl .pm-under path,.pml .pml-w,.pml .pml-strike,.pml .pml-tick,.pml .pml-dh,.pml .pml-more{animation:none !important}.pml .pml-bb[data-phase=out]{animation:none !important;opacity:0}}',
+  '.pml .pml-sheet,.pml .pml-hl .pm-under path,.pml .pml-w,.pml .pml-strike,.pml .pml-tick,.pml .pml-dh,.pml .pml-more,.pml .pml-rsay,.pml .pml-rf{animation:none !important}.pml .pml-bb[data-phase=out]{animation:none !important;opacity:0}}',
 ].join("\n")
 
 const ix = (i: number) => ({ ["--i" as string]: i }) as React.CSSProperties
@@ -821,10 +900,11 @@ function runPlayground(o: PgOpts): () => void {
 }
 
 // ------------------------------------------------------------------------------------------ 1 try
+// Three things to do in the phone, in order. Each listens to the live app (onEvent).
 const DARES = [
-  { t: "Throw the tomato", side: "l" },
-  { t: "Skip something", side: "r" },
-  { t: "Book the day", side: "l" },
+  { t: "Throw the tomato", sub: "Grab it on the phone's home screen and fling it." },
+  { t: "Plan a Thursday", sub: "Tap 'Plan my Thursday' under the tomato." },
+  { t: "Book the day", sub: "Skip what you like, then hit the dark button." },
 ]
 const RAIN: { icon: PomoIconName; tone: PomoTone; label: string }[] = [
   { icon: "check", tone: "leaf", label: "Done" },
@@ -843,10 +923,13 @@ const RAIN: { icon: PomoIconName; tone: PomoTone; label: string }[] = [
   { icon: "mail", tone: "mustard", label: "Inbox" },
 ]
 
-function Dare(props: { text: string; done: boolean; hint: boolean }) {
+function Dare(props: { n: number; text: string; sub: string; done: boolean }) {
   return (
     <div className="pml-dare" data-done={props.done ? "1" : undefined}>
       <div className="pml-dr">
+        <span className="pml-dn" aria-hidden="true">
+          {props.n}
+        </span>
         <span className="pml-dw">
           {props.text}
           {props.done ? (
@@ -861,10 +944,10 @@ function Dare(props: { text: string; done: boolean; hint: boolean }) {
           </svg>
         ) : null}
       </div>
-      {props.hint ? <span className="pm-s pm-soft pml-dh">(tap the menu to go home first)</span> : null}
-      <svg className="pml-arr" viewBox="0 0 100 60" aria-hidden="true">
-        <path d="M6 8 C42 -4 76 16 92 46" />
-        <path d="M78 40 L93 48 L95 31" />
+      <span className="pm-s pm-soft pml-dh">{props.sub}</span>
+      <svg className="pml-arr" viewBox="0 0 100 24" aria-hidden="true">
+        <path d="M4 14 C30 8 62 9 94 12" />
+        <path d="M84 5 L95 12 L84 19" />
       </svg>
     </div>
   )
@@ -1039,14 +1122,14 @@ function TrySection() {
 
   const onEvent = React.useCallback((name: "toss" | "send" | "skip" | "book" | "tray") => {
     if (name === "send") setStarted(true)
-    const k = name === "toss" ? 0 : name === "skip" ? 1 : name === "book" ? 2 : -1
+    const k = name === "toss" ? 0 : name === "send" ? 1 : name === "book" ? 2 : -1
     if (k >= 0) setDone((d) => (d[k] ? d : d.map((v, j) => (j === k ? true : v))))
   }, [])
 
   const col = (side: string, idx: number[]) => (
     <div className="pml-pcol" data-side={side}>
       {idx.map((k) => (
-        <Dare key={k} text={DARES[k].t} done={done[k]} hint={k === 0 && started && !done[0]} />
+        <Dare key={k} n={k + 1} text={DARES[k].t} sub={DARES[k].sub} done={done[k]} />
       ))}
     </div>
   )
@@ -1063,11 +1146,11 @@ function TrySection() {
         </div>
         <div className="pml-band" data-pml-reveal>
           <div className="pml-bandin">
-            {col("l", [0, 2])}
+            {col("l", [0, 1])}
             <div className="pml-phonebox" ref={boxRef} style={{ height: "min(760px, 86svh)" }}>
-              {seen ? <PomoAssistantAppTemplate height="min(760px, 86svh)" autoplay onEvent={onEvent} /> : null}
+              {seen ? <PomoAssistantAppTemplate height="min(760px, 86svh)" onEvent={onEvent} /> : null}
             </div>
-            {col("r", [1])}
+            {col("r", [2])}
           </div>
           {all ? <Rain /> : null}
         </div>
@@ -1617,6 +1700,22 @@ function SortSection() {
 
   const sorted = phase === "sorted"
   const railH = rr * PITCH + 40
+  // What the sort did, written on the desk the tiles just left.
+  const recap = React.useMemo(() => {
+    const o = DESK.map((d, i) => ({ d, s: starts[i], e: starts[i] + d.dur })).sort((a, b) => a.s - b.s)
+    let gap = { m: 0, a: 0, b: 0 }
+    let end = o[0].e
+    for (let i = 1; i < o.length; i++) {
+      if (o[i].s - end > gap.m) gap = { m: o[i].s - end, a: end, b: o[i].s }
+      end = Math.max(end, o[i].e)
+    }
+    const last = o.reduce((x, y) => (y.e >= x.e ? y : x))
+    return [
+      { v: fmtClock(o[0].s), l: "Starts with " + o[0].d.label },
+      { v: fmtHours(gap.m), l: "Free from " + fmtClock(gap.a) + " to " + fmtClock(gap.b) },
+      { v: fmtClock(last.e), l: "Done after " + last.d.label },
+    ]
+  }, [starts])
   return (
     <section className="pml-sec" id="sort">
       <div className="pml-in">
@@ -1626,7 +1725,9 @@ function SortSection() {
         <div data-pml-reveal>
           <div className="pml-sbar">
             <div className="pml-slot">
-              <Pomo size={84} pose={pose} />
+              <div className="pml-stop" data-pomo-stop="sort">
+                <Pomo size={84} pose={pose} />
+              </div>
               {msg ? (
                 <PomoBubble key={msg.k}>
                   <Stream text={msg.text} />
@@ -1647,7 +1748,21 @@ function SortSection() {
             </div>
           </div>
           <div className="pml-stage" ref={stageRef}>
-            <div className="pml-desk" ref={deskRef} />
+            <div className="pml-desk" ref={deskRef}>
+              <div className="pml-recap" data-on={sorted ? "1" : undefined} aria-live="polite">
+                {sorted ? <p className="pml-rsay">Thursday, sorted. Here is how it reads:</p> : null}
+                {sorted ? (
+                  <dl className="pml-rfacts">
+                    {recap.map((r, i) => (
+                      <div key={i} className="pml-rf" style={ix(i + 1)}>
+                        <dt>{r.l}</dt>
+                        <dd>{r.v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : null}
+              </div>
+            </div>
             <div className="pml-rail" style={{ height: railH }} aria-hidden="true">
               <div className="pml-rl" style={{ top: rr * PITCH + 4 }} />
               {HOURS.map((h) => {
@@ -1907,10 +2022,21 @@ function CareSection(props: { goTo: (id: string) => void }) {
           <div className="pm-card" data-pml-reveal>
             <div className="pm-shelf pml-thread">
               <div className="pml-thr">
-                <div ref={hopEl}>
+                <div ref={hopEl} className="pml-stop" data-pomo-stop="care">
                   <Pomo size={64} pose={pose} follow={false} elRef={pomoEl} />
                 </div>
                 <span className="pml-stamp">Tomorrow, 7:30</span>
+              </div>
+              <div className="pml-lwrap">
+              {/* The full briefing, invisible, holds the card at its tallest so ticking rows never moves the page. */}
+              <div className="pml-list pml-ghost" aria-hidden="true">
+                {briefing([true, true, true, true, true]).map((x) => (
+                  <div key={x.row}>
+                    <div className="pml-bb" data-shown="true">
+                      <PomoBubble>{x.text}</PomoBubble>
+                    </div>
+                  </div>
+                ))}
               </div>
               <div className="pml-list">
                 {items.map((b) => (
@@ -1926,6 +2052,7 @@ function CareSection(props: { goTo: (id: string) => void }) {
                     </div>
                   </div>
                 ))}
+              </div>
               </div>
             </div>
           </div>
@@ -1945,6 +2072,356 @@ const FOOT_STICKERS: NonNullable<FruitStickerFooterProps["stickers"]> = [
 
 const BODY = "'Hanken Grotesk',ui-sans-serif,system-ui,sans-serif"
 
+// ------------------------------------------------------------------------------------------ nav
+/**
+ * The nav: a cream pill with the brand, the three sections and one filled call to action. The current section is
+ * marked by a small tomato that rolls along under the links (it turns by the distance it travels). On narrow
+ * screens the links fold into a Menu sheet; Escape or a pick closes it and focus goes back to the button.
+ */
+function PomoNav(props: { cur: number; goTo: (id: string) => void }) {
+  const listRef = React.useRef(null as HTMLUListElement | null)
+  const ballRef = React.useRef(null as HTMLSpanElement | null)
+  const btnRef = React.useRef(null as HTMLButtonElement | null)
+  const sheetRef = React.useRef(null as HTMLDivElement | null)
+  const [open, setOpen] = React.useState(false)
+  const pos = React.useRef({ x: 0, r: 0, on: false })
+
+  useIso(() => {
+    const list = listRef.current
+    const ball = ballRef.current
+    if (!list || !ball) return
+    const place = (animate: boolean) => {
+      const links = list.querySelectorAll(".pml-nl")
+      const a = links[props.cur] as HTMLElement | undefined
+      if (!a || !a.offsetWidth) {
+        ball.style.opacity = "0"
+        pos.current.on = false
+        return
+      }
+      const x = a.offsetLeft + a.offsetWidth / 2 - 7
+      const roll = pos.current.on ? ((x - pos.current.x) / (Math.PI * 14)) * 360 : 0
+      pos.current = { x, r: pos.current.r + roll, on: true }
+      ball.style.transition = animate ? "transform .55s " + INOUT + ",opacity .2s " + OUT : "opacity .2s " + OUT
+      ball.style.transform = "translateX(" + x.toFixed(1) + "px) rotate(" + pos.current.r.toFixed(1) + "deg)"
+      ball.style.opacity = "1"
+    }
+    place(pos.current.on)
+    const onResize = () => place(false)
+    window.addEventListener("resize", onResize)
+    return () => window.removeEventListener("resize", onResize)
+  }, [props.cur])
+
+  React.useEffect(() => {
+    if (!open) return
+    const first = sheetRef.current ? (sheetRef.current.querySelector("button") as HTMLButtonElement | null) : null
+    if (first) first.focus()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false)
+        if (btnRef.current) btnRef.current.focus()
+      }
+    }
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Node
+      if (sheetRef.current && !sheetRef.current.contains(t) && btnRef.current && !btnRef.current.contains(t)) setOpen(false)
+    }
+    window.addEventListener("keydown", onKey)
+    window.addEventListener("pointerdown", onDown)
+    return () => {
+      window.removeEventListener("keydown", onKey)
+      window.removeEventListener("pointerdown", onDown)
+    }
+  }, [open])
+
+  const pick = (id: string) => {
+    setOpen(false)
+    props.goTo(id)
+    if (btnRef.current && open) btnRef.current.focus()
+  }
+  return (
+    <nav className="pml-pill" aria-label="Pomo">
+      <a
+        className="pml-brand"
+        href="#top"
+        aria-label="Pomo, back to top"
+        onClick={(e) => {
+          e.preventDefault()
+          pick("top")
+        }}
+      >
+        <Pomo size={30} follow={false} />
+        <span className="pm-hand">pomo</span>
+      </a>
+      <ul className="pml-nls" ref={listRef}>
+        {LINKS.map((l, i) => (
+          <li key={l.id}>
+            <button type="button" className="pml-nl" aria-current={props.cur === i ? "location" : undefined} onClick={() => pick(l.id)}>
+              {l.label}
+            </button>
+          </li>
+        ))}
+        <span className="pml-ball" ref={ballRef} aria-hidden="true">
+          <svg viewBox="0 0 14 14">
+            <circle cx="7" cy="7.6" r="5.6" fill="#e2372b" stroke="#3a1f14" strokeWidth="1.3" />
+            <path d="M7 2.4 L5 1 M7 2.4 L9 1 M7 2.4 V0.6" stroke="#2f7a3d" strokeWidth="1.4" strokeLinecap="round" />
+            <circle cx="5" cy="6" r="1.1" fill="#fff" opacity=".6" />
+          </svg>
+        </span>
+      </ul>
+      <button type="button" className="pml-ncta" onClick={() => pick("care")}>
+        Get Pomo
+      </button>
+      <button type="button" className="pml-nmenu" ref={btnRef} aria-expanded={open} aria-controls="pml-sheet" onClick={() => setOpen(!open)}>
+        <span className="pml-nmi" data-open={open ? "1" : undefined} aria-hidden="true">
+          <i />
+          <i />
+        </span>
+        {open ? "Close" : "Menu"}
+      </button>
+      <div className="pml-sheet" id="pml-sheet" ref={sheetRef} data-open={open ? "1" : undefined} {...(open ? {} : { inert: "" })}>
+        {LINKS.map((l, i) => (
+          <button key={l.id} type="button" className="pml-sl" style={ix(i)} aria-current={props.cur === i ? "location" : undefined} onClick={() => pick(l.id)}>
+            {l.label}
+          </button>
+        ))}
+        <button type="button" className="pml-ncta pml-scta" onClick={() => pick("care")}>
+          Get Pomo
+        </button>
+      </div>
+    </nav>
+  )
+}
+
+// ------------------------------------------------------------------------------------------ footer
+const MAIL = "kedhareswer.12110626@gmail.com"
+const TICKET = [
+  { t: "7:00", l: "Gym" },
+  { t: "9:30", l: "Standup" },
+  { t: "12:30", l: "Lunch with Client 1" },
+  { t: "3:00", l: "Dentist" },
+]
+
+/**
+ * The footer under the sign-off: the cream page tears off into an ink slab. Pomo's ticket for tomorrow is pinned on
+ * the right (it straightens when you point at it), the links sit in two columns, and the email copies with a label
+ * that never changes width.
+ */
+function PomoInkFooter(props: { goTo: (id: string) => void }) {
+  const [copied, setCopied] = React.useState(false)
+  const [clock, setClock] = React.useState("")
+  React.useEffect(() => {
+    const tick = () => {
+      const d = new Date()
+      setClock(String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"))
+    }
+    tick()
+    const id = window.setInterval(tick, 15000)
+    return () => window.clearInterval(id)
+  }, [])
+  const copy = () => {
+    const done = () => {
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 1600)
+    }
+    if (navigator.clipboard) navigator.clipboard.writeText(MAIL).then(done, done)
+    else done()
+  }
+  return (
+    <footer className="pml-ink">
+      <svg className="pml-tear" viewBox="0 0 1200 24" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 0H1200V10L1176 18L1150 8L1121 20L1094 9L1066 17L1040 6L1010 19L983 10L955 21L926 8L899 16L871 7L842 19L815 11L786 22L760 9L731 17L703 6L676 20L647 10L620 18L591 7L563 21L536 9L507 17L480 8L451 20L424 11L396 19L367 6L340 18L312 9L283 21L256 10L228 17L199 7L172 20L143 9L116 18L87 8L60 21L31 10L0 18Z" />
+      </svg>
+      <div className="pml-ig">
+        <div className="pml-ia">
+          <p className="pml-iw pm-hand">pomo</p>
+          <p className="pml-ip">A planner that plans back. Designed and built by Kedhareswer as Project 01.</p>
+          <div className="pml-im">
+            <a className="pml-imail" href={"mailto:" + MAIL}>
+              {MAIL}
+            </a>
+            <button type="button" className="pml-icopy" onClick={copy} aria-live="polite">
+              <span data-on={copied ? undefined : "1"}>Copy</span>
+              <span data-on={copied ? "1" : undefined}>Copied</span>
+            </button>
+          </div>
+        </div>
+        <nav className="pml-icols" aria-label="Footer">
+          <div>
+            <p className="pml-ih">The page</p>
+            <ul>
+              {LINKS.map((l) => (
+                <li key={l.id}>
+                  <button type="button" className="pml-il" onClick={() => props.goTo(l.id)}>
+                    {l.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <p className="pml-ih">Worked with</p>
+            <ul>
+              {["Client 1", "Client 2", "Client 3"].map((c) => (
+                <li key={c}>
+                  <span className="pml-il pml-ilc">{c}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </nav>
+        <div className="pml-tk" aria-label="Pomo's plan for tomorrow">
+          <div className="pml-tkp">
+            <p className="pml-tkh">
+              <span className="pm-hand">Tomorrow</span>
+              <span>Thu</span>
+            </p>
+            <ol>
+              {TICKET.map((r) => (
+                <li key={r.t}>
+                  <b>{r.t}</b>
+                  <span>{r.l}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="pml-tkf">Pomo nudges you at 6:45.</p>
+          </div>
+        </div>
+      </div>
+      <div className="pml-ibar">
+        <span>© 2026 Kedhareswer</span>
+        <span className="pml-iclock">{clock ? "Your time " + clock : " "}</span>
+        <button type="button" className="pml-il" onClick={() => props.goTo("top")}>
+          Back to the top ↑
+        </button>
+      </div>
+    </footer>
+  )
+}
+
+// ------------------------------------------------------------------------------------------ the travelling tomato
+const STOPS = ["hero", "try", "sort", "care", "end"] as const
+type Stop = (typeof STOPS)[number]
+const STOP_SEC: Record<Stop, string> = { hero: "#top", try: "#try", sort: "#sort", care: "#care", end: "#end" }
+const TRAV = 176
+
+/**
+ * One tomato for the whole page. Each section has a spot where it stands (the hero's o, the phone's home screen,
+ * the sorting desk, the briefing, the footer's o), and only the spot the tomato is at shows it. Scroll to another
+ * section and the tomato leaves from wherever it is, arcs across in page space and lands on that section's spot,
+ * where the spot's own tomato takes over at the same size and place.
+ */
+function runTraveller(root: HTMLElement, tr: HTMLElement): () => void {
+  const reduced = prefersReduced()
+  const elOf = (s: Stop) => (s === "try" ? root.querySelector(".pml-phonebox .pma-tom") : root.querySelector('[data-pomo-stop="' + s + '"]')) as HTMLElement | null
+  const awayOf = (s: Stop) => (s === "try" ? root.querySelector(".pml-phonebox") : elOf(s)) as HTMLElement | null
+  const setAway = (s: Stop, away: boolean) => {
+    const e = awayOf(s)
+    if (!e) return
+    if (away) e.setAttribute("data-away", "")
+    else e.removeAttribute("data-away")
+  }
+  type Box = { x: number; y: number; w: number }
+  const boxOf = (el: HTMLElement): Box => {
+    const r = el.getBoundingClientRect()
+    const R = root.getBoundingClientRect()
+    return { x: r.left - R.left + root.scrollLeft, y: r.top - R.top + root.scrollTop, w: r.width }
+  }
+  const wanted = (): Stop => {
+    const line = root.scrollTop + root.clientHeight * 0.55
+    let cur: Stop = "hero"
+    STOPS.forEach((s) => {
+      const sec = root.querySelector(STOP_SEC[s]) as HTMLElement | null
+      if (sec && sec.offsetTop <= line) cur = s
+    })
+    return cur
+  }
+  let at: Stop = "hero"
+  let fl: { from: Box; to: Stop; t: number; dur: number; arc: number; dir: number } | null = null
+  let now: Box = { x: 0, y: 0, w: 0 }
+  let raf = 0
+  let last = 0
+  STOPS.forEach((s) => setAway(s, s !== "hero"))
+
+  const draw = (b: Box, rot: number) => {
+    const k = b.w / TRAV
+    const h = b.w * 1.083
+    tr.style.transform = "translate(" + b.x.toFixed(1) + "px," + b.y.toFixed(1) + "px) translate(" + (b.w / 2).toFixed(1) + "px," + h.toFixed(1) + "px) rotate(" + rot.toFixed(2) + "deg) translate(" + (-b.w / 2).toFixed(1) + "px," + (-h).toFixed(1) + "px) scale(" + k.toFixed(4) + ")"
+  }
+  const land = (s: Stop) => {
+    fl = null
+    at = s
+    setAway(s, false)
+    tr.style.opacity = "0"
+    const el = elOf(s)
+    const sq = el ? ((el.querySelector(".pml-sq") as HTMLElement | null) || (s === "sort" || s === "care" || s === "end" ? el : null)) : null
+    if (sq && !reduced && typeof sq.animate === "function") sq.animate([{ transform: "scale(1.1,.88)" }, { transform: "scale(.97,1.04)", offset: 0.5 }, { transform: "none" }], { duration: 380, easing: OUT })
+  }
+  const go = (to: Stop) => {
+    const toEl = elOf(to)
+    if (!toEl) return
+    let from: Box
+    if (fl) from = now
+    else {
+      const fe = elOf(at)
+      if (!fe) {
+        setAway(at, true)
+        at = to
+        setAway(to, false)
+        return
+      }
+      from = boxOf(fe)
+      setAway(at, true)
+    }
+    if (reduced) {
+      at = to
+      setAway(to, false)
+      return
+    }
+    const tb = boxOf(toEl)
+    const d = Math.hypot(tb.x - from.x, tb.y - from.y)
+    fl = { from, to, t: 0, dur: clamp(0.62 + d / 2600, 0.7, 1.15), arc: Math.min(220, 60 + d * 0.18), dir: tb.x >= from.x ? 1 : -1 }
+    now = from
+    draw(now, 0)
+    tr.style.opacity = "1"
+    last = performance.now()
+    if (!raf) raf = window.requestAnimationFrame(tick)
+  }
+  const tick = (ts: number) => {
+    raf = 0
+    if (!fl) return
+    const dt = Math.min(0.05, (ts - last) / 1000)
+    last = ts
+    fl.t += dt
+    const u = clamp(fl.t / fl.dur, 0, 1)
+    const e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2
+    const toEl = elOf(fl.to)
+    if (!toEl) {
+      land(at)
+      return
+    }
+    const tb = boxOf(toEl)
+    now = { x: fl.from.x + (tb.x - fl.from.x) * e, y: fl.from.y + (tb.y - fl.from.y) * e - fl.arc * 4 * u * (1 - u), w: fl.from.w + (tb.w - fl.from.w) * e }
+    draw(now, Math.sin(u * Math.PI) * 16 * fl.dir)
+    if (u >= 1) {
+      land(fl.to)
+      return
+    }
+    raf = window.requestAnimationFrame(tick)
+  }
+  const check = () => {
+    if (root.getAttribute("data-hero") === "pre") return
+    const w = wanted()
+    if (w !== (fl ? fl.to : at)) go(w)
+  }
+  root.addEventListener("scroll", check, { passive: true })
+  const id = window.setInterval(check, 400)
+  return () => {
+    root.removeEventListener("scroll", check)
+    window.clearInterval(id)
+    if (raf) window.cancelAnimationFrame(raf)
+  }
+}
+
 export function PomoSaasLandingTemplate(props: { height?: string }) {
   const height = props.height ?? "100svh"
   const wrapRef = React.useRef(null as HTMLDivElement | null)
@@ -1957,8 +2434,10 @@ export function PomoSaasLandingTemplate(props: { height?: string }) {
   const preRef = React.useRef(null as HTMLDivElement | null)
   const fieldRef = React.useRef(null as HTMLDivElement | null)
   const ptomRef = React.useRef(null as HTMLDivElement | null)
-  const countRef = React.useRef(null as HTMLSpanElement | null)
+  const countRef = React.useRef(null as HTMLDivElement | null)
+  const paperRef = React.useRef(null as HTMLDivElement | null)
   const skipRef = React.useRef(null as (() => void) | null)
+  const travRef = React.useRef(null as HTMLDivElement | null)
   const [S, setS] = React.useState(80 as number)
   const [pose, setPose] = React.useState("idle" as PomoPose)
   const [ppose, setPpose] = React.useState("idle" as PomoPose)
@@ -2153,108 +2632,156 @@ export function PomoSaasLandingTemplate(props: { height?: string }) {
     }
   }, [stack])
 
-  // Preloader: the tomato breathes while the count runs, cheers, and its skin grows into the hero's red field. The
-  // field is the hero's own background, so removing the overlay changes nothing on screen. Then the letters rise and
-  // the mascot drops onto the o.
+  // One tomato for the whole page: it travels from section to section as you scroll.
+  React.useEffect(() => {
+    const root = rootRef.current
+    const tr = travRef.current
+    if (!root || !tr) return
+    return runTraveller(root, tr)
+  }, [])
+
+  // Preloader, after the splash reference: the whole screen is Pomo's face. The red pulls in to his body (the field's
+  // clip is the body's own outline, scaled), he squashes, blinks and stretches, then the hero rises behind him and he
+  // flies to his spot on the o. Every hand-off is the same shape at the same place, so nothing cross-fades.
   useIso(() => {
     if (!pre) return
     const root = rootRef.current
     const el = preRef.current
     const field = fieldRef.current
+    const face = countRef.current
     const pt = ptomRef.current
-    const count = countRef.current
+    const paper = paperRef.current
     const tom = tomRef.current
     const sq = sqRef.current
     const hero = heroRef.current
-    if (!root || !el || !field || !pt || !count || !tom || !sq || !hero) return
-    const rw = el.clientWidth
-    const rh = el.clientHeight
-    const pr = pt.getBoundingClientRect()
-    const er = el.getBoundingClientRect()
-    const cx = pr.left + pr.width / 2 - er.left
-    const cy = pr.top + pr.height * 0.55 - er.top
-    const small = "circle(" + (pr.width * 0.4).toFixed(1) + "px at " + cx.toFixed(1) + "px " + cy.toFixed(1) + "px)"
-    const big = "circle(" + (Math.hypot(Math.max(cx, rw - cx), Math.max(cy, rh - cy)) + 2).toFixed(1) + "px at " + cx.toFixed(1) + "px " + cy.toFixed(1) + "px)"
-    field.style.clipPath = small
-    field.style.opacity = "0"
+    if (!root || !el || !field || !face || !pt || !paper || !tom || !sq || !hero) return
     const timers: number[] = []
     const anims: Animation[] = []
     const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms))
-    let started = false
-    let raf = 0
-    const drop = () => {
-      tom.style.opacity = "1"
-      const tr = tom.getBoundingClientRect()
-      const hr = hero.getBoundingClientRect()
-      const fall = tr.bottom - hr.top + 24
-      if (typeof sq.animate !== "function") return
-      const a = sq.animate([{ transform: "translateY(" + -fall + "px)" }, { transform: "translateY(0)" }], { duration: 560, easing: "cubic-bezier(.55,0,1,.45)" })
+    const can = typeof field.animate === "function"
+    const run = (n: HTMLElement, k: Keyframe[], o: KeyframeAnimationOptions) => {
+      if (!can) return null
+      const a = n.animate(k, o)
       anims.push(a)
-      a.onfinish = () => {
-        landMascot(tom, sq)
-        const o = hero.querySelectorAll(".pml-wm .pml-lt")[1] as HTMLElement | undefined
-        if (o && typeof o.animate === "function") anims.push(o.animate([{ transform: "scaleY(1)" }, { transform: "scaleY(.93)", offset: 0.3 }, { transform: "scaleY(1)" }], { duration: 420, easing: OUT }))
+      return a
+    }
+    // The body outline from the kit's tomato (viewBox 120 x 130), as points, scaled about its centre (60, 70).
+    const BODY = [60, 24, 90, 13, 113, 38, 110, 70, 107, 101, 86, 116, 60, 116, 34, 116, 13, 101, 10, 70, 7, 38, 30, 13, 60, 24]
+    const bodyPath = (ox: number, oy: number, u: number, F: number) => {
+      const p = BODY.map((v, i) => (i % 2 ? oy + (70 + (v - 70) * F) * u : ox + (60 + (v - 60) * F) * u).toFixed(1))
+      let d = "M" + p[0] + " " + p[1]
+      for (let i = 2; i < p.length; i += 6) d += " C" + p.slice(i, i + 6).join(" ")
+      return 'path("' + d + 'Z")'
+    }
+    let done = false
+    let landed = false
+    const land = () => {
+      if (landed) return
+      landed = true
+      el.style.display = "none"
+      root.removeAttribute("data-lock")
+      tom.style.opacity = "1"
+      landMascot(tom, sq)
+      const o = hero.querySelectorAll(".pml-wm .pml-lt")[1] as HTMLElement | undefined
+      if (o && typeof o.animate === "function") anims.push(o.animate([{ transform: "scaleY(1)" }, { transform: "scaleY(.93)", offset: 0.3 }, { transform: "scaleY(1)" }], { duration: 420, easing: OUT }))
+      at(1600, () => setPre(false))
+    }
+    const finish = () => {
+      if (done) return
+      done = true
+      timers.forEach((id) => window.clearTimeout(id))
+      anims.forEach((a) => a.cancel())
+      root.setAttribute("data-hero", "in")
+      land()
+    }
+    skipRef.current = finish
+    tom.style.opacity = "0"
+    // The face fills about a third of the screen, laid out at that size and only ever scaled down (stays crisp).
+    const K = Math.max(1.3, (0.32 * el.clientWidth) / Math.max(1, pt.offsetWidth))
+    face.style.width = pt.offsetWidth * K + "px"
+    face.style.height = pt.offsetWidth * 1.083 * K + "px"
+    face.style.marginLeft = (-pt.offsetWidth * K) / 2 + "px"
+    face.style.marginTop = -pt.offsetWidth * 1.083 * K * 0.54 + "px"
+    // 0 to 1.05 s: the screen is the face; the pupils glance left, then right.
+    const pup = face.querySelector(".pml-fpup") as HTMLElement | null
+    if (pup) run(pup, [{ transform: "none" }, { transform: "translateX(-4px)", offset: 0.25 }, { transform: "translateX(-4px)", offset: 0.45 }, { transform: "translateX(4px)", offset: 0.7 }, { transform: "none" }], { duration: 1000, easing: INOUT, delay: 50 })
+    // The face holds until the fonts are in (at least 1.05 s), so the hero below is already laid out in its final
+    // font when it is revealed; a late font would otherwise refit the wordmark in front of the visitor.
+    let t1 = 0
+    const T = (ms: number, fn: () => void) => at(ms - 1050, fn)
+    const contract = () => {
+      if (done || t1) return
+      t1 = 1
+      // 1.05 to 1.35 s: the field pulls in to the body.
+      const er = el.getBoundingClientRect()
+      const r = pt.getBoundingClientRect()
+      const u = r.width / 120
+      const ox = r.left - er.left
+      const oy = r.top - er.top
+      const F = (1.3 * Math.hypot(er.width / 2, er.height / 2)) / (42 * u)
+      const a = run(field, [{ clipPath: bodyPath(ox, oy, u, F) }, { clipPath: bodyPath(ox, oy, u, 1) }], { duration: 300, easing: "cubic-bezier(.5,0,.3,1)", fill: "forwards" })
+      run(face, [{ transform: "none" }, { transform: "scale(" + (1 / K).toFixed(4) + ")" }], { duration: 300, easing: "cubic-bezier(.5,0,.3,1)", fill: "forwards" })
+      const swap = () => {
+        // The field and face now match the drawn tomato exactly: hand over to him, and squash on the overshoot.
+        pt.style.opacity = "1"
+        field.style.opacity = "0"
+        face.style.opacity = "0"
+        run(pt, [{ transform: "scale(1.12,.84)" }, { transform: "scale(.95,1.06)", offset: 0.45 }, { transform: "scale(1.02,.98)", offset: 0.75 }, { transform: "none" }], { duration: 640, easing: OUT })
       }
+      if (a) a.onfinish = swap
+      else swap()
+      later()
     }
-    const handoff = () => {
-      if (started) return
-      started = true
-      window.cancelAnimationFrame(raf)
-      count.textContent = "100"
-      setPpose("cheer")
-      field.style.opacity = "1"
-      if (typeof field.animate === "function") {
-        anims.push(field.animate([{ clipPath: small }, { clipPath: big }], { duration: 760, easing: INOUT, fill: "forwards" }))
-        anims.push(pt.animate([{ transform: "translateY(0) scale(1)", opacity: 1 }, { transform: "translateY(-24px) scale(.86)", opacity: 1, offset: 0.55 }, { transform: "translateY(-36px) scale(.8)", opacity: 0 }], { duration: 760, easing: INOUT, fill: "forwards" }))
-        anims.push(count.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 200, fill: "forwards" }))
-      } else field.style.clipPath = big
-      // The overlay now matches the hero exactly, so it can go; the state flips only after the drop has settled,
-      // because that re-render runs this effect's cleanup.
-      at(770, () => {
-        el.style.display = "none"
-        root.removeAttribute("data-lock")
+    const fonts = (document as Document & { fonts?: FontFaceSet }).fonts
+    let fontsIn = !fonts
+    let minIn = false
+    const go = () => {
+      if (fontsIn && minIn) contract()
+    }
+    if (fonts)
+      fonts.ready.then(() => {
+        fontsIn = true
+        go()
       })
-      at(780, () => root.setAttribute("data-hero", "in"))
-      at(1240, drop)
-      at(3200, () => setPre(false))
+    at(1050, () => {
+      minIn = true
+      go()
+    })
+    at(12000, () => {
+      fontsIn = true
+      go()
+    })
+    // 2.3 s blink comes from Pomo himself; 2.55 s anticipation stretch.
+    const later = () => {
+    T(1950, () => setPpose("think"))
+    T(2250, () => setPpose("idle"))
+    T(2550, () => {
+      run(pt, [{ transform: "none" }, { transform: "scale(.93,1.09)" }], { duration: 180, easing: OUT, fill: "forwards" })
+    })
+    T(2730, () => {
+      // 2.73 s: the page behind him turns into the hero (the paper lifts off the red, the letters rise) and he flies
+      // to his spot on the o, arriving at exactly the hero mascot's place and size.
+      root.setAttribute("data-hero", "in")
+      run(paper, [{ opacity: 1 }, { opacity: 0 }], { duration: 520, easing: OUT, fill: "forwards" })
+      const a = pt.getBoundingClientRect()
+      const b = tom.getBoundingClientRect()
+      const dx = b.left + b.width / 2 - (a.left + a.width / 2)
+      const dy = b.bottom - a.bottom
+      const fly = run(pt, [{ transform: "scale(.93,1.09)" }, { transform: "translate(" + dx * 0.5 + "px," + (dy * 0.5 - 60) + "px) scale(.97,1.04)", offset: 0.5 }, { transform: "translate(" + dx + "px," + dy + "px)" }], { duration: 640, easing: INOUT, fill: "forwards" })
+      if (fly) fly.onfinish = land
+      else land()
+    })
     }
-    skipRef.current = handoff
-    const t0 = performance.now()
-    const tick = (now: number) => {
-      const u = Math.min(1, (now - t0) / 1500)
-      const e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2
-      count.textContent = String(Math.round(100 * e)).padStart(2, "0")
-      const b = Math.sin(u * Math.PI * 4) * 0.04
-      pt.style.setProperty("--b", String(b))
-      if (u >= 1) handoff()
-      else raf = window.requestAnimationFrame(tick)
-    }
-    raf = window.requestAnimationFrame(tick)
-    const onKey = () => handoff()
+    const onKey = () => finish()
     window.addEventListener("keydown", onKey)
     return () => {
       skipRef.current = null
-      window.cancelAnimationFrame(raf)
       timers.forEach((id) => window.clearTimeout(id))
       anims.forEach((a) => a.cancel())
       window.removeEventListener("keydown", onKey)
     }
   }, [pre])
 
-  const brand = (
-    <a
-      className="pml-brand"
-      href="#top"
-      aria-label="Pomo, back to top"
-      onClick={(e) => {
-        e.preventDefault()
-        goTo("top")
-      }}
-    >
-      <Pomo size={26} follow={false} />
-      <span className="pm-hand">pomo</span>
-    </a>
-  )
   const cur = LINKS.findIndex((l) => l.id === active)
   return (
     <>
@@ -2266,25 +2793,30 @@ export function PomoSaasLandingTemplate(props: { height?: string }) {
         <div className="pml-pre-w" ref={wrapRef}>
           {pre ? (
             <div className="pml-pre" ref={preRef} onClick={() => skipRef.current && skipRef.current()}>
-              <div className="pml-field pml-red" ref={fieldRef} />
+              <div className="pml-paper" ref={paperRef} />
               <div className="pml-ptom" ref={ptomRef} aria-hidden="true">
-                <Pomo size={120} pose={ppose} follow={false} />
+                <Pomo size={S} pose={ppose} follow={false} />
               </div>
-              <span className="pml-count pm-hand" ref={countRef}>
-                00
-              </span>
+              <div className="pml-field" ref={fieldRef} />
+              <div className="pml-face" ref={countRef} aria-hidden="true">
+                <svg viewBox="0 0 120 130">
+                  <circle cx="46" cy="64" r="13.5" fill="#fff" stroke="#3a1f14" strokeWidth="3.2" />
+                  <circle cx="74" cy="64" r="13.5" fill="#fff" stroke="#3a1f14" strokeWidth="3.2" />
+                  <g className="pml-fpup">
+                    <circle cx="49" cy="65" r="7" fill="#1a1512" />
+                    <circle cx="71" cy="65" r="7" fill="#1a1512" />
+                    <circle cx="51.5" cy="62.5" r="2" fill="#fff" />
+                    <circle cx="73.5" cy="62.5" r="2" fill="#fff" />
+                  </g>
+                  <path d="M52 86 Q60 93 68 86" fill="none" stroke="#3a1f14" strokeWidth="3.2" strokeLinecap="round" />
+                </svg>
+              </div>
             </div>
           ) : null}
         </div>
 
         <header className="pml-nav pml-b" style={ix(2)}>
-          <InkPillNavbar
-            brand={brand}
-            items={LINKS.map((l) => ({ label: l.label }))}
-            current={cur}
-            accent="var(--pm-tomato)"
-            onNavigate={(_it, i) => goTo(LINKS[i].id)}
-          />
+          <PomoNav cur={cur} goTo={goTo} />
         </header>
 
         <section className="pml-hero pml-red" ref={heroRef} id="top">
@@ -2319,7 +2851,7 @@ export function PomoSaasLandingTemplate(props: { height?: string }) {
           <div className="pml-hint pm-hand pml-b" style={ix(3)} aria-hidden="true">
             go on, throw me
           </div>
-          <div className="pml-tom" ref={tomRef} aria-hidden="true" style={{ width: S, height: S * 1.083 }}>
+          <div className="pml-tom" ref={tomRef} data-pomo-stop="hero" aria-hidden="true" style={{ width: S, height: S * 1.083 }}>
             <div className="pml-sq" ref={sqRef}>
               <Pomo size={S} pose={pose} />
             </div>
@@ -2331,6 +2863,25 @@ export function PomoSaasLandingTemplate(props: { height?: string }) {
         <CareSection goTo={goTo} />
 
         <div className="pml-foot" id="end">
+          {/* printed-ink texture for the farewell script: fine grain plus a few darker flecks, clipped to the letters */}
+          <svg className="pml-defs" aria-hidden="true" focusable="false">
+            <filter id="pml-ink" x="-5%" y="-5%" width="110%" height="110%" colorInterpolationFilters="sRGB">
+              <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="7" result="n" />
+              <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.06  0 0 0 0 0.03  0 0 0 -1.1 0.42" result="g" />
+              <feComposite in="g" in2="SourceAlpha" operator="in" result="gi" />
+              <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="m" />
+              <feColorMatrix in="m" type="matrix" values="0 0 0 0 1  0 0 0 0 0.9  0 0 0 0 0.8  0 0 0 -0.8 0.34" result="h" />
+              <feComposite in="h" in2="SourceAlpha" operator="in" result="hi" />
+              <feMerge>
+                <feMergeNode in="SourceGraphic" />
+                <feMergeNode in="hi" />
+                <feMergeNode in="gi" />
+              </feMerge>
+            </filter>
+          </svg>
+          <div className="pml-stop pml-fstop" data-pomo-stop="end" data-away="">
+            <Pomo size={92} pose="wave" />
+          </div>
           <FruitStickerFooter
             headline="See you tomorrow,"
             farewells={["bye!", "later!", "sleep well!", "cheers!"]}
@@ -2351,6 +2902,11 @@ export function PomoSaasLandingTemplate(props: { height?: string }) {
             }}
             onBackToTop={() => goTo("top")}
           />
+        </div>
+        <PomoInkFooter goTo={goTo} />
+
+        <div className="pml-trav" ref={travRef} aria-hidden="true">
+          <Pomo size={TRAV} pose="cheer" follow={false} />
         </div>
       </PomoRoot>
     </>

@@ -13,10 +13,10 @@ const compact = readFileSync(new URL("demo-compact.tsx", dir), "utf8")
 const readme = readFileSync(new URL("README.md", dir), "utf8")
 
 const imports = [...src.matchAll(/^import[\s\S]*?from ["']([^"']+)["']/gm)].map((m) => m[1])
-assert.deepEqual(imports.sort(), ["@/components/ui/fruit-sticker-footer", "@/components/ui/ink-pill-navbar", "@/components/ui/pomo-assistant-app-template", "@/components/ui/pomo-kit", "react"], "react, the kit, the app and the catalogue nav and footer")
+assert.deepEqual(imports.sort(), ["@/components/ui/fruit-sticker-footer", "@/components/ui/pomo-assistant-app-template", "@/components/ui/pomo-kit", "react"], "react, the kit, the app and the catalogue footer")
 assert.match(readme, /pomo-kit/, "the README names the kit dependency")
 assert.match(readme, /pomo-assistant-app-template/, "the README names the app dependency")
-assert.match(readme, /ink-pill-navbar/, "the README names the nav dependency")
+assert.ok(!readme.includes("ink-pill-navbar"), "the nav is built in")
 assert.match(readme, /fruit-sticker-footer/, "the README names the footer dependency")
 assert.deepEqual(readdirSync(dir).sort(), ["README.md", "demo-compact.tsx", "demo.tsx", slug + ".tsx"].sort(), "folder holds only the publishable files")
 assert.ok(statSync(file).size < 200_000, "under 21st's 200 kB component limit")
@@ -43,7 +43,7 @@ assert.doesNotMatch(css, /stroke-dashoffset/, "the underline draws by clip, not 
 
 // every section under the hero is a set piece, not a card grid
 for (const id of ["try", "sort", "care", "end"]) assert.match(src, new RegExp('id="' + id + '"'), "section #" + id)
-for (const t of ["Throw the tomato", "Skip something", "Book the day", "Sort my day", "Mess it up again"]) assert.ok(src.includes(t), "play text: " + t)
+for (const t of ["Throw the tomato", "Plan a Thursday", "Book the day", "Sort my day", "Mess it up again"]) assert.ok(src.includes(t), "play text: " + t)
 assert.doesNotMatch(src, /How it works|Pick a plan/, "the stock sections are gone")
 assert.match(src, /onEvent=/, "the dares listen to the live app")
 assert.match(src, /IntersectionObserver/, "loops run only while their section is on screen")
@@ -51,7 +51,7 @@ assert.match(src, /user-select:none/, "dragging never selects the headline")
 
 // the preloader plays on every load (no session gate) and grows into the hero's own red field
 assert.doesNotMatch(src, /sessionStorage|localStorage/, "no visit gate: the preloader always plays")
-assert.match(src, /className="pml-field pml-red"/, "the preloader field is the hero's red")
+assert.match(src, /className="pml-face"/, "the preloader starts as the mascot face filling the screen")
 assert.match(src, /className="pml-hero pml-red"/, "the hero sits on the same red")
 assert.ok(src.includes('<Letters text={stack ? "po" : "pomo"} />'), "the hero is the wordmark")
 assert.match(src, /homeLetter: 1/, "the mascot stands on the first o")

@@ -89,7 +89,7 @@ const CSS = [
   ".pomo .pm-under{position:relative;display:inline-block}",
   ".pomo .pm-under svg{position:absolute;left:-2%;bottom:-.22em;width:104%;height:.26em;overflow:visible;fill:none;stroke:var(--pm-tomato);stroke-width:max(2.4px,.055em);stroke-linecap:round}",
   ".pomo .pm-under path{vector-effect:non-scaling-stroke}",
-  ".pomo .pm-roll{display:inline-flex;overflow:hidden;vertical-align:bottom;white-space:pre}",
+  ".pomo .pm-roll{display:inline-flex;overflow:hidden;vertical-align:bottom;white-space:pre;padding-bottom:.24em;margin-bottom:-.24em}",
   ".pomo .pm-roll b{display:inline-block;font-weight:inherit;animation:pm-roll .3s var(--pm-out) both}",
   "@keyframes pm-roll{from{transform:translateY(100%);opacity:0}}",
   /* The line draws on by unclipping left to right: a dash trick would fight the non-scaling stroke. */

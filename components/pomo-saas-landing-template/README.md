@@ -19,4 +19,4 @@ move it 15 minutes), and reduced motion replaces flights, rain and streaming wit
 
 ## Dependencies
 
-React, `pomo-kit`, `pomo-assistant-app-template` (the live phone in the page), `ink-pill-navbar` (the nav; it uses `gsap`) and `fruit-sticker-footer` (the footer). Install them first.
+React, `pomo-kit`, `pomo-assistant-app-template` (the live phone in the page) and `fruit-sticker-footer` (the footer). Install them first.
