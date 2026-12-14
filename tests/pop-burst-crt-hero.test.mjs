@@ -27,7 +27,12 @@ assert.doesNotMatch(src, /text-foreground|bg-foreground/, "palette is fixed on t
 assert.match(src, /height = "100svh"/, "height defaults to a definite length")
 assert.match(src, /style=\{\{ height, background: "#121110", color: "#fffaf0", \.\.\.style \}\}/, "root gets its height and palette inline")
 assert.ok(Buffer.byteLength(src) < 200_000, "under 21st's 200 kB limit")
-assert.doesNotMatch(src, /<img /, "no raster images to load")
+assert.doesNotMatch(src, /<img /, "photos go through SVG <image>, never <img> (Preflight)")
+assert.match(src, /export const IMG = "https:\/\/kedhar-components\.pages\.dev\/pop-burst-crt-hero\/"/, "photos come from the deployed site")
+for (const f of ["computer.webp", "desk.webp"]) {
+  assert.ok(src.includes('IMG + "' + f + '"'), "uses " + f)
+  assert.ok(existsSync(new URL("../dev/public/pop-burst-crt-hero/" + f, import.meta.url)), f + " is in dev/public for the deploy")
+}
 assert.doesNotMatch(src, /sessionStorage|localStorage/, "the intro is never skipped by storage")
 
 // no reference identifiers or lifted copy
@@ -92,10 +97,10 @@ for (let s = -3; s < 12; s++) assert.ok(B.makeBurst(800, 500, 400, 250, 120, s).
 // the screen sits inside the scene and the computer is centred, at every frame shape
 for (const [w, h, m] of [[1440, 660, 240], [390, 724, 120], [674, 250, 170], [1920, 810, 270]]) {
   const g = B.layoutScene(w, h, m)
-  assert.ok(Math.abs(g.crtLeft + g.crtW / 2 - w / 2) < 0.01, "computer centred")
+  assert.ok(Math.abs(g.crtLeft + 492 * g.k - w / 2) < 0.01, "monitor centred (the keyboard runs off to the right)")
   assert.ok(g.screen.x >= 0 && g.screen.x + g.screen.w <= w, "screen inside the width")
   assert.ok(g.screen.y >= m && g.screen.y + g.screen.h <= m + h, "screen inside the scene")
-  assert.ok(g.crtTop + g.crtH * 0.95 <= h + 0.01, "only the keyboard's front edge runs off the bottom")
+  assert.ok(g.crtTop + g.crtH * 0.93 <= h + 0.01, "like the reference, only the keyboard's front runs off the bottom")
 }
 
 // the intro runs in order: power on, count, pull in, burst, name

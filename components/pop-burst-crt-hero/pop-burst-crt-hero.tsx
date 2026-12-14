@@ -142,23 +142,30 @@ export function makeBurst(w: number, h: number, cx: number, cy: number, core: nu
 }
 
 /** Layout of the scene: where the computer sits, and its screen in root pixels. */
-export const CRT_W = 640
-export const CRT_H = 620
-export const SCREEN = { x: 160, y: 66, w: 260, h: 216, r: 22 }
+export const CRT_W = 1217
+export const CRT_H = 1009
+/** The dark glass in the photo, in image pixels. */
+export const SCREEN = { x: 160, y: 53, w: 582, h: 428, r: 44 }
+/** The note is laid out on a 260 x 216 board, centred on the glass. */
+export const NOTE_W = 260
+export const NOTE_H = 216
+/** Photos live on the deployed site (21st caps a file at 200 kB). */
+export const IMG = "https://kedhar-components.pages.dev/pop-burst-crt-hero/"
 
 export function layoutScene(sceneW: number, sceneH: number, mastH: number) {
   const portrait = sceneH > sceneW * 0.95
-  let crtW = Math.min(sceneH * 1.0 * (CRT_W / CRT_H), sceneW * (portrait ? 0.92 : 0.62))
-  crtW = Math.max(crtW, 120)
+  let crtW = Math.min(sceneH * 1.0 * (CRT_W / CRT_H), sceneW * (portrait ? 1.05 : 0.62))
+  crtW = Math.max(crtW, 160)
   const crtH = crtW * (CRT_H / CRT_W)
   const k = crtW / CRT_W
-  const crtLeft = (sceneW - crtW) / 2
-  const crtTop = sceneH - crtH * 0.95
+  // the monitor (not the whole set) is centred; the keyboard runs off to the right
+  const crtLeft = sceneW / 2 - 492 * k
+  const crtTop = sceneH - crtH * 0.93
   return {
     crtW, crtH, crtLeft, crtTop, k,
-    cx: crtLeft + 290 * k,
-    cy: crtTop + 190 * k,
-    deskY: crtTop + 448 * k,
+    cx: crtLeft + 451 * k,
+    cy: crtTop + 267 * k,
+    deskY: crtTop + 690 * k,
     screen: { x: crtLeft + SCREEN.x * k, y: mastH + crtTop + SCREEN.y * k, w: SCREEN.w * k, h: SCREEN.h * k, r: SCREEN.r * k },
   }
 }
@@ -289,51 +296,6 @@ export function placeNote(lines: string[], seed: number, doodle = true) {
 }
 // #endregion
 
-// keyboard: rows of [key, width in key units], mapped onto a trapezoid
-const ROWS: [string, number][][] = [
-  [["`", 1], ["1", 1], ["2", 1], ["3", 1], ["4", 1], ["5", 1], ["6", 1], ["7", 1], ["8", 1], ["9", 1], ["0", 1], ["-", 1], ["=", 1], ["BS", 2]],
-  [["TAB", 1.5], ["Q", 1], ["W", 1], ["E", 1], ["R", 1], ["T", 1], ["Y", 1], ["U", 1], ["I", 1], ["O", 1], ["P", 1], ["[", 1], ["]", 1], ["\\", 1.5]],
-  [["CAP", 1.75], ["A", 1], ["S", 1], ["D", 1], ["F", 1], ["G", 1], ["H", 1], ["J", 1], ["K", 1], ["L", 1], [";", 1], ["'", 1], ["ENTER", 2.25]],
-  [["SH", 2.25], ["Z", 1], ["X", 1], ["C", 1], ["V", 1], ["B", 1], ["N", 1], ["M", 1], [",", 1], [".", 1], ["/", 1], ["SH2", 2.75]],
-  [["CT", 1.5], ["AL", 1.5], [" ", 9], ["AL2", 1.5], ["CT2", 1.5]],
-]
-// keyboard trapezoid in CRT units: top-left, top-right, bottom-right, bottom-left
-const KB = [[150, 476], [536, 466], [622, 616], [86, 630]] as const
-
-function kbPoint(u: number, v: number) {
-  const tx = KB[0][0] + (KB[1][0] - KB[0][0]) * u, ty = KB[0][1] + (KB[1][1] - KB[0][1]) * u
-  const bx = KB[3][0] + (KB[2][0] - KB[3][0]) * u, by = KB[3][1] + (KB[2][1] - KB[3][1]) * u
-  return [tx + (bx - tx) * v, ty + (by - ty) * v]
-}
-function quad(u0: number, v0: number, u1: number, v1: number) {
-  const p = [kbPoint(u0, v0), kbPoint(u1, v0), kbPoint(u1, v1), kbPoint(u0, v1)]
-  return "M" + p.map((q) => r1(q[0]) + " " + r1(q[1])).join("L") + "Z"
-}
-const KEYS = (() => {
-  const keys: { id: string; side: string; top: string }[] = []
-  const U0 = 0.035, U1 = 0.76, V0 = 0.1, V1 = 0.92
-  ROWS.forEach((row, ri) => {
-    const total = row.reduce((s, k) => s + k[1], 0)
-    let acc = 0
-    row.forEach(([id, w]) => {
-      const u0 = U0 + ((acc + 0.06) / total) * (U1 - U0)
-      const u1 = U0 + ((acc + w - 0.06) / total) * (U1 - U0)
-      const v0 = V0 + ((ri + 0.08) / 5) * (V1 - V0)
-      const v1 = V0 + ((ri + 0.92) / 5) * (V1 - V0)
-      const du = (u1 - u0) * 0.12, dv = (v1 - v0) * 0.1
-      keys.push({ id, side: quad(u0, v0, u1, v1), top: quad(u0 + du, v0 + dv * 0.2, u1 - du, v1 - dv * 2.6) })
-      acc += w
-    })
-  })
-  // number pad: 4 x 5
-  for (let c = 0; c < 4; c++) for (let rr = 0; rr < 5; rr++) {
-    const u0 = 0.8 + c * 0.042 + 0.004, u1 = 0.8 + (c + 1) * 0.042 - 0.004
-    const v0 = 0.1 + ((rr + 0.08) / 5) * 0.82, v1 = 0.1 + ((rr + 0.92) / 5) * 0.82
-    const du = (u1 - u0) * 0.12, dv = (v1 - v0) * 0.1
-    keys.push({ id: "N" + c + rr, side: quad(u0, v0, u1, v1), top: quad(u0 + du, v0 + dv * 0.2, u1 - du, v1 - dv * 2.6) })
-  }
-  return keys
-})()
 
 const FONT_HREF = "https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;900&display=swap"
 const WORD = "KEDHARESWER"
@@ -626,6 +588,7 @@ export default function PopBurstCrtHero({ height = "100svh", email = "kedhareswe
           const dur = 0.16
           const e = a.reduced ? 1 : Math.min(1, Math.max(0, (now - st) / dur))
           ;(p as SVGPathElement).style.strokeDashoffset = (1 - e).toFixed(3)
+          ;(p as SVGPathElement).style.opacity = e > 0 ? "1" : "0"
           if (e < 1) allDone = false
           lastEnd = Math.max(lastEnd, st + dur)
           const k = a.glyphKeys[i]
@@ -635,6 +598,7 @@ export default function PopBurstCrtHero({ height = "100svh", email = "kedhareswe
         if (dood) {
           const e = a.reduced ? 1 : Math.min(1, Math.max(0, (now - lastEnd - 0.1) / 0.6))
           dood.style.strokeDashoffset = (1 - e).toFixed(3)
+          dood.style.opacity = e > 0 ? "1" : "0"
           if (e < 1) allDone = false
         }
         // hold, fade, next note (typed words stay until you stop typing for a while)
@@ -817,9 +781,10 @@ export default function PopBurstCrtHero({ height = "100svh", email = "kedhareswe
                   <circle cx="16.5" cy="16.5" r="3.6" fill="#fffaf0" />
                 </pattern>
                 <linearGradient id={grain} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#c8742f" />
-                  <stop offset=".18" stopColor="#a8551c" />
-                  <stop offset="1" stopColor="#5c2a0d" />
+                  <stop offset="0" stopColor="#1d0b02" stopOpacity=".55" />
+                  <stop offset=".08" stopColor="#1d0b02" stopOpacity=".12" />
+                  <stop offset=".7" stopColor="#1d0b02" stopOpacity="0" />
+                  <stop offset="1" stopColor="#1d0b02" stopOpacity=".25" />
                 </linearGradient>
               </defs>
               <rect x={-40} y={-40} width={size.sw + 80} height={size.sh + 80} fill={burst.field} />
@@ -831,14 +796,8 @@ export default function PopBurstCrtHero({ height = "100svh", email = "kedhareswe
                 </g>
               ))}
               <g ref={deskRef}>
-                <rect x={-40} y={geo.deskY} width={size.sw + 80} height={Math.max(0, size.sh - geo.deskY + 40)} fill={"url(#" + grain + ")"} />
-                <path d={"M-40 " + r1(geo.deskY) + "H" + r1(size.sw + 40)} stroke={INK} strokeWidth="3" />
-                <path d={"M-40 " + r1(geo.deskY + 2.5) + "H" + r1(size.sw + 40)} stroke="#e39a55" strokeWidth="2" opacity=".8" />
-                {Array.from({ length: 9 }, (_, i) => {
-                  const y = geo.deskY + 10 + i * Math.max(6, (size.sh - geo.deskY) / 9)
-                  return <path key={i} d={"M-40 " + r1(y) + "C" + r1(size.sw * 0.25) + " " + r1(y - 5 + (i % 3) * 3) + " " + r1(size.sw * 0.6) + " " + r1(y + 6 - (i % 2) * 4) + " " + r1(size.sw + 40) + " " + r1(y + 1)} stroke="#3d1a06" strokeWidth="1.2" fill="none" opacity={0.22 + (i % 3) * 0.06} />
-                })}
-                <AcrylicBox x={geo.crtLeft + 596 * geo.k} y={geo.crtTop + 404 * geo.k} k={geo.k} />
+                <image href={IMG + "desk.webp"} x={-40} y={geo.deskY} width={size.sw + 80} height={Math.max(1, size.sh - geo.deskY + 2)} preserveAspectRatio="xMidYMax slice" />
+                <rect x={-40} y={geo.deskY} width={size.sw + 80} height={Math.max(1, size.sh - geo.deskY + 2)} fill={"url(#" + grain + ")"} />
               </g>
             </svg>
 
@@ -849,99 +808,32 @@ export default function PopBurstCrtHero({ height = "100svh", email = "kedhareswe
               style={{ left: geo.crtLeft, top: geo.crtTop, width: geo.crtW, height: geo.crtH }}
             >
               <defs>
-                <linearGradient id={body} x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stopColor="#f4eddf" />
-                  <stop offset=".55" stopColor="#e2d8c4" />
-                  <stop offset="1" stopColor="#c9bca2" />
-                </linearGradient>
-                <pattern id={half} width="7" height="7" patternUnits="userSpaceOnUse">
-                  <circle cx="3.5" cy="3.5" r="1.5" fill={INK} />
-                </pattern>
-                <radialGradient id={shadow}>
-                  <stop offset="0" stopColor="#1d0b02" stopOpacity=".62" />
-                  <stop offset=".6" stopColor="#1d0b02" stopOpacity=".28" />
-                  <stop offset="1" stopColor="#1d0b02" stopOpacity="0" />
-                </radialGradient>
-                <radialGradient id={glow} cx=".5" cy=".5" r=".5">
-                  <stop offset="0" stopColor="#fff36b" stopOpacity=".55" />
-                  <stop offset="1" stopColor="#fff36b" stopOpacity="0" />
-                </radialGradient>
-                <clipPath id={"pbclip" + uid}><rect x="104" y="20" width="430" height="366" rx="28" /></clipPath>
+                <filter id={shadow} x="-20%" y="-60%" width="140%" height="220%">
+                  <feGaussianBlur stdDeviation="16" />
+                </filter>
+                <filter id={half} x="-20%" y="-60%" width="140%" height="220%">
+                  <feGaussianBlur stdDeviation="4" />
+                </filter>
               </defs>
-              {/* contact shadows on the desk: darkest where things touch */}
-              <ellipse cx="322" cy="505" rx="300" ry="22" fill={"url(#" + shadow + ")"} />
-              <ellipse cx="356" cy="628" rx="300" ry="20" fill={"url(#" + shadow + ")"} />
-              <ellipse cx="44" cy="606" rx="40" ry="10" fill={"url(#" + shadow + ")"} />
-              {/* screen glow spilling on the case */}
-              <ellipse cx="290" cy="174" rx="260" ry="200" fill={"url(#" + glow + ")"} />
-
-              {/* the monitor's back shell */}
-              <path d="M150 24L168 4H472L490 24Z" fill="#d2c6ae" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-              {/* monitor body */}
-              <rect x="104" y="20" width="430" height="366" rx="28" fill={"url(#" + body + ")"} stroke={INK} strokeWidth="3.2" />
-              <g clipPath={"url(#pbclip" + uid + ")"}>
-                <path d="M470 20H540V390H440Q470 300 470 20Z" fill={"url(#" + half + ")"} opacity=".16" />
-                <rect x="104" y="350" width="430" height="40" fill="#b9ab90" opacity=".55" />
+              {/* contact shadows: light comes from the upper left, so they fall right and down */}
+              <g fill="#1d0b02">
+                <path d="M14 796L889 796L960 850L40 852Z" opacity=".85" filter={"url(#" + shadow + ")"} />
+                <path d="M889 704L940 716L956 842L889 812Z" opacity=".8" filter={"url(#" + shadow + ")"} />
+                <path d="M10 802L889 802L902 818L18 818Z" opacity=".75" filter={"url(#" + half + ")"} />
+                <path d="M141 769L1156 730L1262 986L104 1030Z" opacity=".8" filter={"url(#" + shadow + ")"} />
+                <path d="M1118 720L1136 726L1230 972L1214 968Z" opacity=".7" filter={"url(#" + half + ")"} />
               </g>
-              <path d="M118 360V52Q118 34 136 34H500" stroke="#fffaf0" strokeWidth="3" fill="none" opacity=".7" strokeLinecap="round" />
-              {/* bezel and the screen recess */}
-              <rect x="138" y="46" width="304" height="260" rx="24" fill="#cbbea4" stroke={INK} strokeWidth="2.6" />
-              <rect x="150" y="56" width="280" height="236" rx="24" fill="#3a332a" />
-              <rect className="pb-hole" x={SCREEN.x} y={SCREEN.y} width={SCREEN.w} height={SCREEN.h} rx={SCREEN.r} fill="#2a241d" />
-              <text x="152" y="336" fontFamily="Unbounded, sans-serif" fontWeight="900" fontSize="15" fill="#4d4436" letterSpacing=".5">KEDHAR-86</text>
-              <rect x="150" y="346" width="96" height="3" rx="1.5" fill="#a89a80" />
-              {/* controls on the right */}
-              <circle cx="486" cy="150" r="4.5" fill="#57e04a" stroke={INK} strokeWidth="1.6" />
-              {[196, 232, 268].map((y) => (
-                <g key={y}>
-                  <circle cx="486" cy={y} r="13" fill="#d8ccb4" stroke={INK} strokeWidth="2.4" />
-                  <circle cx="486" cy={y} r="8" fill="#9c8f78" stroke={INK} strokeWidth="1.4" />
-                  <circle cx="483" cy={y - 3} r="3" fill="#fffaf0" opacity=".85" />
-                </g>
-              ))}
-              {[326, 336, 346].map((y) => (
-                <rect key={y} x="420" y={y} width="88" height="4.5" rx="2" fill="#5d5344" />
-              ))}
-              {/* a taped sticky note */}
-              <g transform="rotate(8 496 60)">
-                <rect x="452" y="18" width="86" height="80" fill="#ffbe6a" stroke={INK} strokeWidth="2.2" />
-                <path d="M462 38Q478 30 494 40T526 36M462 52Q480 46 500 54M464 70L482 62L476 84Z" stroke="#7a3d0f" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-                <rect x="478" y="10" width="40" height="16" fill="#fffaf0" opacity=".55" transform="rotate(-6 498 18)" />
+              {/* the diskette box sits on the desk behind the keyboard */}
+              <path d="M1136 824L1354 820L1398 846L1148 850Z" fill="#1d0b02" opacity=".7" filter={"url(#" + shadow + ")"} />
+              <image href={IMG + "diskbox.webp"} x={1128} y={536} width={226} height={288} />
+              <image href={IMG + "computer.webp"} x={0} y={0} width={CRT_W} height={CRT_H} />
+              {/* a note taped to the monitor's top-right corner */}
+              <g transform="rotate(7 790 70)">
+                <rect x={712} y={-8} width={150} height={150} fill="#1d0b02" opacity=".45" filter={"url(#" + half + ")"} transform="translate(8 10)" />
+                <image href={IMG + "note.webp"} x={706} y={-22} width={162} height={173} />
               </g>
-              {/* neck */}
-              <path d="M258 386H382L392 400H248Z" fill="#b8aa8f" stroke={INK} strokeWidth="2.6" strokeLinejoin="round" />
-              {/* base unit */}
-              <rect x="66" y="398" width="508" height="104" rx="10" fill={"url(#" + body + ")"} stroke={INK} strokeWidth="3.2" />
-              <path d="M80 412H560" stroke="#fffaf0" strokeWidth="2.4" opacity=".7" strokeLinecap="round" />
-              <rect x="66" y="470" width="508" height="32" rx="10" fill="#b9ab90" opacity=".45" />
-              <rect x="96" y="420" width="88" height="62" rx="4" fill="#3c67d8" stroke={INK} strokeWidth="2.2" />
-              <path d="M106 434H172M106 446H160M106 458H168" stroke="#fffaf0" strokeWidth="3" strokeLinecap="round" />
-              <circle cx="164" cy="470" r="6" fill="#ffe500" stroke={INK} strokeWidth="1.6" />
-              <rect x="196" y="424" width="40" height="52" rx="3" fill="#fffaf0" stroke={INK} strokeWidth="2" />
-              <path d="M202 434H230M202 444H230M202 454H230M202 464H230M210 428V472M220 428V472" stroke="#7e8db8" strokeWidth="1.2" />
-              <rect x="290" y="430" width="176" height="11" rx="3" fill="#2a241d" />
-              <rect x="290" y="452" width="68" height="20" rx="3" fill="#d6cab1" stroke={INK} strokeWidth="1.8" />
-              <rect x="372" y="452" width="68" height="20" rx="3" fill="#d6cab1" stroke={INK} strokeWidth="1.8" />
-              <circle cx="492" cy="438" r="5" fill="#57e04a" stroke={INK} strokeWidth="1.5" />
-              <circle cx="512" cy="438" r="5" fill="#ff4b2b" stroke={INK} strokeWidth="1.5" />
-              <circle cx="532" cy="438" r="5" fill="#ffb21a" stroke={INK} strokeWidth="1.5" />
-              <path d="M490 462H548M490 472H548M490 482H548" stroke="#8a7c63" strokeWidth="3" strokeLinecap="round" />
-              <rect x="470" y="400" width="104" height="100" rx="10" fill={"url(#" + half + ")"} opacity=".14" />
-
-              {/* mouse and cable */}
-              <path d="M70 584Q60 540 112 522Q140 512 150 520" stroke={INK} strokeWidth="2.4" fill="none" />
-              <path d="M30 600Q22 572 46 566Q72 560 78 588Q82 610 56 612Q34 614 30 600Z" fill="#e2d8c4" stroke={INK} strokeWidth="2.6" />
-              <path d="M38 578Q52 570 72 578M55 568L56 584" stroke={INK} strokeWidth="1.6" fill="none" />
-
-              {/* keyboard */}
-              <path d={"M" + KB[0].join(" ") + "L" + KB[1].join(" ") + "L" + KB[2].join(" ") + "L" + KB[3].join(" ") + "Z"} fill="#d9cfba" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-              <path d={"M" + KB[3].join(" ") + "L" + KB[2].join(" ") + "L" + (KB[2][0] - 2) + " " + (KB[2][1] + 14) + "L" + (KB[3][0] + 2) + " " + (KB[3][1] + 14) + "Z"} fill="#a3967c" stroke={INK} strokeWidth="2.6" strokeLinejoin="round" />
-              {KEYS.map((k) => (
-                <g key={k.id} className="pb-key" ref={(el) => { if (el) keyRefs.current.set(k.id, el) }}>
-                  <path d={k.side} fill="#ab9f86" stroke={INK} strokeWidth="1" />
-                  <path className="pb-kt" d={k.top} fill="#f1eadb" />
-                </g>
-              ))}
+              <text x="200" y="526" fontFamily="Unbounded, sans-serif" fontWeight="900" fontSize="20" letterSpacing="1.5" fill="#6d6148" opacity=".85">KEDHAR-86</text>
+              <rect className="pb-hole" x={SCREEN.x} y={SCREEN.y} width={SCREEN.w} height={SCREEN.h} rx={SCREEN.r} fill="none" />
             </svg>
 
             {/* in front: neon streaks across the desk, two small flame licks inside the burst */}
@@ -957,7 +849,7 @@ export default function PopBurstCrtHero({ height = "100svh", email = "kedhareswe
               <path d={circlePath(geo.crtLeft + geo.crtW * 0.97, geo.crtTop + geo.crtH * 0.42, Math.max(4, geo.k * 9))} fill="#fffaf0" stroke={INK} strokeWidth="2" />
               {[0, 1].map((side) => {
                 const fw = Math.max(34, geo.crtW * 0.13), fh = fw * 1.15
-                const x = side ? geo.crtLeft + geo.crtW * 1.12 : geo.crtLeft - geo.crtW * 0.2 - fw
+                const x = side ? geo.crtLeft + geo.crtW * 1.2 : geo.crtLeft - geo.crtW * 0.2 - fw
                 const y = geo.deskY - fh * (side ? 0.98 : 0.7)
                 const lick = (sc: number, dx: number) => {
                   const w = fw * sc, h = fh * sc, x0 = x + dx * fw + (fw - w) / 2, y0 = y + fh - h
@@ -995,7 +887,7 @@ export default function PopBurstCrtHero({ height = "100svh", email = "kedhareswe
           <b ref={(el) => { bootNum.current = el }}>00</b>
           <span>KEDHAR-86 · warming up</span>
         </div>
-        <svg ref={noteRef} className="pb-note" viewBox={"0 0 " + SCREEN.w + " " + SCREEN.h} style={{ left: S.x, top: S.y, width: S.w, height: S.h }}>
+        <svg ref={noteRef} className="pb-note" viewBox={"0 0 " + NOTE_W + " " + NOTE_H} preserveAspectRatio="xMidYMid meet" style={{ left: S.x, top: S.y, width: S.w, height: S.h }}>
           <defs>
             <filter id={brush} x="-5%" y="-5%" width="110%" height="110%">
               <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" />
@@ -1014,7 +906,7 @@ export default function PopBurstCrtHero({ height = "100svh", email = "kedhareswe
                       d={g.d}
                       pathLength={1}
                       strokeDasharray="1 1"
-                      style={{ strokeDashoffset: 1 }}
+                      style={{ strokeDashoffset: 1, opacity: 0 }}
                       transform={"translate(" + g.x + " " + g.dy + ") rotate(" + g.rot + " " + g.w / 2 + " 5)"}
                       fill="none"
                       stroke={INK}
@@ -1027,7 +919,7 @@ export default function PopBurstCrtHero({ height = "100svh", email = "kedhareswe
               </g>
             ))}
             {doodle >= 0 ? (
-              <path className="pb-dd" d={DOODLES[doodle]} pathLength={1} strokeDasharray="1 1" style={{ strokeDashoffset: 1 }} transform="translate(188 26) scale(1.3)" fill="none" stroke={INK} strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" />
+              <path className="pb-dd" d={DOODLES[doodle]} pathLength={1} strokeDasharray="1 1" style={{ strokeDashoffset: 1, opacity: 0 }} transform="translate(188 26) scale(1.3)" fill="none" stroke={INK} strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" />
             ) : null}
           </g>
         </svg>
@@ -1084,24 +976,6 @@ function pw01(p: number) {
   return Math.min(1, Math.max(0, (p - 0.6) / 0.4))
 }
 
-/** A clear desk box holding a pink diskette, drawn at the computer's scale. */
-function AcrylicBox({ x, y, k }: { x: number; y: number; k: number }) {
-  const P = (px: number, py: number) => r1(x + px * k) + " " + r1(y + py * k)
-  return (
-    <g>
-      <ellipse cx={x + 66 * k} cy={y + 104 * k} rx={74 * k} ry={9 * k} fill="#1d0b02" opacity=".35" />
-      <path d={"M" + P(14, 10) + "L" + P(132, 10) + "L" + P(132, 92) + "L" + P(14, 92) + "Z"} fill="#fffaf0" fillOpacity=".22" stroke={INK} strokeWidth="2" />
-      <path d={"M" + P(30, 30) + "L" + P(104, 20) + "L" + P(112, 92) + "L" + P(38, 100) + "Z"} fill="#ec2a9c" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
-      <path d={"M" + P(52, 27) + "L" + P(86, 23) + "L" + P(88, 44) + "L" + P(54, 48) + "Z"} fill="#d8dde6" stroke={INK} strokeWidth="1.6" />
-      <path d={"M" + P(46, 66) + "L" + P(98, 60) + "L" + P(102, 92) + "L" + P(50, 98) + "Z"} fill="#fffaf0" stroke={INK} strokeWidth="1.4" />
-      <path d={"M" + P(0, 24) + "L" + P(118, 24) + "L" + P(118, 108) + "L" + P(0, 108) + "Z"} fill="#e9f4ff" fillOpacity=".28" stroke={INK} strokeWidth="2.4" strokeLinejoin="round" />
-      <path d={"M" + P(0, 24) + "L" + P(14, 10) + "M" + P(118, 24) + "L" + P(132, 10) + "M" + P(118, 108) + "L" + P(132, 92)} stroke={INK} strokeWidth="2" />
-      <path d={"M" + P(10, 36) + "L" + P(10, 70) + "M" + P(18, 34) + "L" + P(18, 50)} stroke="#fffaf0" strokeWidth={Math.max(1.5, 3 * k)} strokeLinecap="round" opacity=".9" />
-    </g>
-  )
-}
-
-/** Your typed words, broken into at most two lines at a space near the middle. */
 function splitTyped(s: string): [string, string] {
   const t = s.replace(/\s+/g, " ").trimStart()
   if (t.length <= 11) return [t, ""]
