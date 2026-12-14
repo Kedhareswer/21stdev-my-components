@@ -36,6 +36,7 @@
       "@/components/ui/pomo-assistant-app-template": ["./components/pomo-assistant-app-template/pomo-assistant-app-template.tsx"],
       "@/components/ui/pomo-saas-landing-template": ["./components/pomo-saas-landing-template/pomo-saas-landing-template.tsx"],
       "@/components/ui/bubble-wire-news-template": ["./components/bubble-wire-news-template/bubble-wire-news-template.tsx"],
+      "@/components/ui/still-point-template": ["./components/still-point-template/still-point-template.tsx"],
       "@/components/ui/beamwell-saas-template": ["./components/beamwell-saas-template/beamwell-saas-template.tsx"],
       "@/components/ui/vale-waitlist-footer": ["./components/vale-waitlist-footer/vale-waitlist-footer.tsx"],
       "@/components/ui/tessera-vista-hero": ["./components/tessera-vista-hero/tessera-vista-hero.tsx"],
