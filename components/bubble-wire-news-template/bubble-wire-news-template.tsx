@@ -198,6 +198,14 @@ const DISPATCHES: Dispatch[] = [
   { city: "New York", lat: 40.7, lon: -74, client: "Open desk", time: "Soon", head: "Nothing filed here yet. Your project could be the next dispatch." },
 ]
 
+const TILT = [-4, 3, 2, -3]
+const STARS = [[6, 12, 0], [14, 40, 1.2], [22, 18, 2.1], [31, 8, .6], [44, 30, 1.7], [57, 10, 2.6], [66, 26, .3], [78, 14, 1.4], [87, 36, 2.2], [93, 9, .9], [9, 62, 1.9], [90, 58, .4]]
+const hashStr = (t: string) => {
+  let h = 7
+  for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 9973
+  return h
+}
+
 const TICKER = ["Kedhareswer files three stories before 9", "Client 1: Project 01 is live", "Client 2 signs for a second round", "Weather: 100% chance of pixels", "Client 3 tests on 40 phones"]
 const CHIPS = ["Cat elected mayor", "Kedhar ships it", "Rain, then pizza"]
 
@@ -223,9 +231,9 @@ const OUT = "cubic-bezier(.23,1,.32,1)"
 const FONT = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
 
 const CSS = [
-  ".bw{--bw-field:#36c8d6;--bw-ink:#0c1020;--bw-paper:#f2f6f9;--bw-card:#ffffff;--bw-soft:#a8f2f7;--bw-muted:#4a5568;--bw-line:rgba(12,16,32,.14);--bw-band:#0c1020;--bw-band-ink:#eafcff;--bw-wire:#0d1631;--bw-wire-ink:#eafcff;--bw-pink:#ff3f8e;--bw-sun:#ffd23f;--bw-btn:#0c1020;--bw-btn-ink:#ffffff;--bw-g:0;position:relative;isolation:isolate;color:var(--bw-ink);background:var(--bw-paper);font-family:" + FONT + ";-webkit-font-smoothing:antialiased;container-type:inline-size;scrollbar-width:none}",
+  ".bw{--bw-field:#36c8d6;--bw-ink:#0c1020;--bw-paper:#f2f6f9;--bw-card:#ffffff;--bw-soft:#a8f2f7;--bw-muted:#4a5568;--bw-line:rgba(12,16,32,.14);--bw-band:#0c1020;--bw-band-ink:#eafcff;--bw-wire:#0d1631;--bw-wire-ink:#eafcff;--bw-pink:#ff3f8e;--bw-sun:#ffd23f;--bw-pitch:#ff6fae;--bw-pitch-ink:#0c1020;--bw-btn:#0c1020;--bw-btn-ink:#ffffff;--bw-g:0;position:relative;isolation:isolate;color:var(--bw-ink);background:var(--bw-paper);font-family:" + FONT + ";-webkit-font-smoothing:antialiased;container-type:inline-size;scrollbar-width:none}",
   ".bw::-webkit-scrollbar{display:none}",
-  ":where(.dark) .bw[data-edition=auto],.bw[data-edition=night]{--bw-field:#0e1d44;--bw-ink:#eafbff;--bw-paper:#070c1c;--bw-card:#0f1a37;--bw-soft:#1b3a6e;--bw-muted:#a9b8cf;--bw-line:rgba(234,251,255,.16);--bw-band:#36c8d6;--bw-band-ink:#0c1020;--bw-wire:#0a1430;--bw-btn:#36c8d6;--bw-btn-ink:#0c1020}",
+  ":where(.dark) .bw[data-edition=auto],.bw[data-edition=night]{--bw-field:#0e1d44;--bw-ink:#eafbff;--bw-paper:#070c1c;--bw-card:#0f1a37;--bw-soft:#1b3a6e;--bw-muted:#a9b8cf;--bw-line:rgba(234,251,255,.16);--bw-band:#36c8d6;--bw-band-ink:#0c1020;--bw-wire:#0a1430;--bw-pitch:#4a1037;--bw-pitch-ink:#ffe3f0;--bw-btn:#36c8d6;--bw-btn-ink:#0c1020}",
   ".bw *,.bw *::before,.bw *::after{box-sizing:border-box}",
   ".bw svg,.bw img{max-width:none}",
   ":where(.bw) button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer}",
@@ -312,105 +320,156 @@ const CSS = [
   ".bw-tick-tag{position:absolute;left:0;top:0;bottom:0;z-index:2;display:flex;align-items:center;gap:8px;padding:0 16px 0 clamp(16px,3cqw,48px);background:var(--bw-pink);color:#fff;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}",
   ".bw-tick-tag::after{content:'';position:absolute;right:-14px;top:0;bottom:0;width:14px;background:linear-gradient(90deg,var(--bw-band),transparent);opacity:0}",
   // section frame
-  ".bw-sec{position:relative;padding-top:clamp(64px,9cqw,140px);padding-bottom:clamp(64px,9cqw,140px)}",
-  ".bw-label{display:flex;align-items:center;gap:12px;color:var(--bw-ink)}",
-  ".bw-label svg{height:clamp(12px,1.25cqw,16px);width:auto}",
-  ".bw-label span{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.6}",
-  ".bw-h2{margin-top:clamp(14px,1.6cqw,22px);font-size:clamp(28px,3.6cqw,56px);line-height:1.02;font-weight:800;letter-spacing:-.03em;max-width:17ch;text-wrap:balance}",
-  ".bw-dots{background-image:radial-gradient(var(--bw-line) 1.1px,transparent 1.4px);background-size:16px 16px}",
+  ".bw-sec{position:relative;padding-top:clamp(64px,8cqw,130px);padding-bottom:clamp(64px,8cqw,130px)}",
+  // die-cut sticker: a white edge that follows any shape, then a soft lift
+  ".bw-stk{--bw-card:#ffffff;--bw-ink:#0c1020;--bw-muted:#4a5568;color:#0c1020;filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 10px 12px rgba(12,16,32,.24))}",
+  "@keyframes bw-rise{from{opacity:0;translate:0 10px;filter:blur(4px)}}",
+  ".bw-rise{animation:bw-rise .6s " + OUT + " both}",
   // pixel bubble
   ".bw-bub{position:relative;color:var(--bw-ink)}",
   ".bw-bub-svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;color:var(--bw-ink)}",
   ".bw-bub-fill{fill:var(--bw-card)}",
   ".bw-bub-body{position:relative}",
-  // desk
-  ".bw-desk{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:clamp(24px,5cqw,80px);margin-top:clamp(32px,4cqw,56px);align-items:start}",
-  ".bw-list{display:flex;flex-direction:column;border-top:2px solid var(--bw-ink)}",
-  ".bw-row{display:grid;grid-template-columns:clamp(26px,2.6cqw,38px) 1fr auto;column-gap:14px;align-items:start;text-align:left;padding:18px 0;border-bottom:1px solid var(--bw-line);transition:color .3s ease}",
-  ".bw-row svg{height:12px;width:auto;margin-top:5px}",
-  ".bw-row-k{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.55}",
-  ".bw-row-h{display:block;margin-top:5px;font-size:clamp(15px,1.3cqw,18px);line-height:1.25;font-weight:700;letter-spacing:-.01em}",
-  ".bw-row-t{font-size:12px;font-weight:600;opacity:.55;margin-top:3px;white-space:nowrap}",
-  ".bw-row[aria-current=true]{color:var(--bw-ink)}",
-  ".bw-row:not([aria-current=true]){color:var(--bw-muted)}",
-  "@media (hover:hover){.bw-row:not([aria-current=true]):hover{color:var(--bw-ink)}}",
-  ".bw-row-bar{grid-column:1/-1;height:3px;margin-top:14px;background:var(--bw-line);overflow:hidden;opacity:0}",
-  ".bw-row[aria-current=true] .bw-row-bar{opacity:1}",
-  ".bw-row-bar i{display:block;height:100%;background:var(--bw-pink);transform-origin:left;transform:scaleX(var(--p,0))}",
-  ".bw-read{display:flex;flex-direction:column;align-items:flex-end}",
-  ".bw-read .bw-bub{width:100%}",
-  ".bw-read .bw-spot{width:min(100%,clamp(260px,34cqw,460px));margin-top:clamp(18px,2cqw,30px);margin-right:clamp(0px,2cqw,30px)}",
-  ".bw-stack{display:grid}",
-  ".bw-stack>*{grid-area:1/1}",
-  ".bw-story{display:flex;flex-direction:column;gap:clamp(10px,1.2cqw,16px);transition:opacity .32s " + OUT + ",translate .42s " + OUT + ",filter .32s ease}",
-  ".bw-story[data-on=false]{opacity:0;translate:0 10px;filter:blur(3px);pointer-events:none;visibility:hidden;transition:opacity .18s ease,translate .18s ease,filter .18s ease,visibility 0s linear .18s}",
-  ".bw-story-top{display:flex;align-items:center;justify-content:space-between;gap:12px}",
-  ".bw-story-top svg{height:12px;width:auto}",
-  ".bw-story h3{font-size:clamp(24px,2.7cqw,42px);line-height:1.04;font-weight:800;letter-spacing:-.025em}",
-  ".bw-story p{font-size:clamp(14px,1.15cqw,17px);line-height:1.5;color:var(--bw-muted);max-width:52ch}",
+  // 01 desk: peel a story off the sheet onto Folio's front page
+  ".bw-desk{background:var(--bw-paper);overflow:hidden}",
+  ".bw-cloud{position:absolute;border-radius:50%;background:var(--bw-soft);opacity:.7;pointer-events:none}",
+  ".bw-desk-grid{position:relative;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);column-gap:clamp(28px,4.5cqw,80px);align-items:start}",
+  ".bw-sheet{position:relative;border-radius:24px;padding:clamp(18px,2cqw,28px);background:#36c8d6;box-shadow:inset 0 0 0 2px rgba(12,16,32,.1),0 22px 44px -24px rgba(12,16,32,.45)}",
+  ".bw-sheet-top{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-bottom:clamp(16px,1.8cqw,24px);color:#0c1020}",
+  ".bw-sheet-top svg{height:clamp(18px,1.7cqw,24px);width:auto}",
+  ".bw-sheet-top span{font-size:13px;font-weight:700;opacity:.75}",
+  ".bw-slots{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,1.6cqw,22px)}",
+  ".bw-slot{position:relative;padding-bottom:16px}",
+  ".bw-slot[data-empty]::before{content:'';position:absolute;inset:0 0 16px;border-radius:14px;background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 2px rgba(12,16,32,.16)}",
+  ".bw-slot-ghost{position:absolute;inset:0 0 16px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#0c1020;opacity:0;transition:opacity .3s ease}",
+  ".bw-slot[data-empty] .bw-slot-ghost{opacity:.5}",
+  ".bw-slot[data-empty] .bw-chip-s{visibility:hidden}",
+  ".bw-chip-s{position:relative;display:block;width:100%;text-align:left;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;rotate:var(--r,0deg);transition:rotate .35s " + OUT + ",translate .35s " + OUT + "}",
+  ".bw-chip-s[data-lift]{cursor:grabbing;z-index:6}",
+  "@media (hover:hover){.bw-slots .bw-chip-s:hover{translate:0 -4px;rotate:calc(var(--r,0deg) * .3)}}",
+  ".bw-peel{position:absolute;right:4px;bottom:16px;width:0;height:0;background:linear-gradient(135deg,transparent 50%,#dfe9ef 50%);box-shadow:-2px -2px 4px rgba(12,16,32,.14);border-radius:0 0 4px 0;transition:width .35s " + OUT + ",height .35s " + OUT + "}",
+  "@media (hover:hover){.bw-slots .bw-chip-s:hover .bw-peel{width:24px;height:24px}}",
+  ".bw-stk-in{display:flex;flex-direction:column;gap:9px;padding:14px 14px 16px}",
+  ".bw-stk-k{display:flex;align-items:center;justify-content:space-between;gap:8px}",
+  ".bw-stk-k svg{height:10px;width:auto}",
+  ".bw-stk-h{font-size:clamp(14px,1.1cqw,16px);line-height:1.22;font-weight:800;letter-spacing:-.01em}",
+  ".bw-stk-by{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#4a5568}",
+  ".bw-stk-by i{width:10px;height:10px;border-radius:3px}",
+  ".bw-page{position:relative;background:#fffdf6;color:#0c1020;border-radius:6px;padding:clamp(18px,2.4cqw,40px) clamp(18px,2.4cqw,40px) clamp(22px,2.6cqw,44px);box-shadow:0 1px 0 rgba(12,16,32,.06),0 34px 60px -30px rgba(12,16,32,.5)}",
+  "@keyframes bw-fade{from{opacity:0}}",
+  ".bw-drop{position:absolute;inset:-12px;display:none;border:3px dashed var(--bw-pink);border-radius:14px;pointer-events:none;animation:bw-fade .2s ease both}",
+  ".bw-page[data-hot] .bw-drop{display:block}",
+  ".bw-mast{display:block;width:100%;height:auto;color:#0c1020}",
+  ".bw-mast-rule{display:flex;justify-content:space-between;gap:12px;margin-top:clamp(10px,1.2cqw,16px);padding:8px 0;border-top:4px solid #0c1020;border-bottom:1.5px solid #0c1020;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}",
+  ".bw-lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);column-gap:clamp(18px,2.4cqw,40px);margin-top:clamp(20px,2.4cqw,34px);align-items:start}",
+  ".bw-lead-slot .bw-chip-s{--r:-4deg;cursor:default}",
+  ".bw-lead-txt{display:flex;flex-direction:column;gap:clamp(10px,1.2cqw,16px)}",
+  ".bw-lead-txt h3{font-size:clamp(24px,2.8cqw,46px);line-height:1.02;font-weight:900;letter-spacing:-.03em;text-wrap:balance}",
+  ".bw-lead-txt p{font-size:clamp(14px,1.1cqw,16px);line-height:1.5;color:#3d4657;max-width:46ch}",
   ".bw-by{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700}",
   ".bw-by i{display:inline-block;width:12px;height:12px;border-radius:3px}",
-  // wire
-  ".bw-wire{background:var(--bw-wire);color:var(--bw-wire-ink);overflow:hidden}",
-  ".bw-wire .bw-label{color:var(--bw-wire-ink)}",
-  ".bw-wire-grid{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);column-gap:clamp(24px,5cqw,90px);align-items:center}",
-  ".bw-globe-w{position:relative;width:min(100%,600px);aspect-ratio:1;justify-self:center;touch-action:none;cursor:grab}",
+  ".bw-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,1.8cqw,26px);margin-top:clamp(22px,2.6cqw,36px);padding-top:16px;border-top:1.5px solid #0c1020}",
+  ".bw-cols i{display:block;height:7px;border-radius:2px;background:rgba(12,16,32,.13);margin-bottom:10px}",
+  ".bw-page>.bw-spot{position:absolute;right:-5%;bottom:-17%;width:36%}",
+  // 02 wire: a planet on the horizon; dispatches pop out of the pins
+  ".bw-wire{position:relative;background:var(--bw-wire);color:var(--bw-wire-ink);overflow:hidden;padding-top:clamp(56px,7cqw,110px)}",
+  ".bw-star{position:absolute;width:6px;height:6px;background:#eafcff;animation:bw-twinkle 3s ease-in-out infinite}",
+  ".bw-wire-sub{position:relative;display:flex;justify-content:center;align-items:center;gap:10px;font-size:13px;font-weight:600;color:#a9c4dd}",
+  ".bw-wire-sub svg{height:11px;width:auto;color:#36c8d6}",
+  ".bw-wire-title{position:relative;display:block;width:min(100%,1180px);height:auto;margin:clamp(14px,1.6cqw,22px) auto 0;color:#36c8d6}",
+  ".bw-orb{position:relative;z-index:1;width:min(76cqw,860px);margin:calc(min(76cqw,860px) * -.15) auto calc(min(76cqw,860px) * -.3)}",
+  ".bw-orb .bw-globe-w{width:100%}",
+  ".bw-globe-w{position:relative;aspect-ratio:1;touch-action:none;cursor:grab}",
   ".bw-globe-w[data-drag]{cursor:grabbing}",
   ".bw-globe-w svg,.bw-globe-h svg{display:block;width:100%;height:auto;overflow:visible}",
-  ".bw-pins{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:clamp(22px,2.6cqw,36px)}",
-  ".bw-pin{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px 14px 13px;border-radius:14px;border:1.5px solid rgba(234,251,255,.18);text-align:left;transition:border-color .25s ease,background-color .25s ease,transform .16s " + OUT + "}",
-  ".bw-pin svg{height:11px;width:auto}",
-  ".bw-pin span{font-size:12px;font-weight:600;opacity:.65}",
-  ".bw-pin:active{transform:scale(.97)}",
-  ".bw-pin[aria-pressed=true]{border-color:#36c8d6;background:rgba(54,200,214,.12)}",
-  "@media (hover:hover){.bw-pin[aria-pressed=false]:hover{border-color:rgba(234,251,255,.42)}}",
-  ".bw-wire .bw-bub{margin-top:clamp(22px,2.6cqw,36px);color:var(--bw-ink)}",
-  ".bw-wire .bw-bub-svg{color:#36c8d6}",
-  ".bw-wire .bw-bub-fill{fill:#0f1d42}",
-  ".bw-disp{display:flex;flex-direction:column;gap:10px;color:var(--bw-wire-ink);transition:opacity .32s " + OUT + ",translate .42s " + OUT + ",filter .32s ease}",
-  ".bw-disp[data-on=false]{opacity:0;translate:0 10px;filter:blur(3px);visibility:hidden;transition:opacity .18s ease,translate .18s ease,filter .18s ease,visibility 0s linear .18s}",
-  ".bw-disp-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.75}",
-  ".bw-disp p{font-size:clamp(18px,1.8cqw,26px);line-height:1.22;font-weight:700;letter-spacing:-.015em}",
-  ".bw-drag{margin-top:14px;font-size:12px;font-weight:600;opacity:.55}",
-  // pitch
-  ".bw-pitch{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);column-gap:clamp(24px,4cqw,70px);align-items:end;margin-top:clamp(32px,4cqw,56px)}",
-  ".bw-pitch .bw-bub-body{padding:clamp(26px,3.4cqw,54px) clamp(24px,3.4cqw,54px) clamp(30px,3.6cqw,56px)}",
-  ".bw-pitch-out{display:block;width:100%;height:auto;color:var(--bw-ink)}",
+  ".bw-call{position:absolute;left:0;top:0;z-index:4;width:clamp(230px,23cqw,330px);pointer-events:none;opacity:0;transition:opacity .3s ease;will-change:transform}",
+  "@keyframes bw-popin{from{opacity:0;transform:translateY(10px) scale(.94)}}",
+  ".bw-call-pop{transform-origin:50% 100%;animation:bw-popin .45s " + OUT + " both}",
+  ".bw-call .bw-bub{--bw-card:#ffffff;--bw-ink:#0c1020;color:#0c1020}",
+  ".bw-call-in{display:flex;flex-direction:column;gap:9px;padding:14px 16px 16px}",
+  ".bw-call-top{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#0c1020}",
+  ".bw-call-top svg{height:10px;width:auto}",
+  ".bw-call p{font-size:clamp(15px,1.2cqw,17px);line-height:1.28;font-weight:800;letter-spacing:-.01em;color:#0c1020}",
+  ".bw-stem{position:absolute;left:0;top:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible}",
+  ".bw-stamps{position:absolute;z-index:5;left:clamp(16px,3cqw,48px);right:clamp(16px,3cqw,48px);bottom:clamp(40px,5cqw,80px);display:flex;justify-content:space-between;pointer-events:none}",
+  ".bw-stamp-col{display:flex;flex-direction:column;gap:18px;pointer-events:auto}",
+  ".bw-stamp{display:block;padding:6px;background:#fff;border-radius:3px;rotate:var(--r);box-shadow:0 14px 22px -10px rgba(0,0,0,.6);transition:rotate .35s " + OUT + ",translate .35s " + OUT + "}",
+  ".bw-stamp-in{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:128px;padding:11px 13px;border:2px dashed rgba(12,16,32,.4);background:var(--c);color:#0c1020;text-align:left}",
+  ".bw-stamp-in svg{height:11px;width:auto}",
+  ".bw-stamp-in span{font-size:12px;font-weight:700}",
+  ".bw-stamp[aria-pressed=true]{translate:0 -6px;rotate:0deg}",
+  ".bw-stamp[aria-pressed=true] .bw-stamp-in{border:2px solid var(--bw-pink)}",
+  "@media (hover:hover){.bw-stamp:hover{rotate:0deg;translate:0 -4px}}",
+  ".bw-stamp:active{scale:.97}",
+  // 03 pitch: type straight into the bubble, press it, slap it on the wall
+  ".bw-pitch{background:var(--bw-pitch);color:var(--bw-pitch-ink)}",
+  ".bw-pitch-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);column-gap:clamp(24px,4cqw,70px);align-items:end}",
+  ".bw-pad{position:relative;border-radius:10px}",
+  ".bw-pad .bw-bub{--bw-card:#ffffff;--bw-ink:#0c1020;color:#0c1020}",
+  ".bw-pad .bw-bub-body{padding:clamp(44px,4.8cqw,74px) clamp(24px,3.4cqw,54px) clamp(30px,3.6cqw,56px)}",
+  ".bw-pad:focus-within{outline:3px solid var(--bw-pitch-ink);outline-offset:8px}",
+  ".bw-pad-in{position:absolute;inset:0;z-index:1;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:text;font-size:16px}",
+  ".bw-tag{position:absolute;z-index:2;left:clamp(16px,2.2cqw,34px);top:calc(-1 * clamp(14px,1.4cqw,20px));display:flex;align-items:center;gap:10px;padding:9px 13px;border-radius:5px;background:var(--bw-sun);rotate:-4deg;pointer-events:none}",
+  ".bw-tag svg{height:12px;width:auto}",
+  ".bw-tag h2{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}",
+  ".bw-pitch-out{display:block;width:100%;height:auto;color:#0c1020}",
   ".bw-pitch-out path{transform-box:fill-box;transform-origin:50% 100%}",
   "@keyframes bw-stamp{0%{opacity:0;transform:translateY(-35%) scale(1,1.15)}60%{opacity:1;transform:translateY(4%) scale(1,.94)}100%{opacity:1;transform:none}}",
   ".bw-pitch-out path[data-pop]{animation:bw-stamp .42s " + OUT + " both}",
+  "@keyframes bw-blink{50%{opacity:0}}",
+  ".bw-caret{opacity:0;fill:var(--bw-pink)}",
+  ".bw-pad:focus-within .bw-caret{opacity:1;animation:bw-blink 1s steps(1) infinite}",
   "@keyframes bw-filed{0%{opacity:0;transform:rotate(-8deg) scale(1.25)}55%{opacity:1;transform:rotate(-8deg) scale(.96)}100%{opacity:1;transform:rotate(-8deg) scale(1)}}",
   ".bw-filed{position:absolute;right:clamp(16px,3cqw,46px);top:clamp(14px,2.4cqw,34px);padding:8px 12px;border:3px solid var(--bw-pink);color:var(--bw-pink);border-radius:6px;transform:rotate(-8deg);animation:bw-filed .5s " + OUT + " both}",
   ".bw-filed svg{height:16px;width:auto;display:block}",
-  ".bw-form{display:flex;gap:10px;margin-top:clamp(28px,3cqw,40px)}",
+  ".bw-press{display:flex;align-items:center;gap:clamp(14px,1.8cqw,24px);margin-top:clamp(26px,2.8cqw,38px);flex-wrap:wrap}",
+  ".bw-press-btn{display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 26px;border-radius:999px;background:#0c1020;color:#fff;font-size:16px;font-weight:800;white-space:nowrap;transition:transform .16s " + OUT + "}",
+  ".bw-press-btn svg{height:10px;width:auto}",
+  ".bw-press-btn:active{transform:scale(.97)}",
+  "@media (hover:hover){.bw-press-btn:hover{transform:translateY(-2px) rotate(-2deg)}}",
+  ".bw-hint{font-size:14px;font-weight:600;max-width:34ch}",
+  ".bw-wall{margin-top:clamp(36px,4cqw,58px)}",
+  ".bw-wall-h{display:flex;align-items:center;gap:12px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}",
+  ".bw-wall-h svg{height:13px;width:auto}",
+  ".bw-wall-row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:26px clamp(14px,1.6cqw,22px);margin-top:20px;min-height:72px}",
+  ".bw-wall-s{position:relative;display:block;rotate:var(--r);transition:rotate .35s " + OUT + ",translate .35s " + OUT + "}",
+  ".bw-wall-s .bw-bub-body{padding:12px 15px 13px}",
+  ".bw-wall-s svg.bw-px{height:16px;width:auto}",
+  "@media (hover:hover){.bw-wall-s:hover{rotate:0deg;translate:0 -4px}}",
+  ".bw-wall-s:active{scale:.97}",
+  ".bw-note{min-height:20px;margin-top:12px;font-size:13px;font-weight:600;color:inherit;opacity:.85}",
+  ".bw-note[data-bad]{opacity:1;font-weight:800}",
+  ".bw-pitch-side{display:flex;flex-direction:column;justify-content:flex-end}",
+  ".bw-pitch-side .bw-spot{width:100%}",
+  ".bw-form{display:flex;gap:10px;margin-top:clamp(20px,2.2cqw,28px)}",
   ".bw-field{flex:1;min-width:0;height:52px;padding:0 18px;border-radius:14px;border:2px solid var(--bw-ink);background:var(--bw-card);color:var(--bw-ink);font:600 16px/1 " + FONT + "}",
   ".bw-field::placeholder{color:var(--bw-muted);opacity:.8}",
   ".bw-field[aria-invalid=true]{border-color:var(--bw-pink)}",
   ".bw-btn{height:52px;padding:0 22px;border-radius:14px;background:var(--bw-btn);color:var(--bw-btn-ink);font-size:15px;font-weight:800;white-space:nowrap;transition:transform .16s " + OUT + "}",
   ".bw-btn:active{transform:scale(.97)}",
-  ".bw-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}",
-  ".bw-chip{height:34px;padding:0 14px;border-radius:999px;border:1.5px solid var(--bw-line);font-size:13px;font-weight:600;transition:border-color .2s ease,transform .16s " + OUT + "}",
-  ".bw-chip:active{transform:scale(.97)}",
-  "@media (hover:hover){.bw-chip:hover{border-color:var(--bw-ink)}}",
-  ".bw-note{min-height:20px;margin-top:12px;font-size:13px;font-weight:600;color:var(--bw-muted)}",
-  ".bw-note[data-bad]{color:var(--bw-pink)}",
-  ".bw-pitch-side{display:flex;flex-direction:column;justify-content:flex-end}",
-  ".bw-pitch-side .bw-spot{width:100%}",
-  // footer
+  // footer: the anchors sign off in a bubble; the links are stickers
   ".bw-foot{position:relative;background:#0b0f1d;color:#eafbff;overflow:hidden}",
   ".bw[data-edition=night] .bw-foot,:where(.dark) .bw[data-edition=auto] .bw-foot{background:#03060f}",
-  ".bw-foot-top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,2fr) minmax(0,2fr) minmax(0,3fr);column-gap:clamp(20px,3cqw,48px);padding-top:clamp(56px,7cqw,110px);align-items:start}",
-  ".bw-foot h4{margin:0 0 14px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.55}",
-  ".bw-foot ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:15px;font-weight:600}",
-  ".bw-foot ul a,.bw-foot ul button{opacity:.86;transition:opacity .2s ease}",
-  "@media (hover:hover){.bw-foot ul a:hover,.bw-foot ul button:hover{opacity:1}}",
-  ".bw-foot-lede{margin-top:14px;font-size:15px;line-height:1.5;opacity:.75;max-width:36ch}",
-  ".bw-foot .bw-field{background:transparent;border-color:rgba(234,251,255,.3);color:#eafbff}",
-  ".bw-foot .bw-field::placeholder{color:#a9b8cf}",
-  ".bw-foot .bw-btn{background:#36c8d6;color:#0c1020}",
-  ".bw-foot .bw-note{color:#a9b8cf}",
-  ".bw-foot .bw-note[data-bad]{color:#ff7aae}",
-  ".bw-foot .bw-spot{width:100%;max-width:300px;justify-self:end}",
+  ".bw-foot::before{content:'';position:absolute;left:0;right:0;top:0;height:16px;background:linear-gradient(90deg,var(--bw-pitch) 50%,transparent 0) 0 0/32px 16px}",
+  ".bw-foot::after{content:'';position:absolute;left:0;right:0;top:16px;height:8px;background:linear-gradient(90deg,var(--bw-pitch) 25%,transparent 0) 4px 0/32px 8px}",
+  ".bw-foot-top{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,5fr) minmax(0,4fr);column-gap:clamp(20px,3cqw,48px);padding-top:clamp(80px,8cqw,130px);align-items:end}",
+  ".bw-foot .bw-spot{width:100%}",
+  ".bw-say .bw-bub{--bw-card:#ffffff;--bw-ink:#36c8d6;color:#0c1020}",
+  ".bw-say-in{padding:clamp(22px,2.6cqw,40px) clamp(22px,2.6cqw,40px) clamp(26px,2.8cqw,44px);color:#0c1020}",
+  ".bw-say-h{display:block;height:clamp(24px,2.6cqw,40px);width:auto;color:#0c1020}",
+  ".bw-say p.bw-say-l{margin-top:14px;font-size:15px;line-height:1.5;color:#3d4657;max-width:40ch}",
+  ".bw-say .bw-field{background:#fff;border-color:#0c1020;color:#0c1020}",
+  ".bw-say .bw-field::placeholder{color:#6b7587}",
+  ".bw-say .bw-btn{background:#0c1020;color:#fff}",
+  ".bw-say .bw-note{color:#3d4657;opacity:1}",
+  ".bw-say .bw-note[data-bad]{color:#d61f69}",
+  ".bw-links-s{display:flex;flex-wrap:wrap;gap:16px 12px;align-content:flex-end;padding-bottom:8px}",
+  ".bw-ls-h{width:100%;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#a9b8cf}",
+  ".bw-ls-h~.bw-ls-h{margin-top:8px}",
+  ".bw-ls{display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:999px;background:var(--c);color:#0c1020;font-size:15px;font-weight:800;rotate:var(--r);box-shadow:0 0 0 3px #fff,0 14px 22px -10px rgba(0,0,0,.7);transition:rotate .35s " + OUT + ",translate .35s " + OUT + "}",
+  "@media (hover:hover){.bw-ls:hover{rotate:0deg;translate:0 -4px}}",
+  ".bw-ls:active{scale:.97}",
+  ".bw-env{position:absolute;left:0;top:0;z-index:6;width:30px;height:auto;pointer-events:none;opacity:0;shape-rendering:crispEdges}",
   ".bw-foot-mark{padding-top:clamp(40px,6cqw,90px);padding-bottom:clamp(18px,2.4cqw,32px)}",
   ".bw-foot-bar{display:flex;justify-content:space-between;gap:16px;padding-top:18px;padding-bottom:22px;border-top:1px solid rgba(234,251,255,.14);font-size:13px;font-weight:600;color:#a9b8cf}",
   // compact frame (21st preview)
@@ -418,6 +477,7 @@ const CSS = [
   ".bw[data-compact] .bw-nav{justify-content:flex-end;gap:28px}",
   ".bw[data-compact] .bw-hero>.bw-tick{display:none}",
   ".bw[data-compact] .bw-foot-bar{padding-bottom:64px}",
+  ".bw[data-compact] .bw-links-s{justify-content:flex-end}.bw[data-compact] .bw-ls-h{display:none}", // keep 21st's top-left toolbar clear
   ".bw[data-compact] .bw-globe-h{width:min(8cqw,170px);top:56px}",
   // phones
   "@container (max-width:719px){" +
@@ -429,14 +489,21 @@ const CSS = [
     ".bw-side-l{order:1}.bw-side-r{order:2;margin-top:10px}.bw-hrow>.bw-spot{order:3;margin:22px 0 0;justify-self:center}" +
     ".bw-side-l .bw-lede{order:9}" +
     ".bw-globe-h{width:15cqw;top:auto;bottom:calc(min(calc(100cqw - 32px),460px) * .68);right:4cqw}" +
-    ".bw-desk,.bw-pitch,.bw-wire-grid{grid-template-columns:1fr}" +
-    ".bw-read{order:-1;margin-bottom:28px}" +
-    ".bw-read .bw-spot{width:min(78%,360px);margin-right:0;align-self:center}" +
-    ".bw-pitch-side .bw-spot{width:min(78%,360px);margin:24px auto 0}" +
-    ".bw-wire .bw-globe-w{margin-bottom:28px}" +
-    ".bw-foot-top{grid-template-columns:1fr 1fr;row-gap:36px}" +
-    ".bw-foot-top>:first-child{grid-column:1/-1}" +
-    ".bw-foot .bw-spot{grid-column:1/-1;justify-self:center;max-width:240px}" +
+    ".bw-desk-grid,.bw-pitch-grid{grid-template-columns:1fr}" +
+    ".bw-sheet{order:2;margin-top:clamp(64px,16cqw,96px)}" +
+    ".bw-lead{grid-template-columns:1fr;row-gap:18px}" +
+    ".bw-lead-slot{width:min(72%,250px)}" +
+    ".bw-mast-rule span:nth-child(2){display:none}" +
+    ".bw-cols{grid-template-columns:1fr 1fr}.bw-cols>:nth-child(3){display:none}" +
+    ".bw-page>.bw-spot{width:48%;right:-3%;bottom:-15%}" +
+    ".bw-orb{width:100%;margin:4cqw 0 -30cqw}" +
+    ".bw-stamps{position:relative;bottom:auto;z-index:5;justify-content:center;margin-top:20px}" +
+    ".bw-stamp-col{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:12px}" +
+    ".bw-stamp-in{min-width:0;padding:9px 11px}" +
+    ".bw-pitch-side .bw-spot{width:min(72%,320px);margin:36px auto 0}" +
+    ".bw-foot-top{grid-template-columns:1fr;row-gap:28px}" +
+    ".bw-foot-top>.bw-spot{order:2;max-width:240px;justify-self:center}" +
+    ".bw-links-s{order:3}" +
     ".bw-form{flex-direction:column}.bw-form .bw-field{flex:none}" +
     ".bw-foot-bar{flex-direction:column;gap:6px}" +
   "}",
@@ -450,7 +517,7 @@ const CSS = [
     ".bw[data-compact] .bw-side-l .bw-lede{order:0;font-size:12px}" +
     ".bw[data-compact] .bw-globe-h{top:56px;bottom:auto;right:24px;width:8cqw}" +
   "}",
-  "@media (prefers-reduced-motion:reduce){.bw *{animation:none !important}.bw-story,.bw-disp{translate:none !important;filter:none !important}.bw-in{translate:none !important}}",
+  "@media (prefers-reduced-motion:reduce){.bw *{animation:none !important}.bw-rise{translate:none !important;filter:none !important}.bw-in{translate:none !important}}",
 ].join("\n")
 
 /* ---------------------------------------------------------------- drawing */
@@ -672,10 +739,32 @@ function Bubble({ children, cell = 6, tailAt = 0.78, className }: { children: Re
   )
 }
 
+/** A story as a die-cut pixel-bubble sticker. */
+function StoryStk({ st, i }: { st: Story; i: number }) {
+  return (
+    <Bubble cell={4} tailAt={st.by === "Ping" ? 0.72 : 0.2}>
+      <span className="bw-stk-in">
+        <span className="bw-stk-k">
+          <Px text={st.kicker} />
+          <Px text={"0" + (i + 1)} />
+        </span>
+        <span className="bw-stk-h">{st.head}</span>
+        <span className="bw-stk-by">
+          <i style={{ background: st.by === "Ping" ? "#2563ff" : "#25d79e" } as React.CSSProperties} />
+          {st.by} reads it
+        </span>
+      </span>
+    </Bubble>
+  )
+}
+
 type GlobeApi = { focus: (lon: number, lat: number) => void }
+type PinPt = { x: number; y: number; on: boolean; d: number }
 
 /** A glossy cartoon globe drawn with d3-geo, with an orbit ring and optional dispatch pins you can tap. */
-function Globe({ uid, interactive, pins, active, onPick, apiRef, speed = 6 }: { uid: string; interactive?: boolean; pins?: Dispatch[]; active?: number; onPick?: (i: number) => void; apiRef?: React.MutableRefObject<GlobeApi | null>; speed?: number }) {
+function Globe({ uid, interactive, pins, active, onPick, onFrame, apiRef, speed = 6 }: { uid: string; interactive?: boolean; pins?: Dispatch[]; active?: number; onPick?: (i: number) => void; onFrame?: (pts: PinPt[]) => void; apiRef?: React.MutableRefObject<GlobeApi | null>; speed?: number }) {
+  const frameCb = React.useRef(onFrame)
+  frameCb.current = onFrame
   const wrap = React.useRef(null as HTMLDivElement | null)
   const landRef = React.useRef(null as SVGPathElement | null)
   const gratRef = React.useRef(null as SVGPathElement | null)
@@ -727,11 +816,14 @@ function Globe({ uid, interactive, pins, active, onPick, apiRef, speed = 6 }: { 
       if (gratRef.current) gratRef.current.setAttribute("d", path(grat) || "")
       if (pins) {
         const centre: [number, number] = [-rot.current[0], -rot.current[1]]
+        const pts: PinPt[] = []
         pins.forEach((p, i) => {
+          const xy = proj([p.lon, p.lat])
+          const dd = geoDistance([p.lon, p.lat], centre)
+          const on = dd < Math.PI / 2 - 0.08
+          pts.push({ x: xy ? xy[0] : 100, y: xy ? xy[1] : 100, on: !!xy && on, d: dd })
           const g = pinRefs.current[i]
           if (!g) return
-          const xy = proj([p.lon, p.lat])
-          const on = geoDistance([p.lon, p.lat], centre) < Math.PI / 2 - 0.08
           if (!xy || !on) {
             g.setAttribute("opacity", "0")
             g.style.pointerEvents = "none"
@@ -741,6 +833,7 @@ function Globe({ uid, interactive, pins, active, onPick, apiRef, speed = 6 }: { 
           g.style.pointerEvents = "auto"
           g.setAttribute("transform", "translate(" + xy[0].toFixed(2) + " " + xy[1].toFixed(2) + ")")
         })
+        if (frameCb.current) frameCb.current(pts)
       }
       // a moon on the ring: behind the sphere on the far half, in front on the near half
       const a = t * 0.6
@@ -919,8 +1012,6 @@ export function BubbleWireNewsTemplate(props: BubbleWireNewsTemplateProps) {
   const [pitchNote, setPitchNote] = React.useState({ msg: "", bad: false })
   const [email, setEmail] = React.useState("")
   const [mail, setMail] = React.useState({ state: "idle" as "idle" | "busy" | "done" | "bad", msg: "" })
-  const [deskHold, setDeskHold] = React.useState(false as boolean)
-  const progRef = React.useRef(null as HTMLElement | null)
 
   /* ---------- travelling anchors */
   const place = React.useCallback((name: SpotName, animate: boolean) => {
@@ -1336,49 +1427,161 @@ export function BubbleWireNewsTemplate(props: BubbleWireNewsTemplateProps) {
     }
   }, [])
 
-  /* ---------- the desk: advances on its own while on screen and not held */
-  const deskRef = React.useRef(null as HTMLElement | null)
-  React.useEffect(() => {
-    const sec = deskRef.current
-    if (!sec || prefersReduced()) return
-    let visible = false
-    let raf = 0
-    let t0 = performance.now()
-    const DUR = 7000
-    const loop = (now: number) => {
-      if (!visible || deskHold) t0 = now - (Number(progRef.current?.style.getPropertyValue("--p") || 0) * DUR)
-      const p = Math.min(1, (now - t0) / DUR)
-      if (progRef.current) progRef.current.style.setProperty("--p", p.toFixed(4))
-      if (p >= 1) {
-        t0 = now
-        if (progRef.current) progRef.current.style.setProperty("--p", "0")
-        setStory((s) => step(s, 1, STORIES.length))
-        return
-      }
-      raf = requestAnimationFrame(loop)
-    }
-    let io: IntersectionObserver | null = null
-    if (typeof IntersectionObserver !== "undefined") {
-      io = new IntersectionObserver((es) => (visible = es.some((e) => e.isIntersecting && e.intersectionRatio > 0.35)), { threshold: [0, 0.35, 0.6] })
-      io.observe(sec)
-    }
-    raf = requestAnimationFrame(loop)
-    return () => {
-      cancelAnimationFrame(raf)
-      if (io) io.disconnect()
-    }
-  }, [story, deskHold])
+  /* ---------- the desk: peel a sticker off the sheet, stick it on the front page */
+  const sheetRefs = React.useRef([] as (HTMLButtonElement | null)[])
+  const leadRef = React.useRef(null as HTMLDivElement | null)
+  const pageRef = React.useRef(null as HTMLDivElement | null)
+  const flight = React.useRef(null as null | { i: number; from: DOMRect; rot: number; old: number; back: DOMRect | null })
+  const dragS = React.useRef(null as null | { i: number; x: number; y: number; moved: boolean; lx: number; t: number; rot: number })
+  const justDragged = React.useRef(false)
+  const [hot, setHot] = React.useState(false as boolean)
 
   React.useEffect(() => {
     if (curSpot.current === "desk") setPose(STORIES[story].pose)
   }, [story])
 
-  const pickStory = (i: number) => {
-    if (progRef.current) progRef.current.style.setProperty("--p", "0")
+  const commitStory = (i: number, rot: number) => {
+    if (i === story) return
+    const el = sheetRefs.current[i]
+    const lead = leadRef.current
+    if (el) flight.current = { i, from: el.getBoundingClientRect(), rot: TILT[i] + rot, old: story, back: lead ? lead.getBoundingClientRect() : null }
     setStory(i)
+  }
+  useIso(() => {
+    const f = flight.current
+    if (!f) return
+    flight.current = null
+    const el = sheetRefs.current[f.i]
+    if (el) gsap.set(el, { x: 0, y: 0, rotation: 0, clearProps: "zIndex" })
+    if (prefersReduced()) return
+    const lead = leadRef.current
+    if (lead) {
+      // the lead sticker starts exactly where the peeled one was let go, then slaps down on the page
+      const to = lead.getBoundingClientRect()
+      gsap.fromTo(
+        lead,
+        { x: f.from.left + f.from.width / 2 - (to.left + to.width / 2), y: f.from.top + f.from.height / 2 - (to.top + to.height / 2), rotation: f.rot + 4, scale: f.from.width / Math.max(1, to.width), zIndex: 7 },
+        { x: 0, y: 0, rotation: 0, scale: 1, duration: 0.8, delay: 0.1, ease: "power3.inOut", onComplete: () => { gsap.set(lead, { clearProps: "zIndex" }) } },
+      )
+    }
+    const back = sheetRefs.current[f.old]
+    if (back && f.back) {
+      // the story it replaces peels off the page and goes back to its slot
+      const to = back.getBoundingClientRect()
+      gsap.fromTo(
+        back,
+        { x: f.back.left + f.back.width / 2 - (to.left + to.width / 2), y: f.back.top + f.back.height / 2 - (to.top + to.height / 2), rotation: -4 - TILT[f.old], scale: f.back.width / Math.max(1, to.width), zIndex: 6 },
+        { x: 0, y: 0, rotation: 0, scale: 1, duration: 0.7, ease: "power3.out", onComplete: () => { gsap.set(back, { clearProps: "zIndex" }) } },
+      )
+    }
+  }, [story])
+
+  const overPage = (x: number, y: number) => {
+    const p = pageRef.current
+    if (!p) return false
+    const r = p.getBoundingClientRect()
+    return x > r.left && x < r.right && y > r.top && y < r.bottom
+  }
+  const stickDown = (e: React.PointerEvent, i: number) => {
+    if (i === story || e.pointerType === "touch" || e.button !== 0) return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    dragS.current = { i, x: e.clientX, y: e.clientY, moved: false, lx: e.clientX, t: performance.now(), rot: 0 }
+  }
+  const stickMove = (e: React.PointerEvent) => {
+    const d = dragS.current
+    if (!d) return
+    const dx = e.clientX - d.x
+    const dy = e.clientY - d.y
+    if (!d.moved && Math.hypot(dx, dy) < 6) return
+    const el = e.currentTarget as HTMLElement
+    if (!d.moved) {
+      d.moved = true
+      el.setAttribute("data-lift", "")
+    }
+    const now = performance.now()
+    const v = (e.clientX - d.lx) / Math.max(1, now - d.t)
+    d.lx = e.clientX
+    d.t = now
+    d.rot += (Math.max(-14, Math.min(14, v * 18)) - d.rot) * 0.25
+    gsap.set(el, { x: dx, y: dy, rotation: d.rot, zIndex: 6 })
+    const h = overPage(e.clientX, e.clientY)
+    if (h !== hot) setHot(h)
+  }
+  const stickUp = (e: React.PointerEvent) => {
+    const d = dragS.current
+    dragS.current = null
+    if (!d || !d.moved) return
+    const el = e.currentTarget as HTMLElement
+    el.removeAttribute("data-lift")
+    justDragged.current = true
+    setHot(false)
+    if (overPage(e.clientX, e.clientY)) commitStory(d.i, d.rot)
+    else gsap.to(el, { x: 0, y: 0, rotation: 0, duration: 0.55, ease: "back.out(1.6)", onComplete: () => { gsap.set(el, { clearProps: "zIndex" }) } })
+  }
+  const stickClick = (i: number) => {
+    if (justDragged.current) {
+      justDragged.current = false
+      return
+    }
+    commitStory(i, 0)
+  }
+
+  /* ---------- the wire: the pin facing you speaks */
+  const wireRef = React.useRef(null as HTMLElement | null)
+  const orbRef = React.useRef(null as HTMLDivElement | null)
+  const callRef = React.useRef(null as HTMLDivElement | null)
+  const stemRef = React.useRef(null as SVGPathElement | null)
+  const stampsRef = React.useRef(null as HTMLDivElement | null)
+  const dispRef = React.useRef(0)
+  const lockUntil = React.useRef(0)
+  const onGlobeFrame = (pts: PinPt[]) => {
+    const orb = orbRef.current
+    const call = callRef.current
+    const sec = wireRef.current
+    if (!orb || !call || !sec || !pts.length) return
+    let cur = dispRef.current
+    if (performance.now() > lockUntil.current) {
+      let best = -1
+      let bd = 9
+      pts.forEach((p, i) => {
+        if (p.on && p.d < bd) {
+          bd = p.d
+          best = i
+        }
+      })
+      if (best >= 0 && best !== cur && (!pts[cur].on || bd < pts[cur].d - 0.2)) {
+        cur = best
+        dispRef.current = best
+        setDisp(best)
+      }
+    }
+    const p = pts[cur]
+    const s = orb.offsetWidth / 224
+    const px = orb.offsetLeft + (p.x + 12) * s
+    const py = orb.offsetTop + (p.y + 12) * s
+    const cw = call.offsetWidth
+    const ch = call.offsetHeight
+    const W = sec.clientWidth
+    const gut = parseFloat(getComputedStyle(sec).paddingLeft) || 16
+    const cx = Math.max(gut, Math.min(W - cw - gut, px - cw / 2))
+    // on phones the stamps sit in the flow above the globe: never cover them
+    const stamps = stampsRef.current
+    const floor = stamps && getComputedStyle(stamps).position !== "absolute" ? stamps.offsetTop + stamps.offsetHeight + 10 : 8
+    const cy = Math.max(floor, py - ch - 64)
+    call.style.transform = "translate3d(" + cx.toFixed(1) + "px," + cy.toFixed(1) + "px,0)"
+    const vis = p.on && p.d < 1.25 && py < sec.clientHeight - 20 && py > cy + ch + 24
+    call.style.opacity = vis ? "1" : "0"
+    const st = stemRef.current
+    if (st) {
+      const tx = cx + cw / 2 + 12
+      const ty = cy + ch + 18
+      st.setAttribute("d", vis ? "M" + tx.toFixed(1) + " " + ty.toFixed(1) + "L" + px.toFixed(1) + " " + (py - 8).toFixed(1) : "")
+    }
   }
 
   const pickDispatch = (i: number) => {
+    dispRef.current = i
+    lockUntil.current = performance.now() + 6000
     setDisp(i)
     if (globeApi.current) globeApi.current.focus(DISPATCHES[i].lon, DISPATCHES[i].lat)
   }
@@ -1395,6 +1598,40 @@ export function BubbleWireNewsTemplate(props: BubbleWireNewsTemplateProps) {
     prevLen.current = pitch.length
   }, [pitch])
 
+  const padRef = React.useRef(null as HTMLDivElement | null)
+  const wallRef = React.useRef(null as HTMLDivElement | null)
+  const [wall, setWall] = React.useState(CHIPS.slice())
+  const wallFlip = React.useRef(null as null | { pad: DOMRect; rects: { [k: string]: DOMRect } })
+  const typeT = React.useRef(0)
+  const typing = () => {
+    if (curSpot.current !== "pitch") return
+    setPose("gasp")
+    window.clearTimeout(typeT.current)
+    typeT.current = window.setTimeout(() => setPose(curSpot.current === "pitch" ? "read" : "idle"), 650)
+  }
+  useIso(() => {
+    const f = wallFlip.current
+    const row = wallRef.current
+    if (!f || !row) return
+    wallFlip.current = null
+    if (prefersReduced()) return
+    row.querySelectorAll("[data-k]").forEach((n, idx) => {
+      const el = n as HTMLElement
+      const k = el.getAttribute("data-k") || ""
+      const r = el.getBoundingClientRect()
+      const was = f.rects[k]
+      if (idx === 0 && !was) {
+        // the new sticker pops off the bubble and flies to the wall
+        const fx = f.pad.left + f.pad.width / 2 - (r.left + r.width / 2)
+        const fy = f.pad.top + f.pad.height * 0.45 - (r.top + r.height / 2)
+        gsap.fromTo(el, { x: fx, y: fy, rotation: -12, opacity: 0, zIndex: 6 }, { x: 0, y: 0, rotation: 0, duration: 0.85, ease: "power3.inOut", onComplete: () => { gsap.set(el, { clearProps: "zIndex" }) } })
+        gsap.to(el, { opacity: 1, duration: 0.2 })
+      } else if (was) {
+        gsap.fromTo(el, { x: was.left - r.left, y: was.top - r.top }, { x: 0, y: 0, duration: 0.6, delay: 0.1, ease: "power3.inOut" })
+      }
+    })
+  }, [wall])
+
   const filePitch = (e: React.FormEvent) => {
     e.preventDefault()
     const t = pitch.trim()
@@ -1403,11 +1640,46 @@ export function BubbleWireNewsTemplate(props: BubbleWireNewsTemplateProps) {
       return
     }
     setFiled((n) => n + 1)
+    const pad = padRef.current
+    const row = wallRef.current
+    if (pad && row) {
+      const rects: { [k: string]: DOMRect } = {}
+      row.querySelectorAll("[data-k]").forEach((n) => { rects[n.getAttribute("data-k") || ""] = n.getBoundingClientRect() })
+      wallFlip.current = { pad: pad.getBoundingClientRect(), rects }
+    }
+    setWall((w) => [t].concat(w.filter((x) => x !== t)).slice(0, 6))
     setTicker((tk) => [{ t: "Reader pitch: " + t, fresh: true }, ...tk.map((x) => ({ t: x.t, fresh: false }))].slice(0, 7))
-    setPitchNote({ msg: "Filed. It's running on the ticker at the top of the page.", bad: false })
+    setPitchNote({ msg: "Pressed. It's on the wall below and running on the ticker up top.", bad: false })
     setPose("cheer")
     window.setTimeout(() => setPose(curSpot.current === "pitch" ? "read" : "idle"), 1900)
     if (props.onPitch) props.onPitch(t)
+  }
+
+  /* ---------- subscribe: a pixel envelope flies up to Ping's antenna */
+  const footRef = React.useRef(null as HTMLElement | null)
+  const subBtnRef = React.useRef(null as HTMLButtonElement | null)
+  const envRef = React.useRef(null as SVGSVGElement | null)
+  const sendEnvelope = () => {
+    const foot = footRef.current
+    const btn = subBtnRef.current
+    const env = envRef.current
+    const duo = spots.current.foot // where the anchors sit (they may still be flying in)
+    if (!foot || !btn || !env || !duo || prefersReduced()) {
+      setPose("cheer")
+      return
+    }
+    const f = foot.getBoundingClientRect()
+    const b = btn.getBoundingClientRect()
+    const d = duo.getBoundingClientRect()
+    const x0 = b.left + b.width / 2 - f.left - 15
+    const y0 = b.top - f.top - 10
+    const x1 = d.left + d.width * 0.63 - f.left - 15
+    const y1 = d.top + d.height * 0.02 - f.top
+    gsap.killTweensOf(env)
+    gsap.set(env, { x: x0, y: y0, rotation: 0, scale: 1, opacity: 1 })
+    gsap.to(env, { x: x1, duration: 0.9, ease: "power2.inOut" })
+    gsap.to(env, { keyframes: [{ y: Math.min(y0, y1) - 90, rotation: -14, duration: 0.45, ease: "power2.out" }, { y: y1, rotation: 6, scale: 0.6, duration: 0.45, ease: "power2.in" }] })
+    gsap.to(env, { opacity: 0, duration: 0.2, delay: 0.88, onComplete: () => setPose("cheer") })
   }
 
   /* ---------- subscribe */
@@ -1424,7 +1696,7 @@ export function BubbleWireNewsTemplate(props: BubbleWireNewsTemplateProps) {
       if (ok === false) throw new Error("no")
       setMail({ state: "done", msg: "You're on the list. First edition lands at 7." })
       setEmail("")
-      setPose("cheer")
+      sendEnvelope()
     } catch {
       setMail({ state: "bad", msg: "The desk couldn't take that one. Try again in a moment." })
     }
@@ -1522,142 +1794,208 @@ export function BubbleWireNewsTemplate(props: BubbleWireNewsTemplateProps) {
         </section>
 
         {/* the desk */}
-        <section className="bw-sec bw-gut bw-dots" id={uid + "desk"} data-spot-sec="desk" ref={deskRef}>
-          <div className="bw-label">
-            <Px text="01" boldFace />
-            <span>The desk</span>
-          </div>
-          <h2 className="bw-h2">Four stories, read out by the anchors.</h2>
-          <div className="bw-desk">
-            <div className="bw-list" role="tablist" aria-label="Today's stories" onPointerEnter={() => setDeskHold(true)} onPointerLeave={() => setDeskHold(false)} onFocus={() => setDeskHold(true)} onBlur={() => setDeskHold(false)}>
-              {STORIES.map((st, i) => (
-                <button key={i} type="button" role="tab" className="bw-row" aria-current={i === story} aria-selected={i === story} aria-controls={uid + "story"} onClick={() => pickStory(i)}>
-                  <Px text={pad3(i + 1).slice(1)} />
-                  <span>
-                    <span className="bw-row-k">{st.kicker}</span>
-                    <span className="bw-row-h">{st.head}</span>
-                  </span>
-                  <span className="bw-row-t">{st.time}</span>
-                  <span className="bw-row-bar">{i === story ? <i ref={(n) => { progRef.current = n }} /> : <i />}</span>
-                </button>
-              ))}
+        <section className="bw-sec bw-gut bw-desk" id={uid + "desk"} data-spot-sec="desk">
+          <span className="bw-cloud" aria-hidden="true" style={{ left: "-6%", top: "8%", width: "34cqw", height: "34cqw" } as React.CSSProperties} />
+          <span className="bw-cloud" aria-hidden="true" style={{ left: "18%", top: "-10%", width: "22cqw", height: "22cqw" } as React.CSSProperties} />
+          <span className="bw-cloud" aria-hidden="true" style={{ right: "-8%", bottom: "-14%", width: "30cqw", height: "30cqw" } as React.CSSProperties} />
+          <div className="bw-desk-grid">
+            <div className="bw-sheet">
+              <div className="bw-sheet-top">
+                <Px text="01 The desk" boldFace />
+                <span>Peel a story off the sheet and stick it on the front page.</span>
+              </div>
+              <div className="bw-slots" role="group" aria-label="Today's stories">
+                {STORIES.map((st, i) => (
+                  <div key={i} className="bw-slot" data-empty={i === story ? "" : undefined}>
+                    <span className="bw-slot-ghost" aria-hidden="true">On the page</span>
+                    <button
+                      ref={(n) => { sheetRefs.current[i] = n }}
+                      type="button"
+                      className="bw-chip-s bw-stk"
+                      style={{ ["--r" as string]: TILT[i] + "deg" } as React.CSSProperties}
+                      aria-pressed={i === story}
+                      aria-label={"Put on the front page: " + st.head}
+                      tabIndex={i === story ? -1 : 0}
+                      onPointerDown={(e) => stickDown(e, i)}
+                      onPointerMove={stickMove}
+                      onPointerUp={stickUp}
+                      onPointerCancel={stickUp}
+                      onClick={() => stickClick(i)}
+                    >
+                      <StoryStk st={st} i={i} />
+                      <span className="bw-peel" />
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
-            <div className="bw-read">
-              <Bubble cell={6} tailAt={STORIES[story].by === "Ping" ? 0.8 : 0.6}>
-                <div className="bw-stack" id={uid + "story"} role="tabpanel" style={{ padding: "clamp(24px,3cqw,46px) clamp(24px,3cqw,46px) clamp(30px,3.4cqw,50px)" } as React.CSSProperties}>
-                  {STORIES.map((st, i) => (
-                    <article key={i} className="bw-story" data-on={i === story} aria-hidden={i !== story}>
-                      <div className="bw-story-top">
-                        <Px text={st.kicker} />
-                        <Px text={pad3(i + 1).slice(1) + "/04"} />
-                      </div>
-                      <h3>{st.head}</h3>
-                      <p>{st.dek}</p>
-                      <div className="bw-by">
-                        <i style={{ background: st.by === "Ping" ? "#2563ff" : "#25d79e" } as React.CSSProperties} />
-                        Read by {st.by} / {st.time}
-                      </div>
-                    </article>
-                  ))}
+            <div className="bw-page" ref={pageRef} data-hot={hot ? "" : undefined}>
+              <span className="bw-drop" aria-hidden="true" />
+              <h2 className="bw-sr">The desk: today's front page</h2>
+              <Px text="Bubble Wire" boldFace className="bw-mast" />
+              <div className="bw-mast-rule">
+                <span>No. 214</span>
+                <span>From Kedhareswer's desk</span>
+                <span>Morning edition</span>
+              </div>
+              <div className="bw-lead">
+                <div className="bw-lead-slot">
+                  <div className="bw-chip-s bw-stk" ref={leadRef} aria-hidden="true">
+                    <StoryStk st={STORIES[story]} i={story} />
+                  </div>
                 </div>
-              </Bubble>
+                <div className="bw-lead-txt" key={story} aria-live="polite">
+                  <h3 className="bw-rise">{STORIES[story].head}</h3>
+                  <p className="bw-rise" style={{ animationDelay: "80ms" } as React.CSSProperties}>{STORIES[story].dek}</p>
+                  <div className="bw-by bw-rise" style={{ animationDelay: "150ms" } as React.CSSProperties}>
+                    <i style={{ background: STORIES[story].by === "Ping" ? "#2563ff" : "#25d79e" } as React.CSSProperties} />
+                    Read by {STORIES[story].by} / {STORIES[story].time}
+                  </div>
+                </div>
+              </div>
+              <div className="bw-cols" aria-hidden="true">
+                {[0, 1, 2].map((c) => (
+                  <div key={c}>
+                    {[96, 88, 100, 72, 94, 60].map((w, k) => (
+                      <i key={k} style={{ width: ((w + c * 7 + k * 3) % 41) + 60 + "%" } as React.CSSProperties} />
+                    ))}
+                  </div>
+                ))}
+              </div>
               <div className="bw-spot" ref={spotRef("desk")} />
             </div>
           </div>
         </section>
 
         {/* on the wire */}
-        <section className="bw-sec bw-wire" id={uid + "wire"}>
-          <div className="bw-wire-grid bw-gut">
-            <Globe uid={uid + "gw"} interactive pins={DISPATCHES} active={disp} onPick={pickDispatch} apiRef={globeApi} speed={5} />
-            <div>
-              <div className="bw-label">
-                <Px text="02" boldFace />
-                <span>On the wire</span>
+        <section className="bw-wire bw-gut" id={uid + "wire"} ref={wireRef}>
+          {STARS.map((s, i) => (
+            <span key={i} className="bw-star" aria-hidden="true" style={{ left: s[0] + "%", top: s[1] + "%", animationDelay: s[2] + "s" } as React.CSSProperties} />
+          ))}
+          <div className="bw-wire-sub">
+            <Px text="02" boldFace />
+            <span>Drag the globe. Dispatches pop up as they come round.</span>
+          </div>
+          <h2 className="bw-sr">On the wire</h2>
+          <Px text="On the wire" boldFace className="bw-wire-title" />
+          <div className="bw-stamps" ref={stampsRef}>
+            {[0, 2].map((c) => (
+              <div key={c} className="bw-stamp-col">
+                {DISPATCHES.slice(c, c + 2).map((d, k) => {
+                  const i = c + k
+                  return (
+                    <button key={d.city} type="button" className="bw-stamp" style={{ ["--r" as string]: [-5, 4, 5, -3][i] + "deg" } as React.CSSProperties} aria-pressed={i === disp} onClick={() => pickDispatch(i)}>
+                      <span className="bw-stamp-in" style={{ ["--c" as string]: ["#ffd23f", "#a8f2f7", "#7cf0a0", "#ffc2dc"][i] } as React.CSSProperties}>
+                        <Px text={d.city} />
+                        <span>{d.client} / {d.time}</span>
+                      </span>
+                    </button>
+                  )
+                })}
               </div>
-              <h2 className="bw-h2">Dispatches from wherever the work is.</h2>
-              <div className="bw-pins" role="group" aria-label="Dispatches">
-                {DISPATCHES.map((d, i) => (
-                  <button key={d.city} type="button" className="bw-pin" aria-pressed={i === disp} onClick={() => pickDispatch(i)}>
-                    <Px text={d.city} />
-                    <span>{d.client}</span>
-                  </button>
-                ))}
-              </div>
-              <Bubble cell={5} tailAt={0.14}>
-                <div className="bw-stack" style={{ padding: "clamp(20px,2.4cqw,32px) clamp(20px,2.4cqw,32px) clamp(24px,2.8cqw,36px)" } as React.CSSProperties} aria-live="polite">
-                  {DISPATCHES.map((d, i) => (
-                    <div key={d.city} className="bw-disp" data-on={i === disp} aria-hidden={i !== disp}>
-                      <div className="bw-disp-top">
-                        <span>{d.client} / {d.city}</span>
-                        <span>{d.time}</span>
-                      </div>
-                      <p>{d.head}</p>
-                    </div>
-                  ))}
+            ))}
+          </div>
+          <div className="bw-orb" ref={orbRef}>
+            <Globe uid={uid + "gw"} interactive pins={DISPATCHES} active={disp} onPick={pickDispatch} onFrame={onGlobeFrame} apiRef={globeApi} speed={5} />
+          </div>
+          <svg className="bw-stem" aria-hidden="true">
+            <path ref={stemRef} fill="none" stroke="#ffffff" strokeWidth="3" strokeDasharray="5 5" />
+          </svg>
+          <div className="bw-call" ref={callRef} aria-live="polite">
+            <div className="bw-call-pop" key={disp}>
+              <Bubble cell={5} tailAt={0.5}>
+                <div className="bw-call-in">
+                  <div className="bw-call-top">
+                    <Px text={DISPATCHES[disp].client + " / " + DISPATCHES[disp].city} />
+                    <Px text={DISPATCHES[disp].time} />
+                  </div>
+                  <p>{DISPATCHES[disp].head}</p>
                 </div>
               </Bubble>
-              <p className="bw-drag">Drag the globe to spin it. Tap a square to read what was filed there.</p>
             </div>
           </div>
         </section>
 
         {/* pitch */}
-        <section className="bw-sec bw-gut bw-dots" id={uid + "pitch"} data-spot-sec="pitch">
-          <div className="bw-label">
-            <Px text="03" boldFace />
-            <span>Pitch a headline</span>
-          </div>
-          <h2 className="bw-h2">Write tomorrow's front page. It sets itself in pixels.</h2>
-          <div className="bw-pitch">
+        <section className="bw-sec bw-gut bw-pitch" id={uid + "pitch"} data-spot-sec="pitch">
+          <div className="bw-pitch-grid">
             <div>
-              <Bubble cell={7} tailAt={0.84}>
-                <div style={{ padding: "clamp(28px,3.6cqw,56px) clamp(24px,3.6cqw,56px) clamp(32px,3.8cqw,58px)" } as React.CSSProperties}>
-                  <svg className="bw-px bw-pitch-out" viewBox={"0 0 " + pitchLayout.W + " " + (BOLD_ROWS * 2 + 2)} role="img" aria-label={pitch || "Empty headline"}>
-                    {pitchLayout.ls.map((l, li) => {
-                      const ox = Math.round((pitchLayout.W - l.w) / 2)
-                      const oy = (pitchLayout.ls.length === 1 ? (BOLD_ROWS + 2) / 2 : 0) + li * (BOLD_ROWS + 2)
-                      return (
-                        <g key={li} transform={"translate(" + ox + " " + oy + ")"}>
-                          {l.glyphs.map((g, gi) => (
-                            <path key={gi + ":" + g.x + ":" + lines[li]} data-pop="" d={cellsPath(g.cells)} style={{ animationDelay: gi * 22 + "ms" } as React.CSSProperties} />
-                          ))}
-                        </g>
-                      )
-                    })}
-                  </svg>
-                  {filed ? (
-                    <span className="bw-filed" key={filed} aria-hidden="true">
-                      <Px text="FILED" boldFace />
-                    </span>
-                  ) : null}
+              <form onSubmit={filePitch} noValidate>
+                <div className="bw-pad" ref={padRef}>
+                  <div className="bw-tag bw-stk">
+                    <Px text="03" boldFace />
+                    <h2>Pitch a headline</h2>
+                  </div>
+                  <Bubble cell={7} tailAt={0.84}>
+                    <svg className="bw-px bw-pitch-out" viewBox={"0 0 " + pitchLayout.W + " " + (BOLD_ROWS * 2 + 2)} role="img" aria-label={pitch || "Empty headline"}>
+                      {pitchLayout.ls.map((l, li) => {
+                        const ox = Math.round((pitchLayout.W - l.w) / 2)
+                        const oy = (pitchLayout.ls.length === 1 ? (BOLD_ROWS + 2) / 2 : 0) + li * (BOLD_ROWS + 2)
+                        const lastLine = li === pitchLayout.ls.length - 1
+                        return (
+                          <g key={li} transform={"translate(" + ox + " " + oy + ")"}>
+                            {l.glyphs.map((g, gi) => (
+                              <path key={gi + ":" + g.x + ":" + lines[li]} data-pop="" d={cellsPath(g.cells)} style={{ animationDelay: gi * 22 + "ms" } as React.CSSProperties} />
+                            ))}
+                            {lastLine ? <rect className="bw-caret" x={pitch.trim() ? l.w + 1 : Math.round(l.w / 2)} y="1" width="2" height={BOLD_ROWS - 2} /> : null}
+                          </g>
+                        )
+                      })}
+                    </svg>
+                    {filed ? (
+                      <span className="bw-filed" key={filed} aria-hidden="true">
+                        <Px text="FILED" boldFace />
+                      </span>
+                    ) : null}
+                  </Bubble>
+                  <label className="bw-sr" htmlFor={uid + "pin"}>Your headline</label>
+                  <input
+                    id={uid + "pin"}
+                    className="bw-pad-in"
+                    value={pitch}
+                    maxLength={22}
+                    autoComplete="off"
+                    spellCheck={false}
+                    aria-invalid={pitchNote.bad}
+                    aria-describedby={uid + "pnote"}
+                    onChange={(e) => {
+                      setPitch(sanitizePitch(e.target.value, can))
+                      if (pitchNote.msg) setPitchNote({ msg: "", bad: false })
+                      typing()
+                    }}
+                  />
                 </div>
-              </Bubble>
-              <form className="bw-form" onSubmit={filePitch} noValidate>
-                <label className="bw-sr" htmlFor={uid + "pin"}>Your headline</label>
-                <input
-                  id={uid + "pin"}
-                  className="bw-field"
-                  value={pitch}
-                  maxLength={22}
-                  placeholder="Type a headline"
-                  aria-invalid={pitchNote.bad}
-                  aria-describedby={uid + "pnote"}
-                  onChange={(e) => {
-                    setPitch(sanitizePitch(e.target.value, can))
-                    if (pitchNote.msg) setPitchNote({ msg: "", bad: false })
-                  }}
-                />
-                <button className="bw-btn" type="submit">File it</button>
-              </form>
-              <div className="bw-chips">
-                {CHIPS.map((c) => (
-                  <button key={c} type="button" className="bw-chip" onClick={() => { setPitch(sanitizePitch(c, can)); setPitchNote({ msg: "", bad: false }) }}>
-                    {c}
+                <div className="bw-press">
+                  <button className="bw-press-btn bw-stk" type="submit">
+                    Press it <Arrow />
                   </button>
-                ))}
-              </div>
+                  <span className="bw-hint">Click the bubble and type. It sets itself in pixels, up to 22 letters.</span>
+                </div>
+              </form>
               <p className="bw-note" id={uid + "pnote"} data-bad={pitchNote.bad ? "" : undefined} aria-live="polite">{pitchNote.msg}</p>
+              <div className="bw-wall">
+                <div className="bw-wall-h">
+                  <Px text="Tomorrow" boldFace />
+                  <span>Stuck on the wall</span>
+                </div>
+                <div className="bw-wall-row" ref={wallRef}>
+                  {wall.map((w, k) => (
+                    <button
+                      key={w}
+                      data-k={w}
+                      type="button"
+                      className="bw-wall-s bw-stk"
+                      style={{ ["--r" as string]: ((hashStr(w) % 11) - 5) + "deg" } as React.CSSProperties}
+                      aria-label={"Set this headline: " + w}
+                      onClick={() => { setPitch(sanitizePitch(w, can)); setPitchNote({ msg: "", bad: false }) }}
+                    >
+                      <Bubble cell={4} tailAt={k % 2 ? 0.72 : 0.2}>
+                        <Px text={w} />
+                      </Bubble>
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
             <div className="bw-pitch-side">
               <div className="bw-spot" ref={spotRef("pitch")} />
@@ -1666,47 +2004,46 @@ export function BubbleWireNewsTemplate(props: BubbleWireNewsTemplateProps) {
         </section>
 
         {/* footer */}
-        <footer className="bw-foot" id={uid + "foot"} data-spot-sec="foot">
+        <footer className="bw-foot" id={uid + "foot"} data-spot-sec="foot" ref={footRef}>
           <div className="bw-foot-top bw-gut">
-            <div>
-              <Px text="Morning edition" style={{ height: 13, width: "auto", color: "#36c8d6" } as React.CSSProperties} />
-              <p className="bw-foot-lede">One email at 7. Three stories from Kedhareswer's desk, no noise, unsubscribe in one tap.</p>
-              <form className="bw-form" onSubmit={subscribe} noValidate>
-                <label className="bw-sr" htmlFor={uid + "mail"}>Email address</label>
-                <input
-                  id={uid + "mail"}
-                  className="bw-field"
-                  type="email"
-                  value={email}
-                  placeholder="you@example.com"
-                  aria-invalid={mail.state === "bad"}
-                  aria-describedby={uid + "mnote"}
-                  onChange={(e) => {
-                    setEmail(e.target.value)
-                    if (mail.state === "bad") setMail({ state: "idle", msg: "" })
-                  }}
-                />
-                <button className="bw-btn" type="submit" disabled={mail.state === "busy"}>{mail.state === "busy" ? "Sending" : "Subscribe"}</button>
-              </form>
-              <p className="bw-note" id={uid + "mnote"} data-bad={mail.state === "bad" ? "" : undefined} aria-live="polite">{mail.msg}</p>
-            </div>
-            <div>
-              <h4>Sections</h4>
-              <ul>
-                <li><button type="button" onClick={() => goTo("desk")}>The desk</button></li>
-                <li><button type="button" onClick={() => goTo("wire")}>On the wire</button></li>
-                <li><button type="button" onClick={() => goTo("pitch")}>Pitch a headline</button></li>
-              </ul>
-            </div>
-            <div>
-              <h4>Elsewhere</h4>
-              <ul>
-                <li><a href="#">Instagram</a></li>
-                <li><a href="#">LinkedIn</a></li>
-                <li><a href="#">GitHub</a></li>
-              </ul>
-            </div>
             <div className="bw-spot" ref={spotRef("foot")} />
+            <div className="bw-say">
+              <Bubble cell={6} tailAt={0.06}>
+                <div className="bw-say-in">
+                  <h2 className="bw-sr">Get the morning edition</h2>
+                  {mail.state === "done" ? <Px text="See you at 7" boldFace className="bw-say-h bw-rise" /> : <Px text="Get it at 7" boldFace className="bw-say-h" />}
+                  <p className="bw-say-l">One email at 7 with three stories from Kedhareswer's desk. No noise, and one tap to unsubscribe.</p>
+                  <form className="bw-form" onSubmit={subscribe} noValidate>
+                    <label className="bw-sr" htmlFor={uid + "mail"}>Email address</label>
+                    <input
+                      id={uid + "mail"}
+                      className="bw-field"
+                      type="email"
+                      value={email}
+                      placeholder="you@example.com"
+                      aria-invalid={mail.state === "bad"}
+                      aria-describedby={uid + "mnote"}
+                      onChange={(e) => {
+                        setEmail(e.target.value)
+                        if (mail.state === "bad") setMail({ state: "idle", msg: "" })
+                      }}
+                    />
+                    <button className="bw-btn" type="submit" ref={subBtnRef} disabled={mail.state === "busy"}>{mail.state === "busy" ? "Sending" : "Subscribe"}</button>
+                  </form>
+                  <p className="bw-note" id={uid + "mnote"} data-bad={mail.state === "bad" ? "" : undefined} aria-live="polite">{mail.msg}</p>
+                </div>
+              </Bubble>
+            </div>
+            <nav className="bw-links-s" aria-label="Footer">
+              <span className="bw-ls-h">Sections</span>
+              <button type="button" className="bw-ls" style={{ ["--c" as string]: "#36c8d6", ["--r" as string]: "-4deg" } as React.CSSProperties} onClick={() => goTo("desk")}>The desk</button>
+              <button type="button" className="bw-ls" style={{ ["--c" as string]: "#ffd23f", ["--r" as string]: "3deg" } as React.CSSProperties} onClick={() => goTo("wire")}>On the wire</button>
+              <button type="button" className="bw-ls" style={{ ["--c" as string]: "#7cf0a0", ["--r" as string]: "-2deg" } as React.CSSProperties} onClick={() => goTo("pitch")}>Pitch a headline</button>
+              <span className="bw-ls-h">Elsewhere</span>
+              <a className="bw-ls" href="#" style={{ ["--c" as string]: "#ffc2dc", ["--r" as string]: "4deg" } as React.CSSProperties}>Instagram</a>
+              <a className="bw-ls" href="#" style={{ ["--c" as string]: "#b9ccff", ["--r" as string]: "-3deg" } as React.CSSProperties}>LinkedIn</a>
+              <a className="bw-ls" href="#" style={{ ["--c" as string]: "#ffffff", ["--r" as string]: "2deg" } as React.CSSProperties}>GitHub</a>
+            </nav>
           </div>
           <div className="bw-foot-mark bw-gut">
             <PixelHeadline lines={["Bubble Wire"]} as="p" color="#36c8d6" accent="#ff3f8e" assemble="view" repel shimmer align="center" pixelSize="clamp(4px, 1.05cqw, 15px)" />
@@ -1715,6 +2052,11 @@ export function BubbleWireNewsTemplate(props: BubbleWireNewsTemplateProps) {
             <span>&copy; 2026 Kedhareswer. Placeholder stories, real pixels.</span>
             <button type="button" onClick={() => goTo("top")}>Back to the front page</button>
           </div>
+          <svg className="bw-env" ref={envRef} viewBox="0 0 10 7" aria-hidden="true">
+            <rect x="0" y="0" width="10" height="7" fill="#ffffff" />
+            <path d={cellsPath([[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [5, 4], [6, 3], [7, 2], [8, 1], [9, 0]])} fill="#ff3f8e" />
+            <path d="M0 0h10v7H0z" fill="none" stroke="#0c1020" strokeWidth=".8" />
+          </svg>
         </footer>
       </div>
     </div>

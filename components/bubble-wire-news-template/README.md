@@ -21,14 +21,21 @@ What's on the page:
 
 - **Hero:** the anchors stand between `[Fresh` and `Press]`; their eyes follow the pointer, a drawn globe spins, and a
   ticker drifts along the bottom (hover pauses it, drag scrubs it).
-- **01 The desk:** four placeholder stories as a tablist. The anchors fly to the reading seat and change pose per story.
-- **02 On the wire:** a d3-geo globe you can drag and throw; tap a pin and it turns to that dispatch.
-- **03 Pitch a headline:** type a headline and it sets itself in pixels inside a bubble. Filing it adds it to the ticker.
-- **Footer:** a subscribe form with inline validation, and the name drawn in pixels.
+- **01 The desk:** four stories are die-cut pixel-bubble stickers on a cyan sheet. Peel one off (drag it with a mouse,
+  or tap or press Enter) and stick it on Folio's front page: it slaps down as the lead, the story it replaces peels off
+  and flies back to its slot, and the anchors change pose for the new story.
+- **02 On the wire:** a giant globe rises under a pixel headline. Drag and throw it; whichever pin turns to face you
+  pops a speech bubble on a dotted wire, and it follows the pin as the globe spins. Four city stamps jump straight to a
+  dispatch.
+- **03 Pitch a headline:** the bubble is the input. Type into it and the headline sets itself in pixels. "Press it" pops
+  a sticker copy off the bubble onto the wall below and runs it on the hero's ticker. Wall stickers load back in.
+- **Footer:** the anchors say "Get it at 7" in a bubble that holds the subscribe form. On success it reads "See you at
+  7" and a pixel envelope flies up to Ping's antenna. The links are slapped-on stickers, and the name is drawn in pixels.
 
 The anchors travel between sections in an arc as you scroll. The page scrolls inside its own root. The preloader plays
 on every load and can be skipped with a click or any key; nothing scrolls underneath it. Under reduced motion it is a
-still sticker that fades out before the hero fades in, and the flights become fades. Frames shorter than 520 px get a
+still sticker that fades out before the hero fades in, the flights become fades, and the sticker swaps and envelope
+happen without travel. Frames shorter than 520 px get a
 compact layout that keeps the anchors in view and leaves the top-left and bottom-right corners clear.
 
 ## Dependencies
