@@ -597,6 +597,8 @@ export default function PopBurstCrtHero({ height = "100svh", email = "kedhareswe
 
       // the name slams in, letter by letter, then the ruled row and the caption
       const h1 = wordRef.current
+      const sp = h1 ? (h1.querySelector(".pb-sp") as SVGPathElement | null) : null
+      if (sp) sp.setAttribute("transform", a.reduced ? "" : "rotate(" + ((t * 15) % 90).toFixed(2) + ") scale(" + (1 + 0.08 * Math.sin(t * 2.1)).toFixed(3) + ")")
       if (h1) {
         const ls = h1.children
         for (let i = 0; i < ls.length; i++) {
@@ -722,12 +724,12 @@ export default function PopBurstCrtHero({ height = "100svh", email = "kedhareswe
     const key = (e: KeyboardEvent) => {
       if (!a.hover && !root.contains(document.activeElement)) return
       const tg = e.target as HTMLElement | null
-      if (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))) return
+      if (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT|A|BUTTON)$/.test(tg.tagName))) return
       if (e.metaKey || e.ctrlKey || e.altKey) return
       const now = performance.now() / 1000
       if (now - a.t0 < INTRO.on + INTRO.count + INTRO.pull) return
       const ch = e.key.length === 1 ? e.key.toUpperCase() : ""
-      if (e.key === "Enter") {
+      if (e.key === "Enter" && typedRef.current) {
         startPop(now)
         a.keyAt.set("ENTER", now)
         return
@@ -744,6 +746,8 @@ export default function PopBurstCrtHero({ height = "100svh", email = "kedhareswe
         return
       }
       if (!ch || !(GLYPHS[ch] || ch === " ")) return
+      // Space scrolls the page until you have started writing
+      if (ch === " " && !typedRef.current) return
       e.preventDefault()
       a.typedAt = now
       a.fadeAt = -10
@@ -786,9 +790,7 @@ export default function PopBurstCrtHero({ height = "100svh", email = "kedhareswe
               {c}
               {i === 2 ? (
                 <svg className="pb-spark" viewBox="-20 -20 40 40" aria-hidden="true">
-                  <path d="M0 -15Q1.6 -1.6 15 0Q1.6 1.6 0 15Q-1.6 1.6 -15 0Q-1.6 -1.6 0 -15Z" fill="#ffc62e">
-                    <animateTransform attributeName="transform" type="rotate" values="0;90" dur="6s" repeatCount="indefinite" />
-                  </path>
+                  <path className="pb-sp" d="M0 -15Q1.6 -1.6 15 0Q1.6 1.6 0 15Q-1.6 1.6 -15 0Q-1.6 -1.6 0 -15Z" fill="#ffc62e" />
                 </svg>
               ) : null}
             </span>
@@ -844,6 +846,7 @@ export default function PopBurstCrtHero({ height = "100svh", email = "kedhareswe
                   const y = geo.deskY + 10 + i * Math.max(6, (size.sh - geo.deskY) / 9)
                   return <path key={i} d={"M-40 " + r1(y) + "C" + r1(size.sw * 0.25) + " " + r1(y - 5 + (i % 3) * 3) + " " + r1(size.sw * 0.6) + " " + r1(y + 6 - (i % 2) * 4) + " " + r1(size.sw + 40) + " " + r1(y + 1)} stroke="#3d1a06" strokeWidth="1.2" fill="none" opacity={0.22 + (i % 3) * 0.06} />
                 })}
+                <AcrylicBox x={geo.crtLeft + 596 * geo.k} y={geo.crtTop + 404 * geo.k} k={geo.k} />
               </g>
             </svg>
 
@@ -1086,6 +1089,23 @@ function counterOf(ch: string) {
 /** Ease for the boot field's own fade: on once the tube is lit. */
 function pw01(p: number) {
   return Math.min(1, Math.max(0, (p - 0.6) / 0.4))
+}
+
+/** A clear desk box holding a pink diskette, drawn at the computer's scale. */
+function AcrylicBox({ x, y, k }: { x: number; y: number; k: number }) {
+  const P = (px: number, py: number) => r1(x + px * k) + " " + r1(y + py * k)
+  return (
+    <g>
+      <ellipse cx={x + 66 * k} cy={y + 104 * k} rx={74 * k} ry={9 * k} fill="#1d0b02" opacity=".35" />
+      <path d={"M" + P(14, 10) + "L" + P(132, 10) + "L" + P(132, 92) + "L" + P(14, 92) + "Z"} fill="#fffaf0" fillOpacity=".22" stroke={INK} strokeWidth="2" />
+      <path d={"M" + P(30, 30) + "L" + P(104, 20) + "L" + P(112, 92) + "L" + P(38, 100) + "Z"} fill="#ec2a9c" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+      <path d={"M" + P(52, 27) + "L" + P(86, 23) + "L" + P(88, 44) + "L" + P(54, 48) + "Z"} fill="#d8dde6" stroke={INK} strokeWidth="1.6" />
+      <path d={"M" + P(46, 66) + "L" + P(98, 60) + "L" + P(102, 92) + "L" + P(50, 98) + "Z"} fill="#fffaf0" stroke={INK} strokeWidth="1.4" />
+      <path d={"M" + P(0, 24) + "L" + P(118, 24) + "L" + P(118, 108) + "L" + P(0, 108) + "Z"} fill="#e9f4ff" fillOpacity=".28" stroke={INK} strokeWidth="2.4" strokeLinejoin="round" />
+      <path d={"M" + P(0, 24) + "L" + P(14, 10) + "M" + P(118, 24) + "L" + P(132, 10) + "M" + P(118, 108) + "L" + P(132, 92)} stroke={INK} strokeWidth="2" />
+      <path d={"M" + P(10, 36) + "L" + P(10, 70) + "M" + P(18, 34) + "L" + P(18, 50)} stroke="#fffaf0" strokeWidth={Math.max(1.5, 3 * k)} strokeLinecap="round" opacity=".9" />
+    </g>
+  )
 }
 
 /** Your typed words, broken into at most two lines at a space near the middle. */
