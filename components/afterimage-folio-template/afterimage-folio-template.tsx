@@ -566,6 +566,16 @@ function lockPlate(k: string) {
   if (!PHOTOS.has(k)) PLATE_OFF.add(k)
 }
 
+/** Every plate has either decoded or failed. */
+function platesSettled(): boolean {
+  return Object.keys(PLATES).every((k) => PHOTOS.has(k) || PLATE_OFF.has(k))
+}
+
+/** Fix every scene's source for this load before the page shows, so no picture swaps on screen. */
+function lockAllPlates() {
+  for (const k of Object.keys(PLATES)) lockPlate(k)
+}
+
 function usePlates(): number {
   const [v, setV] = React.useState(0)
   React.useEffect(() => {
@@ -822,13 +832,15 @@ function SceneCanvas(props: { scene: string; variant?: string; className?: strin
   const cv = React.useRef(null as HTMLCanvasElement | null)
   const { w, h } = useSize(box)
   const near = useNear(box)
+  // plates only arrive while the preloader still covers the page; after that the set is locked
+  const plates = usePlates()
   React.useEffect(() => {
     const c = cv.current
     if (!c || w < 2 || h < 2 || !near) return
     const { W, H } = sizeCanvas(c, w, h)
     const x = c.getContext("2d")
     if (x) x.drawImage(bitmap(props.scene, W, H, props.variant || ""), 0, 0)
-  }, [w, h, near, props.scene, props.variant])
+  }, [w, h, near, props.scene, props.variant, plates])
   return (
     <div ref={box} className={"af-pic " + (props.className || "")} role="img" aria-label={props.label}>
       <canvas ref={cv} className="af-cv" />
@@ -1138,6 +1150,7 @@ function Preloader(props: { root: React.RefObject<HTMLDivElement | null>; heroPi
     const morph = (ms: number) => {
       cancelAnimationFrame(raf)
       place()
+      lockAllPlates()
       cb.current.onMorph()
       if (meta.current) meta.current.animate([{ opacity: 1 }, { opacity: 0 }], { duration: Math.min(300, ms / 2), easing: "ease", fill: "forwards" })
       if (glow.current) glow.current.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms * 0.8, easing: OUT, fill: "forwards" })
@@ -1153,15 +1166,24 @@ function Preloader(props: { root: React.RefObject<HTMLDivElement | null>; heroPi
       if (count.current) count.current.textContent = "100"
       cb.current.onMorph()
       w.style.transform = "none"
-      timers.push(window.setTimeout(() => {
+      const r0 = performance.now()
+      const reveal = () => {
+        if (dead) return
+        if (!platesSettled() && performance.now() - r0 < 2500) {
+          timers.push(window.setTimeout(reveal, 100))
+          return
+        }
+        lockAllPlates()
         const f = ly.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: "ease", fill: "forwards" })
         f.onfinish = () => cb.current.onDone()
         dead = true
-      }, 700))
+      }
+      timers.push(window.setTimeout(reveal, 700))
       // under reduced motion the still is the hero picture itself, at its own place
       skipRef.current = () => {
         if (dead) return
         dead = true
+        lockAllPlates()
         cb.current.onDone()
       }
       return () => {
@@ -1199,6 +1221,11 @@ function Preloader(props: { root: React.RefObject<HTMLDivElement | null>; heroPi
       if (count.current) count.current.textContent = (n < 10 ? "0" : "") + n
       if (glow.current) glow.current.style.opacity = String(0.15 + e * 0.85)
       if (p >= 1) {
+        // hold at 100 until the page's pictures are in (capped), so the page never changes picture once shown
+        if (!platesSettled() && now - t0 < 4500) {
+          raf = requestAnimationFrame(tick)
+          return
+        }
         timers.push(window.setTimeout(() => morph(1250), 260))
         return
       }
