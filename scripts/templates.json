@@ -79,6 +79,7 @@
     { "slug": "pomo-assistant-app-template" },
     { "slug": "pomo-saas-landing-template" },
     { "slug": "bubble-wire-news-template" },
+    { "slug": "redline-review-template" },
     { "slug": "still-point-template", "cover": "media/still-point-template/template-cover.jpg" }
   ]
 }
