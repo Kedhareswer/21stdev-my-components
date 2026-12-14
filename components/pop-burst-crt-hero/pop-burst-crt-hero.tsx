@@ -39,10 +39,10 @@ export const SCREEN_YELLOW = "#ffe500"
 
 /** Colour sets for the burst; each pop moves to the next one. */
 export const PALETTES = [
-  { base: "#ff9f1c", outer: "#ee2a24", mid: "#ec2a9c", blob: "#2b4fe0", core: "#ffe41c", slash: "#8be32b" },
-  { base: "#2b4fe0", outer: "#ec2a9c", mid: "#ee2a24", blob: "#8be32b", core: "#ffe41c", slash: "#3fe3d4" },
-  { base: "#ec2a9c", outer: "#ff9f1c", mid: "#2b4fe0", blob: "#ee2a24", core: "#ffe41c", slash: "#8be32b" },
-  { base: "#8be32b", outer: "#2b4fe0", mid: "#ee2a24", blob: "#ec2a9c", core: "#ffe41c", slash: "#ffe41c" },
+  { base: "#ff6a1a", outer: "#ee2a24", mid: "#ec2a9c", hot: "#ffb21a", blob: "#2b4fe0", core: "#ffe41c", slash: "#8be32b" },
+  { base: "#ec2a9c", outer: "#ff6a1a", mid: "#ee2a24", hot: "#ffe41c", blob: "#2b4fe0", core: "#fff35c", slash: "#3fe3d4" },
+  { base: "#ee2a24", outer: "#ec2a9c", mid: "#ff8a1a", hot: "#ffd21a", blob: "#2b4fe0", core: "#ffe41c", slash: "#8be32b" },
+  { base: "#ff8a1a", outer: "#ee2a24", mid: "#b62ae0", hot: "#ffe41c", blob: "#2b4fe0", core: "#fff35c", slash: "#3fe3d4" },
 ]
 
 export type Shape = { d: string; fill: string; stroke?: string; sw?: number; dots?: boolean }
@@ -96,42 +96,47 @@ export function makeBurst(w: number, h: number, cx: number, cy: number, core: nu
   const spin = rand() * Math.PI
   const L: Shape[][] = [[], [], [], [], [], []]
 
-  // 0: white speed spikes edged in ink, over the flat field
-  for (let i = 0; i < 34; i++) {
-    const a = spin + (i / 34) * Math.PI * 2 + (rand() - 0.5) * 0.12
-    L[0].push({ d: wedgePath(cx, cy, a, R * (0.3 + rand() * 0.15), R * 1.05, 0.05 + rand() * 0.07), fill: i % 3 ? "#fffaf0" : INK, stroke: INK, sw: 2.5 })
+  // 0: a dense ring of thin spikes, edged in ink, over the flat field
+  const spikeFill = [pal.outer, "#fffaf0", pal.hot, INK, pal.mid, "#fffaf0"]
+  for (let i = 0; i < 96; i++) {
+    const a = spin + (i / 96) * Math.PI * 2 + (rand() - 0.5) * 0.06
+    L[0].push({ d: wedgePath(cx, cy, a, R * (0.18 + rand() * 0.2), R * (0.85 + rand() * 0.3), 0.012 + rand() * 0.026), fill: spikeFill[i % spikeFill.length], stroke: INK, sw: 1.6 })
   }
-  // 1: the big outer star
-  L[1].push({ d: starPath(cx, cy, 22, R * 0.86, R * 0.42, 0.55, rand, spin), fill: pal.outer, stroke: INK, sw: 3 })
-  // 2: the middle star, polka-dotted
-  const mid = starPath(cx, cy, 17, R * 0.62, R * 0.3, 0.6, rand, spin + 0.3)
-  L[2].push({ d: mid, fill: pal.mid, stroke: INK, sw: 3 })
+  // 1: the big outer star, with a white rim
+  L[1].push({ d: starPath(cx, cy, 30, R * 0.9, R * 0.5, 0.7, rand, spin), fill: "#fffaf0", stroke: INK, sw: 2.6 })
+  L[1].push({ d: starPath(cx, cy, 28, R * 0.82, R * 0.44, 0.7, rand, spin + 0.05), fill: pal.outer, stroke: INK, sw: 2.6 })
+  // 2: the polka-dotted middle star, then a hot inner band
+  const mid = starPath(cx, cy, 24, R * 0.64, R * 0.32, 0.75, rand, spin + 0.3)
+  L[2].push({ d: mid, fill: pal.mid, stroke: INK, sw: 2.6 })
   L[2].push({ d: mid, fill: "", dots: true })
-  // 3: blobs with dots around the rim, and zigzag bolts
-  for (let i = 0; i < 6; i++) {
-    const a = spin + (i / 6) * Math.PI * 2 + rand() * 0.6
-    const d = R * (0.5 + rand() * 0.22)
+  L[2].push({ d: starPath(cx, cy, 20, R * 0.44, core * 1.5, 0.7, rand, spin + 0.45), fill: pal.hot, stroke: INK, sw: 2.4 })
+  // 3: a few blue polka blobs far out, and white zigzag bolts
+  for (let i = 0; i < 4; i++) {
+    const a = spin + (i / 4) * Math.PI * 2 + 0.4 + rand() * 0.5
+    const d = R * (0.6 + rand() * 0.14)
     const bx = cx + Math.cos(a) * d, by = cy + Math.sin(a) * d * 0.8
-    const s = starPath(bx, by, 9, R * (0.1 + rand() * 0.06), R * 0.06, 0.7, rand, rand() * 3)
-    L[3].push({ d: s, fill: pal.blob, stroke: INK, sw: 2.5 })
+    const s = starPath(bx, by, 11, R * (0.08 + rand() * 0.05), R * 0.05, 0.7, rand, rand() * 3)
+    L[3].push({ d: s, fill: pal.blob, stroke: INK, sw: 2.2 })
     L[3].push({ d: s, fill: "", dots: true })
   }
-  for (let i = 0; i < 6; i++) {
-    const a = spin + 0.5 + (i / 6) * Math.PI * 2 + (rand() - 0.5) * 0.5
-    L[3].push({ d: boltPath(cx, cy, a, core * 1.15, R * (0.35 + rand() * 0.25), R * 0.018, R * 0.022), fill: "#fffaf0", stroke: INK, sw: 2.5 })
+  for (let i = 0; i < 9; i++) {
+    const a = spin + 0.5 + (i / 9) * Math.PI * 2 + (rand() - 0.5) * 0.4
+    L[3].push({ d: boltPath(cx, cy, a, core * 1.2, R * (0.3 + rand() * 0.3), R * 0.014, R * 0.016), fill: i % 3 ? "#fffaf0" : INK, stroke: INK, sw: 2 })
   }
-  // 4: the yellow core that hugs the monitor
-  L[4].push({ d: starPath(cx, cy, 16, core * 1.6, core * 1.05, 0.5, rand, spin + 0.12), fill: "#fffaf0", stroke: INK, sw: 3 })
-  L[4].push({ d: starPath(cx, cy, 14, core * 1.38, core * 0.96, 0.45, rand, spin + 0.2), fill: pal.core, stroke: INK, sw: 2.5 })
-  // 5: slashes and confetti dots
-  for (let i = 0; i < 5; i++) {
-    const a = spin + 1 + i * 1.31 + rand() * 0.3
-    L[5].push({ d: wedgePath(cx, cy, a, core * 1.25, R * (0.55 + rand() * 0.3), 0.025 + rand() * 0.02), fill: i % 2 ? pal.slash : "#3fe3d4", stroke: INK, sw: 2 })
+  // 4: the core that hugs the monitor: lime spikes, white rim, yellow
+  L[4].push({ d: starPath(cx, cy, 13, core * 2.05, core * 1.15, 0.9, rand, spin + 0.7), fill: pal.slash, stroke: INK, sw: 2.4 })
+  L[4].push({ d: starPath(cx, cy, 18, core * 1.62, core * 1.08, 0.55, rand, spin + 0.12), fill: "#fffaf0", stroke: INK, sw: 2.6 })
+  L[4].push({ d: starPath(cx, cy, 16, core * 1.42, core * 0.98, 0.5, rand, spin + 0.2), fill: pal.core, stroke: INK, sw: 2.2 })
+  // 5: neon streaks and confetti dots
+  const neon = [pal.slash, "#3fe3d4", pal.core, "#ff5bd8"]
+  for (let i = 0; i < 10; i++) {
+    const a = spin + 1 + i * 0.83 + rand() * 0.3
+    L[5].push({ d: wedgePath(cx, cy, a, core * 1.15, R * (0.5 + rand() * 0.4), 0.004 + rand() * 0.006), fill: neon[i % 4], stroke: INK, sw: 1.6 })
   }
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 24; i++) {
     const a = rand() * Math.PI * 2
-    const d = core * 1.3 + rand() * R * 0.55
-    L[5].push({ d: circlePath(cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.85, 4 + rand() * 9), fill: i % 4 ? "#3fe3d4" : "#fffaf0", stroke: INK, sw: 2 })
+    const d = core * 1.3 + rand() * R * 0.6
+    L[5].push({ d: circlePath(cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.85, 3 + rand() * 8), fill: i % 4 ? "#3fe3d4" : "#fffaf0", stroke: INK, sw: 1.6 })
   }
   return { field: pal.base, layers: L }
 }
@@ -269,14 +274,14 @@ export const DOODLES = [
 export function placeNote(lines: string[], seed: number, doodle = true) {
   const out = lines.filter(Boolean).slice(0, 2).map((s, i) => ({ ...layoutLine(s, seed + i * 3), i }))
   // line 1 stops short of the doodle in the top-right corner
-  const maxW = [doodle ? 158 : 196, 178]
+  const maxW = [doodle ? 162 : 216, 192]
   const placed = out.map((l, i) => {
-    const k = Math.min(l.width ? maxW[i] / l.width : 5, 5.2)
-    return { ...l, k, x: 24 + (i ? 34 : 0), y: i ? 116 : 52 }
+    const k = Math.min(l.width ? maxW[i] / l.width : 5, 5.6)
+    return { ...l, k, x: 22 + (i ? 22 : 0), y: i ? 116 : 46 }
   })
   if (placed.length === 2) {
     // the second line sits one cap-height plus a gap below the first
-    placed[1].y = placed[0].y + placed[0].k * 10 + 18
+    placed[1].y = placed[0].y + placed[0].k * 10 + 16
   } else if (placed.length === 1) {
     placed[0].y = 108 - placed[0].k * 5
   }
@@ -340,10 +345,9 @@ const CSS =
   ".pb-word{margin:0;white-space:nowrap;font-weight:900;line-height:.86;letter-spacing:0;color:#ffc62e;font-size:var(--ws,80px);padding:.04em 0 .02em;overflow:hidden;clip-path:inset(0 -2px)}" +
   ".pb-l{display:inline-block;position:relative;translate:0 var(--wy,-118%)}" +
   ".pb-spark{position:absolute;left:50%;top:50%;width:.2em;height:.2em;translate:-50% -50%;pointer-events:none;overflow:visible}" +
-  ".pb-row{display:grid;grid-template-columns:1.05fr 1.9fr auto 1fr;align-items:stretch;margin-top:calc(var(--g) * .55);border-top:1.5px solid rgba(255,250,240,.55);border-bottom:1.5px solid rgba(255,250,240,.55);color:#fffaf0;font-size:clamp(8.5px,.82cqw,12.5px);line-height:1.15;letter-spacing:.02em}" +
+  ".pb-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;margin-top:calc(var(--g) * .55);border-top:1.5px solid rgba(255,250,240,.55);border-bottom:1.5px solid rgba(255,250,240,.55);color:#fffaf0;font-size:clamp(8.5px,.82cqw,12.5px);line-height:1.15;letter-spacing:.02em}" +
   ".pb-row>*{padding:.9em 0;display:flex;align-items:center;opacity:var(--ro,0);translate:0 var(--ry,10px)}" +
-  ".pb-c1{font-weight:600;text-transform:uppercase}" +
-  ".pb-c2{justify-content:flex-end;text-align:right;padding-right:2.2em;font-weight:600;line-height:1.45}" +
+  ".pb-c2{justify-content:flex-start;text-align:left;padding-right:2.2em;font-weight:600;line-height:1.45}" +
   ".pb-c2 b{display:block;font-weight:900;font-size:1.55em;letter-spacing:0;color:#ffc62e}" +
   ".pb-c2 sup{font-size:.62em;margin-left:.3em;vertical-align:.45em;line-height:0}" +
   ".pb-c3{border-left:1.5px solid rgba(255,250,240,.55);border-right:1.5px solid rgba(255,250,240,.55);justify-content:center;padding-left:2.2em;padding-right:2.2em}" +
@@ -360,9 +364,6 @@ const CSS =
   ".pb-crt{will-change:transform}" +
   ".pb-key .pb-kt{transition:translate .09s ease-out,fill .09s ease-out}" +
   ".pb-key.on .pb-kt{translate:0 2.4px;fill:#cfc4ae}" +
-  ".pb-cap{position:absolute;left:var(--g);bottom:calc(var(--g) * .8);z-index:4;margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;font-size:clamp(8.5px,.78cqw,12px);font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:#fffaf0;opacity:var(--co,0);translate:0 var(--cy,10px);pointer-events:none}" +
-  ".pb-cap span{background:#121110;padding:.35em .6em .3em;border-radius:2px;white-space:nowrap}" +
-  ".pb-mark{position:absolute;right:var(--g);bottom:calc(var(--g) * .8);z-index:4;width:clamp(40px,4.2cqw,64px);height:auto;opacity:var(--co,0);pointer-events:none}" +
   ".pb-screen{position:absolute;inset:0;z-index:6;pointer-events:none;will-change:clip-path}" +
   ".pb-dark{position:absolute;inset:0;z-index:5;background:#121110;pointer-events:none}" +
   ".pb-glass{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(60,30,0,.07) 0 1px,transparent 1px 3px)}" +
@@ -371,10 +372,8 @@ const CSS =
   ".pb-boot span{font-weight:600;font-size:clamp(10px,1cqw,14px);letter-spacing:.12em;text-transform:uppercase}" +
   ".pb-note{position:absolute;overflow:visible}" +
   ".pb-hint{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
-  "@container (max-width: 640px){.pb-row{grid-template-columns:1fr auto}.pb-c1,.pb-c4{display:none}.pb-c3{border-right:0;padding-right:0;padding-left:1.4em}.pb-c2{justify-content:flex-start;text-align:left;padding-right:1em}}" +
-  "@container (max-width: 759px){.pb-root .pb-mark{display:none}}" +
+  "@container (max-width: 640px){.pb-row{grid-template-columns:1fr auto}.pb-c4{display:none}.pb-c3{border-right:0;padding-right:0;padding-left:1.4em}.pb-c2{padding-right:1em}}" +
   "@container (max-height: 520px) and (max-width: 759px){.pb-mast{padding-top:60px}}" +
-  "@container (max-aspect-ratio: 1/1){.pb-cap{bottom:auto;top:calc(var(--g) * .8)}}" +
   "@media (prefers-reduced-motion: reduce){.pb-key .pb-kt,.pb-cta,.pb-cta svg{transition:none!important}}"
 
 type Props = {
@@ -615,12 +614,6 @@ export default function PopBurstCrtHero({ height = "100svh", email = "kedhareswe
           ;(c as HTMLElement).style.setProperty("--ry", ((1 - e) * 10).toFixed(2) + "px")
         })
       }
-      const cap = root.querySelectorAll(".pb-cap,.pb-mark")
-      cap.forEach((c) => {
-        const e = a.reduced ? 1 : ease((I.word - 1.1) / 0.4)
-        ;(c as HTMLElement).style.setProperty("--co", e.toFixed(3))
-        ;(c as HTMLElement).style.setProperty("--cy", ((1 - e) * 10).toFixed(2) + "px")
-      })
 
       // the note writes itself; each glyph presses its key
       const svg = noteRef.current
@@ -797,7 +790,6 @@ export default function PopBurstCrtHero({ height = "100svh", email = "kedhareswe
           ))}
         </h1>
         <div className="pb-row">
-          <div className="pb-c1">Kedhar<br />eswer<br />Studio</div>
           <div className="pb-c2">
             <span>
               <b>Design engineer</b>
@@ -952,20 +944,29 @@ export default function PopBurstCrtHero({ height = "100svh", email = "kedhareswe
               ))}
             </svg>
 
-            {/* in front: one slash across the desk, flames at the corners */}
+            {/* in front: neon streaks across the desk, two small flame licks inside the burst */}
             <svg ref={frontRef} className="pb-front" width={size.sw} height={size.sh} viewBox={"0 0 " + size.sw + " " + size.sh} style={{ left: 0, top: 0 }}>
-              <path d={wedgePath(geo.crtLeft + geo.crtW * 0.99, geo.crtTop + geo.crtH * 0.86, -2.55, -geo.crtW * 0.1, geo.crtW * 0.26, 0.09)} fill="#8be32b" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+              {[
+                [0.97, 0.9, -2.45, -0.06, 0.34, 0.05, "#8be32b"],
+                [1.18, 0.62, -2.82, 0, 0.36, 0.04, "#ff5bd8"],
+                [-0.12, 0.98, -0.42, 0, 0.3, 0.045, "#ffe41c"],
+              ].map((t, i) => (
+                <path key={i} d={wedgePath(geo.crtLeft + geo.crtW * (t[0] as number), geo.crtTop + geo.crtH * (t[1] as number), t[2] as number, geo.crtW * (t[3] as number), geo.crtW * (t[4] as number), t[5] as number)} fill={t[6] as string} stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
+              ))}
               <path d={circlePath(geo.crtLeft + geo.crtW * 0.06, geo.crtTop + geo.crtH * 0.6, Math.max(5, geo.k * 13))} fill="#3fe3d4" stroke={INK} strokeWidth="2" />
               <path d={circlePath(geo.crtLeft + geo.crtW * 0.97, geo.crtTop + geo.crtH * 0.42, Math.max(4, geo.k * 9))} fill="#fffaf0" stroke={INK} strokeWidth="2" />
               {[0, 1].map((side) => {
-                const fw = Math.min(size.sw * 0.16, 190), fh = fw * 1.25
-                const x = side ? size.sw - fw * 0.78 : -fw * 0.22
-                const y = size.sh - fh * 0.82
-                const f = (s: number, dx: number) => "M" + r1(x + fw * (0.5 + dx)) + " " + r1(y + fh) + "C" + r1(x + fw * (0.1 * s + 0.5 - 0.5 * s + dx)) + " " + r1(y + fh) + " " + r1(x + fw * (0.5 - 0.5 * s + dx)) + " " + r1(y + fh * (1 - 0.3 * s)) + " " + r1(x + fw * (0.5 - 0.35 * s + dx)) + " " + r1(y + fh * (1 - 0.55 * s)) + "C" + r1(x + fw * (0.5 - 0.3 * s + dx)) + " " + r1(y + fh * (1 - 0.4 * s)) + " " + r1(x + fw * (0.5 - 0.2 * s + dx)) + " " + r1(y + fh * (1 - 0.38 * s)) + " " + r1(x + fw * (0.5 - 0.18 * s + dx)) + " " + r1(y + fh * (1 - 0.5 * s)) + "C" + r1(x + fw * (0.5 - 0.22 * s + dx)) + " " + r1(y + fh * (1 - 0.7 * s)) + " " + r1(x + fw * (0.5 - 0.1 * s + dx)) + " " + r1(y + fh * (1 - 0.85 * s)) + " " + r1(x + fw * (0.5 - 0.12 * s + dx)) + " " + r1(y + fh * (1 - s)) + "C" + r1(x + fw * (0.5 + 0.05 * s + dx)) + " " + r1(y + fh * (1 - 0.82 * s)) + " " + r1(x + fw * (0.5 + 0.2 * s + dx)) + " " + r1(y + fh * (1 - 0.65 * s)) + " " + r1(x + fw * (0.5 + 0.16 * s + dx)) + " " + r1(y + fh * (1 - 0.42 * s)) + "C" + r1(x + fw * (0.5 + 0.22 * s + dx)) + " " + r1(y + fh * (1 - 0.5 * s)) + " " + r1(x + fw * (0.5 + 0.28 * s + dx)) + " " + r1(y + fh * (1 - 0.52 * s)) + " " + r1(x + fw * (0.5 + 0.3 * s + dx)) + " " + r1(y + fh * (1 - 0.62 * s)) + "C" + r1(x + fw * (0.5 + 0.48 * s + dx)) + " " + r1(y + fh * (1 - 0.4 * s)) + " " + r1(x + fw * (0.5 + 0.45 * s + dx)) + " " + r1(y + fh) + " " + r1(x + fw * (0.5 + dx)) + " " + r1(y + fh) + "Z"
+                const fw = Math.max(34, geo.crtW * 0.13), fh = fw * 1.15
+                const x = side ? geo.crtLeft + geo.crtW * 1.12 : geo.crtLeft - geo.crtW * 0.2 - fw
+                const y = geo.deskY - fh * (side ? 0.98 : 0.7)
+                const lick = (sc: number, dx: number) => {
+                  const w = fw * sc, h = fh * sc, x0 = x + dx * fw + (fw - w) / 2, y0 = y + fh - h
+                  return "M" + r1(x0) + " " + r1(y0 + h) + "L" + r1(x0 + w * 0.08) + " " + r1(y0 + h * 0.45) + "L" + r1(x0 + w * 0.26) + " " + r1(y0 + h * 0.66) + "L" + r1(x0 + w * 0.36) + " " + r1(y0 + h * 0.1) + "L" + r1(x0 + w * 0.52) + " " + r1(y0 + h * 0.55) + "L" + r1(x0 + w * 0.66) + " " + r1(y0) + "L" + r1(x0 + w * 0.74) + " " + r1(y0 + h * 0.58) + "L" + r1(x0 + w * 0.92) + " " + r1(y0 + h * 0.36) + "L" + r1(x0 + w) + " " + r1(y0 + h) + "Z"
+                }
                 return (
                   <g key={side}>
-                    <path d={f(1, 0)} fill="#ee2a24" stroke={INK} strokeWidth="2.6" strokeLinejoin="round" />
-                    <path d={f(0.62, 0.02)} fill="#ffe41c" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+                    <path d={lick(1, 0)} fill="#ee2a24" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+                    <path d={lick(0.58, 0.04)} fill="#ffe41c" stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
                   </g>
                 )
               })}
@@ -973,14 +974,6 @@ export default function PopBurstCrtHero({ height = "100svh", email = "kedhareswe
           </>
         ) : null}
 
-        <p className="pb-cap">
-          <span>©2026 Kedhareswer</span>
-          <span>Client 1 · Client 2 · Client 3</span>
-        </p>
-        <svg className="pb-mark" viewBox="0 0 64 64" aria-hidden="true">
-          <path d={starPath(32, 32, 12, 31, 24, 0.2, rng(5))} fill="#ffc62e" stroke={INK} strokeWidth="2.4" strokeLinejoin="round" />
-          <text x="32" y="40" textAnchor="middle" fontFamily="Unbounded, sans-serif" fontWeight="900" fontSize="21" fill={INK}>K</text>
-        </svg>
       </div>
       <span className="pb-hint">Click the scene to pop a new burst. Hover and type to write on the screen.</span>
 
@@ -1025,7 +1018,7 @@ export default function PopBurstCrtHero({ height = "100svh", email = "kedhareswe
                       transform={"translate(" + g.x + " " + g.dy + ") rotate(" + g.rot + " " + g.w / 2 + " 5)"}
                       fill="none"
                       stroke={INK}
-                      strokeWidth={1.35}
+                      strokeWidth={2.3}
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
@@ -1034,7 +1027,7 @@ export default function PopBurstCrtHero({ height = "100svh", email = "kedhareswe
               </g>
             ))}
             {doodle >= 0 ? (
-              <path className="pb-dd" d={DOODLES[doodle]} pathLength={1} strokeDasharray="1 1" style={{ strokeDashoffset: 1 }} transform="translate(188 26) scale(1.3)" fill="none" stroke={INK} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
+              <path className="pb-dd" d={DOODLES[doodle]} pathLength={1} strokeDasharray="1 1" style={{ strokeDashoffset: 1 }} transform="translate(188 26) scale(1.3)" fill="none" stroke={INK} strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" />
             ) : null}
           </g>
         </svg>

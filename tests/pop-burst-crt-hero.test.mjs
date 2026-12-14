@@ -57,7 +57,7 @@ assert.match(flat, /\.pb-scene svg\{[^}]*max-width:none/, "Preflight cannot shri
 assert.match(flat, /\.pb-lay\{opacity:0\}/, "burst layers start hidden and stay mounted across pops")
 assert.match(flat, /\.pb-l\{[^}]*translate:0 var\(--wy,-118%\)/, "letters wait above the masthead until the intro drops them")
 assert.match(flat, /@container \(max-height: 520px\) and \(max-width: 759px\)\{\.pb-mast\{padding-top:60px\}\}/, "21st's top-left controls stay clear")
-assert.match(flat, /@container \(max-width: 759px\)\{\.pb-root \.pb-mark\{display:none\}\}/, "and its bottom-right corner")
+assert.doesNotMatch(src, /pb-mark|pb-cap|pb-c1/, "hero check 1: no badge, no chips, no name cell repeating the wordmark")
 assert.match(flat, /prefers-reduced-motion: reduce/, "reduced motion CSS")
 assert.doesNotMatch(src, /<animate/, "no SMIL: every motion goes through the loop, which honours reduced motion")
 assert.match(src, /if \(ch === " " && !typedRef\.current\) return/, "Space keeps scrolling the host page until you write")
