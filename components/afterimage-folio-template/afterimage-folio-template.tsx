@@ -2,7 +2,8 @@
 
 /**
  * Afterimage: a bilingual editorial portfolio template in calm cobalt and one sharp red, for Kedhareswer.
- * Every picture is painted in code (haze, light panels, silhouettes, grain), so nothing is downloaded.
+ * Pictures are photographic plates (loaded from imageBase); what moves over them (figures, sun, light) is
+ * drawn live in code, and each scene has a painted stand-in that shows until, or if never, its plate loads.
  * The page's one idea is the afterimage: light that stays where something has just been.
  *  - Preloader: the hero room fills the screen while its red panel charges, then the room pulls in to become the hero picture.
  *  - Hero: the figure in the room follows you and leaves a red afterimage behind.
@@ -10,9 +11,9 @@
  *  - Calendar: a year you scrub with a red playhead. The row under it lights up and its picture wipes in.
  *  - Statement: lines develop like a print as you scroll, and a figure walks into a widening column of light.
  *  - Profile: a portrait that smears in the direction you move.
- *  - Screenings: four short films painted live, with a scrubber and thumbnails you scrub by hovering.
+ *  - Screenings: four short films played live, with a scrubber and thumbnails you scrub by hovering.
  *  - Horizon: drag the sun and the whole sea regrades from blue to red.
- *  - Threshold: the red band splits like doors into a hall, where your pointer is the light and the crowd's shadows turn.
+ *  - Threshold: the red band splits like doors into a hall, where your pointer carries a red light across the floor.
  *  - Footer: a wordmark that leaves afterimages; expose it to keep a print.
  */
 import * as React from "react"
@@ -509,6 +510,128 @@ function paintPortrait(ctx: CanvasRenderingContext2D, W: number, H: number, p: {
   }
 }
 
+/* ------------------------------------------------------------------------------------------------ */
+/* Plates: photographs that carry everything still in a scene. Code draws only what moves over them  */
+/* (figures, sun, light). Until a plate has decoded, or if it never does, the painted scene stands in. */
+/* A plate is used only from first paint: a canvas never swaps painted for photo while on screen.     */
+/* ------------------------------------------------------------------------------------------------ */
+
+const PLATE_BASE = "https://kedhar-components.pages.dev/afterimage-folio-template/"
+/** Scene key (or key-variant) to file, and what the photo already shows of the scene's live parts. */
+const PLATES: Record<string, { f: string; figs: boolean; sun: boolean }> = {
+  hero: { f: "hero.webp", figs: false, sun: false },
+  mist: { f: "mist.webp", figs: false, sun: false },
+  door: { f: "door.webp", figs: true, sun: false },
+  fire: { f: "fire.webp", figs: true, sun: true },
+  glance: { f: "glance.webp", figs: true, sun: false },
+  gallery: { f: "gallery.webp", figs: true, sun: false },
+  drift: { f: "drift.webp", figs: true, sun: false },
+  redroom: { f: "redroom.webp", figs: true, sun: false },
+  bloom: { f: "bloom.webp", figs: true, sun: true },
+  column: { f: "column.webp", figs: false, sun: false },
+  portrait: { f: "portrait.webp", figs: true, sun: false },
+  sea: { f: "sea.webp", figs: false, sun: false },
+  hall: { f: "hall.webp", figs: true, sun: false },
+}
+const PHOTOS = new Map<string, HTMLImageElement>()
+/** The red door's centre in the hero photograph, as fractions of the photo. */
+const HERO_DOOR = { x: 0.28, y: 0.43 }
+/** The horizon line in the sea photograph. */
+const SEA_HZ = 0.572
+const PLATE_OFF = new Set<string>()
+const plateSubs = new Set<() => void>()
+let platesFrom = ""
+
+function startPlates(base: string) {
+  if (typeof window === "undefined" || platesFrom === base) return
+  platesFrom = base
+  for (const k of Object.keys(PLATES)) {
+    const img = new Image()
+    img.decoding = "async"
+    img.src = base + PLATES[k].f
+    img
+      .decode()
+      .then(() => {
+        if (PLATE_OFF.has(k)) return
+        PHOTOS.set(k, img)
+        for (const key of Array.from(CACHE.keys())) if (key.split("|")[0] === k.split("-")[0]) CACHE.delete(key)
+        plateSubs.forEach((f) => f())
+      })
+      .catch(() => PLATE_OFF.add(k))
+  }
+}
+
+/** Freeze a plate's source as it is now: if the photo is not in yet, this load keeps the painted scene. */
+function lockPlate(k: string) {
+  if (!PHOTOS.has(k)) PLATE_OFF.add(k)
+}
+
+function usePlates(): number {
+  const [v, setV] = React.useState(0)
+  React.useEffect(() => {
+    const f = () => setV((n) => n + 1)
+    plateSubs.add(f)
+    return () => {
+      plateSubs.delete(f)
+    }
+  }, [])
+  return v
+}
+
+/** Cover-fit an image into W x H, centred. Returns the mapping so overlays can find photo positions. */
+function drawCover(ctx: CanvasRenderingContext2D, img: HTMLImageElement, W: number, H: number) {
+  const k = Math.max(W / img.naturalWidth, H / img.naturalHeight)
+  const dw = img.naturalWidth * k
+  const dh = img.naturalHeight * k
+  ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh)
+}
+
+/** A point given as fractions of a plate photo, as fractions of a W x H frame the plate covers. */
+function plateAt(key: string, fx: number, fy: number, W: number, H: number): { x: number; y: number } {
+  const img = PHOTOS.get(key)
+  if (!img) return { x: fx, y: fy }
+  const k = Math.max(W / img.naturalWidth, H / img.naturalHeight)
+  const dw = img.naturalWidth * k
+  const dh = img.naturalHeight * k
+  return { x: ((W - dw) / 2 + fx * dw) / W, y: ((H - dh) / 2 + fy * dh) / H }
+}
+
+function paintPlate(ctx: CanvasRenderingContext2D, W: number, H: number, s: Scene, variant: string, img: HTMLImageElement, has: { figs: boolean; sun: boolean }) {
+  const U = Math.min(H, W * 1.25)
+  ctx.save()
+  drawCover(ctx, img, W, H)
+  if (s.sun && !has.sun && variant !== "bare" && variant !== "void") paintSun(ctx, W, H, s.sun.x * W, s.sun.y * H, s.sun.r * U, s.sun.c, s.sun.streak, s.horizon * H)
+  if (!has.figs && variant !== "bare" && variant !== "void") {
+    for (const f of s.figs || []) {
+      const hp = f.h * U
+      drawSprite(ctx, figSprite(hp, f.c || "#060a1c", s.rim, f.w || 1, s.haze || s.mid, figHaze(f.h)), f.x * W, f.f * H, hp)
+    }
+  }
+  if (variant === "cold") {
+    ctx.globalCompositeOperation = "color"
+    ctx.fillStyle = "#2a4fc0"
+    ctx.fillRect(0, 0, W, H)
+    ctx.globalCompositeOperation = "soft-light"
+    ctx.fillStyle = "rgba(225,228,236,.35)"
+    ctx.fillRect(0, 0, W, H)
+    ctx.globalCompositeOperation = "source-over"
+  }
+  addGrain(ctx, W, H, 0.06)
+  ctx.restore()
+}
+
+/** The sea's horizon as a fraction of a W x H frame showing it. */
+function seaHz(W: number, H: number): number {
+  return PHOTOS.has("sea") ? plateAt("sea", 0.5, SEA_HZ, W, H).y : SCENES.sea.horizon
+}
+
+/** Where the hero's red door glows, as fractions of a W x H frame showing the hero scene. */
+function heroPanel(W: number, H: number): { x: number; y: number } {
+  if (PHOTOS.has("hero")) return plateAt("hero", HERO_DOOR.x, HERO_DOOR.y, W, H)
+  const P = (SCENES.hero.panels as Panel[])[0]
+  return { x: P.x, y: P.y }
+}
+
 const CACHE = new Map<string, HTMLCanvasElement>()
 
 /** The scene painted at W x H device pixels, cached. */
@@ -521,7 +644,10 @@ function bitmap(key: string, W: number, H: number, variant: string): HTMLCanvasE
   c.width = Math.max(1, W)
   c.height = Math.max(1, H)
   const ctx = c.getContext("2d")
-  if (ctx) paint(ctx, c.width, c.height, SCENES[key], variant)
+  const pk = variant === "void" ? key + "-void" : key
+  const img = PHOTOS.get(pk)
+  if (ctx && img) paintPlate(ctx, c.width, c.height, SCENES[key], variant, img, PLATES[pk])
+  else if (ctx) paint(ctx, c.width, c.height, SCENES[key], variant)
   CACHE.set(k, c)
   return c
 }
@@ -717,7 +843,7 @@ function SceneCanvas(props: { scene: string; variant?: string; className?: strin
 const CAL_ROWS = [
   { s: 0.2, e: 2.4, t: "Project 01", d: "Afterimage design system", k: "Identity + motion", c: "Client 1", key: "door" },
   { s: 1.6, e: 4.6, t: "Project 02", d: "Red hour campaign site", k: "Web + film", c: "Client 2", key: "fire" },
-  { s: 4.2, e: 6.4, t: "Light studies", d: "Seven pictures in code", k: "Research", c: "Self", key: "drift" },
+  { s: 4.2, e: 6.4, t: "Light studies", d: "Seven studies of light", k: "Research", c: "Self", key: "drift" },
   { s: 6.1, e: 8.7, t: "Project 01", d: "Gallery wayfinding", k: "Spatial UI", c: "Client 3", key: "gallery" },
   { s: 8.4, e: 10.6, t: "Project 02", d: "Screening room app", k: "Product", c: "Client 1", key: "hall" },
   { s: 10.2, e: 12, t: "Open", d: "Your project here", k: "Booking now", c: "You", key: "sea" },
@@ -755,6 +881,8 @@ export interface AfterimageFolioTemplateProps {
   name?: string
   /** Where "Start a project" and the copy button point. */
   email?: string
+  /** Folder the photographic plates load from (hero.webp, mist.webp, ...). Default: the demo's CDN. */
+  imageBase?: string
   /** Load the display and CJK fonts from Google Fonts. Default true. */
   loadFonts?: boolean
   className?: string
@@ -772,6 +900,7 @@ export function AfterimageFolioTemplate(props: AfterimageFolioTemplateProps) {
   const height = props.height ?? "100svh"
   const name = props.name ?? "Kedhareswer"
   const email = props.email ?? "hello@kedhareswer.com"
+  const base = props.imageBase ?? PLATE_BASE
   const root = React.useRef(null as HTMLDivElement | null)
   const scroller = React.useRef(null as HTMLDivElement | null)
   const heroPic = React.useRef(null as HTMLDivElement | null)
@@ -932,7 +1061,7 @@ export function AfterimageFolioTemplate(props: AfterimageFolioTemplateProps) {
         <Footer name={name} email={email} pal={pal} reduced={reduced} theme={theme} setTheme={setTheme} onTop={() => scroller.current && scroller.current.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" })} />
       </div>
 
-      {phase !== "done" ? <Preloader root={root} heroPic={heroPic} reduced={reduced} onMorph={() => setPhase("morph")} onDone={() => setPhase("done")} /> : null}
+      {phase !== "done" ? <Preloader root={root} heroPic={heroPic} reduced={reduced} base={base} onMorph={() => setPhase("morph")} onDone={() => setPhase("done")} /> : null}
     </div>
   )
 }
@@ -943,7 +1072,7 @@ export default AfterimageFolioTemplate
 /* Preloader: the hero room fills the screen, its red panel charges, then the room becomes the hero picture. */
 /* ------------------------------------------------------------------------------------------------ */
 
-function Preloader(props: { root: React.RefObject<HTMLDivElement | null>; heroPic: React.RefObject<HTMLDivElement | null>; reduced: boolean; onMorph: () => void; onDone: () => void }) {
+function Preloader(props: { root: React.RefObject<HTMLDivElement | null>; heroPic: React.RefObject<HTMLDivElement | null>; reduced: boolean; base: string; onMorph: () => void; onDone: () => void }) {
   const layer = React.useRef(null as HTMLDivElement | null)
   const wrap = React.useRef(null as HTMLDivElement | null)
   const cv = React.useRef(null as HTMLCanvasElement | null)
@@ -961,6 +1090,7 @@ function Preloader(props: { root: React.RefObject<HTMLDivElement | null>; heroPi
     const c = cv.current
     const ly = layer.current
     if (!rootEl || !pic || !w || !c || !ly) return
+    startPlates(props.base)
     let from = ""
     let pw = 0
     let ph = 0
@@ -978,6 +1108,11 @@ function Preloader(props: { root: React.RefObject<HTMLDivElement | null>; heroPi
       w.style.height = pr.height + "px"
       from = "translate(" + cov.tx + "px," + cov.ty + "px) scale(" + cov.k + ")"
       w.style.transform = from
+      if (glow.current) {
+        const P = heroPanel(pr.width, pr.height)
+        glow.current.style.left = P.x * 100 + "%"
+        glow.current.style.top = P.y * 100 + "%"
+      }
       if (Math.abs(pr.width - pw) > 0.5 || Math.abs(pr.height - ph) > 0.5) {
         pw = pr.width
         ph = pr.height
@@ -1011,6 +1146,9 @@ function Preloader(props: { root: React.RefObject<HTMLDivElement | null>; heroPi
     }
 
     if (props.reduced) {
+      lockPlate("hero")
+      pw = 0
+      place()
       if (glow.current) glow.current.style.opacity = "1"
       if (count.current) count.current.textContent = "100"
       cb.current.onMorph()
@@ -1031,6 +1169,7 @@ function Preloader(props: { root: React.RefObject<HTMLDivElement | null>; heroPi
       }
     }
 
+    c.style.opacity = "0"
     // count up once the counter's own face is ready (or after 1.2 s), then morph. The clock advances by
     // capped steps, so a busy frame holds the count instead of skipping it
     const t0 = performance.now()
@@ -1042,8 +1181,17 @@ function Preloader(props: { root: React.RefObject<HTMLDivElement | null>; heroPi
       const dt = clamp(now - last, 0, 34)
       last = now
       if (!started) {
-        const ready = typeof document !== "undefined" && document.fonts && document.fonts.check("40px 'Instrument Serif'")
-        if (ready || now - t0 > 1200) started = true
+        // wait for the counter's face and the room's photograph (each capped), then fix the room's source
+        // for this load and bring the room up: it is never swapped while on screen
+        const font = (typeof document !== "undefined" && document.fonts && document.fonts.check("40px 'Instrument Serif'")) || now - t0 > 1200
+        const plate = PHOTOS.has("hero") || PLATE_OFF.has("hero") || !PLATES.hero || now - t0 > 2500
+        if (font && plate) {
+          started = true
+          lockPlate("hero")
+          pw = 0
+          place()
+          c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: "ease", fill: "forwards" })
+        }
       } else clock += dt
       const p = clamp(clock / DUR, 0, 1)
       const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2
@@ -1392,7 +1540,7 @@ function Studies(props: { reduced: boolean }) {
         <h2 id="af-studies-h" className="af-h2">
           LIGHT STUDIES <span className="af-slash">/</span> <span className="af-cjk">光的習作</span>
         </h2>
-        <p className="af-sec-note">Seven pictures, painted in code. Run your light across them.</p>
+        <p className="af-sec-note">Seven studies of one red light. Run your light across them.</p>
       </div>
       <div ref={sheet} className="af-sheet" onPointerMove={move} onPointerDown={move} onPointerLeave={() => setHot(-1)}>
         <canvas ref={cv} className="af-cv af-sheet-cv" aria-hidden="true" />
@@ -1724,7 +1872,7 @@ function drawFilm(ctx: CanvasRenderingContext2D, W: number, H: number, film: num
   const e = p * p * (3 - 2 * p)
   if (f.key === "door") {
     ctx.drawImage(bitmap("hero", W, H, "bare"), 0, 0)
-    const P = (SCENES.hero.panels as Panel[])[0]
+    const P = heroPanel(W, H)
     ctx.save()
     ctx.globalCompositeOperation = "screen"
     const a = 0.15 + 0.15 * Math.sin(t * 2.1) + e * 0.2
@@ -1750,10 +1898,11 @@ function drawFilm(ctx: CanvasRenderingContext2D, W: number, H: number, film: num
     drawSprite(ctx, sp, x, foot, hp)
   } else if (f.key === "sea") {
     ctx.drawImage(bitmap("sea", W, H, "bare"), 0, 0)
-    const hy = SCENES.sea.horizon * H
+    const hz = seaHz(W, H)
+    const hy = hz * H
     const r = H * 0.13
     const sy = lerp(0.3, 0.62, e) * H
-    const warm = sunWarmth(sy / H, SCENES.sea.horizon)
+    const warm = sunWarmth(sy / H, hz)
     ctx.save()
     ctx.globalCompositeOperation = "soft-light"
     ctx.fillStyle = "rgba(255,80,40," + (warm * 0.6).toFixed(3) + ")"
@@ -1798,12 +1947,29 @@ function drawFilm(ctx: CanvasRenderingContext2D, W: number, H: number, film: num
 function reflection(ctx: CanvasRenderingContext2D, x: number, hy: number, r: number, H: number, a: number, t: number) {
   ctx.save()
   ctx.globalCompositeOperation = "screen"
-  for (let i = 0; i < 12; i++) {
-    const y = hy + r * 0.15 + i * r * 0.2
+  // a soft column of light on the water, then glints that fade out at their ends
+  ctx.save()
+  ctx.translate(x, hy)
+  ctx.scale(0.6, 3.4)
+  const col = ctx.createRadialGradient(0, 0, 0, 0, 0, r)
+  col.addColorStop(0, "rgba(255,90,50," + (a * 0.45).toFixed(3) + ")")
+  col.addColorStop(0.55, "rgba(255,90,50," + (a * 0.16).toFixed(3) + ")")
+  col.addColorStop(1, "rgba(255,90,50,0)")
+  ctx.fillStyle = col
+  ctx.fillRect(-r, 0, r * 2, r)
+  ctx.restore()
+  for (let i = 0; i < 16; i++) {
+    const y = hy + r * 0.12 + i * r * 0.19
     if (y > H) break
-    const ww = r * (0.8 - i * 0.04) * (0.8 + 0.2 * Math.sin(t * 2 + i))
-    ctx.fillStyle = "rgba(255,90,50," + (a * (1 - i / 12)).toFixed(3) + ")"
-    ctx.fillRect(x - ww + Math.sin(i * 1.7 + t) * r * 0.1, y, ww * 2, Math.max(1, r * 0.04))
+    const ww = r * (0.75 - i * 0.03) * (0.7 + 0.3 * Math.sin(t * 2 + i * 1.3))
+    const cx = x + Math.sin(i * 1.7 + t) * r * 0.1
+    const g = ctx.createLinearGradient(cx - ww, 0, cx + ww, 0)
+    const al = (a * 0.8 * (1 - i / 16)).toFixed(3)
+    g.addColorStop(0, "rgba(255,110,70,0)")
+    g.addColorStop(0.5, "rgba(255,110,70," + al + ")")
+    g.addColorStop(1, "rgba(255,110,70,0)")
+    ctx.fillStyle = g
+    ctx.fillRect(cx - ww, y, ww * 2, Math.max(1, r * 0.03))
   }
   ctx.restore()
 }
@@ -1957,7 +2123,7 @@ function Horizon(props: { reduced: boolean }) {
     const { W, H } = sizeCanvas(c, w, h)
     const ctx = c.getContext("2d")
     if (!ctx) return
-    const hz = SCENES.sea.horizon
+    const hz = seaHz(W, H)
     const hy = hz * H
     const warm = sunWarmth(s.y, hz)
     const wq = Math.round(warm * 20) / 20
@@ -1971,11 +2137,12 @@ function Horizon(props: { reduced: boolean }) {
     ctx.fillStyle = "rgba(255,70,30," + (warm * 0.85).toFixed(3) + ")"
     ctx.fillRect(0, 0, W, H)
     ctx.globalCompositeOperation = "screen"
-    const g = ctx.createLinearGradient(0, hy - H * 0.3, 0, hy + H * 0.05)
+    const g = ctx.createLinearGradient(0, hy - H * 0.3, 0, hy + H * 0.12)
     g.addColorStop(0, "rgba(255,90,40,0)")
-    g.addColorStop(1, "rgba(255,90,40," + (warm * 0.35).toFixed(3) + ")")
+    g.addColorStop(0.7, "rgba(255,90,40," + (warm * 0.35).toFixed(3) + ")")
+    g.addColorStop(1, "rgba(255,90,40,0)")
     ctx.fillStyle = g
-    ctx.fillRect(0, hy - H * 0.3, W, H * 0.35)
+    ctx.fillRect(0, hy - H * 0.3, W, H * 0.42)
     ctx.restore()
     const r = H * 0.13
     ctx.save()
@@ -1994,7 +2161,7 @@ function Horizon(props: { reduced: boolean }) {
     const s = st.current
     s.touched = true
     s.tx = clamp((e.clientX - r.left) / r.width, 0.06, 0.94)
-    s.ty = clamp((e.clientY - r.top) / r.height, 0.1, SCENES.sea.horizon + 0.08)
+    s.ty = clamp((e.clientY - r.top) / r.height, 0.1, seaHz(r.width, r.height) + 0.08)
   }
   const key = (e: React.KeyboardEvent) => {
     const s = st.current
@@ -2004,7 +2171,8 @@ function Horizon(props: { reduced: boolean }) {
     e.preventDefault()
     s.touched = true
     s.tx = clamp(s.tx + d[0], 0.06, 0.94)
-    s.ty = clamp(s.ty + d[1], 0.1, SCENES.sea.horizon + 0.08)
+    const pr = (pic.current as HTMLDivElement).getBoundingClientRect()
+    s.ty = clamp(s.ty + d[1], 0.1, seaHz(pr.width, pr.height) + 0.08)
   }
   return (
     <section id="af-horizon" className="af-sec af-horizon" aria-labelledby="af-hz-h">
@@ -2079,6 +2247,31 @@ function Threshold(props: { scroller: React.RefObject<HTMLDivElement | null>; re
     const { W, H } = sizeCanvas(c, w, h)
     const ctx = c.getContext("2d")
     if (!ctx) return
+    if (PHOTOS.has("hall")) {
+      // the photographed hall: the doors push the camera in, the pointer pans it a little and carries a
+      // red light across the floor, so the crowd's edges catch it as it passes
+      const bw = Math.round(W * 1.12)
+      const bh = Math.round(H * 1.12)
+      const z = 1 - eo * 0.06
+      const dw = bw * z
+      const dh = bh * z
+      const pan = (s.lx - 0.5) * -0.05 * W
+      ctx.drawImage(bitmap("hall", bw, bh, ""), (W - dw) / 2 + pan, (H - dh) / 2, dw, dh)
+      ctx.save()
+      ctx.globalCompositeOperation = "screen"
+      const lx = s.lx * W
+      const ly = H * 0.7
+      const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, H * 0.55)
+      const a = 0.3 + 0.05 * Math.sin(s.t * 1.7)
+      g.addColorStop(0, "rgba(255,52,28," + a.toFixed(3) + ")")
+      g.addColorStop(0.5, "rgba(255,52,28," + (a * 0.3).toFixed(3) + ")")
+      g.addColorStop(1, "rgba(255,52,28,0)")
+      ctx.fillStyle = g
+      ctx.fillRect(0, 0, W, H)
+      ctx.restore()
+      addGrain(ctx, W, H, 0.05)
+      return
+    }
     ctx.drawImage(bitmap("hall", W, H, "void"), 0, 0)
     const P = (SCENES.hall.panels as Panel[])[0]
     const lx = s.lx * W
@@ -2142,7 +2335,7 @@ function Threshold(props: { scroller: React.RefObject<HTMLDivElement | null>; re
         }}
         onPointerLeave={() => (st.current.touched = false)}
       >
-        <canvas ref={cv} className="af-cv af-thr-cv" role="img" aria-label="A crowd facing a red light in a blue hall; the light follows the pointer and their shadows turn" />
+        <canvas ref={cv} className="af-cv af-thr-cv" role="img" aria-label="A crowd facing a red light in a blue hall; a red light follows the pointer across the floor" />
         <div ref={cap} className="af-thr-cap">
           <span className="af-thr-cap-k">Shown with</span>
           <span>Client 1 · Client 2 · Client 3</span>
@@ -2349,7 +2542,7 @@ function Footer(props: { name: string; email: string; pal: { ink: string; red: s
         </form>
       </div>
       <div className="af-foot-bar">
-        <span>© 2026 {props.name}. Every picture painted in code.</span>
+        <span>© 2026 {props.name}. Shot in the blue hour.</span>
         <div className="af-dots" role="group" aria-label="Page colour">
           {(Object.keys(THEMES) as Theme[]).map((t) => (
             <button key={t} type="button" className={"af-dot af-dot-" + t} aria-pressed={props.theme === t} aria-label={THEMES[t].label + " colour"} onClick={() => props.setTheme(t)} />

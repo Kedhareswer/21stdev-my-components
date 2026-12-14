@@ -80,6 +80,7 @@
     { "slug": "pomo-saas-landing-template" },
     { "slug": "bubble-wire-news-template" },
     { "slug": "redline-review-template" },
-    { "slug": "still-point-template", "cover": "media/still-point-template/template-cover.jpg" }
+    { "slug": "still-point-template", "cover": "media/still-point-template/template-cover.jpg" },
+    { "slug": "afterimage-folio-template", "cover": "media/afterimage-folio-template/template-cover.jpg" }
   ]
 }
