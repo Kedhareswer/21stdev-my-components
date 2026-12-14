@@ -372,7 +372,8 @@
       "@/components/ui/phone-case-bloom": ["./components/phone-case-bloom/phone-case-bloom.tsx"],
       "@/components/ui/waypoint-onboarding": ["./components/waypoint-onboarding/waypoint-onboarding.tsx"],
       "@/components/ui/trick-ticket-flip": ["./components/trick-ticket-flip/trick-ticket-flip.tsx"],
-      "@/components/ui/roast-sticker-template": ["./components/roast-sticker-template/roast-sticker-template.tsx"]
+      "@/components/ui/roast-sticker-template": ["./components/roast-sticker-template/roast-sticker-template.tsx"],
+      "@/components/ui/pop-burst-crt-hero": ["./components/pop-burst-crt-hero/pop-burst-crt-hero.tsx"]
     }
   },
   "include": ["components", "dev", "vite.config.ts"]
