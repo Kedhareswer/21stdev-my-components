@@ -335,6 +335,7 @@
       "@/components/ui/italic-sweep-scroll-text": ["./components/italic-sweep-scroll-text/italic-sweep-scroll-text.tsx"],
       "@/components/ui/halo-ring-hero": ["./components/halo-ring-hero/halo-ring-hero.tsx"],
       "@/components/ui/halo-arch-hero": ["./components/halo-arch-hero/halo-arch-hero.tsx"],
+      "@/components/ui/ruled-light-resume-template": ["./components/ruled-light-resume-template/ruled-light-resume-template.tsx"],
       "@/components/ui/pestle-pharmacy-hero": ["./components/pestle-pharmacy-hero/pestle-pharmacy-hero.tsx"],
       "@/components/ui/molten-ink-template": ["./components/molten-ink-template/molten-ink-template.tsx"],
       "@/components/ui/glyph-mound-voice-input": ["./components/glyph-mound-voice-input/glyph-mound-voice-input.tsx"],
