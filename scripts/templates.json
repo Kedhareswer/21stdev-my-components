@@ -74,14 +74,9 @@
     { "slug": "tessel-desk-template" },
     { "slug": "switchboard-folio-template" },
     { "slug": "peelback-folio-template" },
-    { "slug": "roast-sticker-template" },
     { "slug": "beamwell-saas-template" },
-    { "slug": "pomo-assistant-app-template" },
-    { "slug": "pomo-saas-landing-template" },
     { "slug": "bubble-wire-news-template" },
     { "slug": "redline-review-template" },
-    { "slug": "still-point-template", "cover": "media/still-point-template/template-cover.jpg" },
-    { "slug": "afterimage-folio-template", "cover": "media/afterimage-folio-template/template-cover.jpg" },
-    { "slug": "indigo-encore-template", "cover": "media/indigo-encore-template/template-cover.jpg" }
+    { "slug": "afterimage-folio-template", "cover": "media/afterimage-folio-template/template-cover.jpg" }
   ]
 }
