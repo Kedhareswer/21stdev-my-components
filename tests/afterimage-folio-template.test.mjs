@@ -76,4 +76,6 @@ assert.equal(L.sunWarmth(0.6, 0.6), 1)
 assert.ok(L.isEmail(" you@studio.com "))
 assert.ok(!L.isEmail("you@studio"))
 assert.ok(!L.isEmail("you studio@x.com"))
+// the preloader is a child: its layout effect runs before the root ref attaches in production
+assert.match(src, /ly\.closest\("\.af-root"\)/, "preloader finds the root from its own layer")
 console.log("afterimage-folio-template: ok")

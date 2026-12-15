@@ -1096,11 +1096,13 @@ function Preloader(props: { root: React.RefObject<HTMLDivElement | null>; heroPi
   cb.current = props
 
   useIso(() => {
-    const rootEl = props.root.current
-    const pic = props.heroPic.current
     const w = wrap.current
     const c = cv.current
     const ly = layer.current
+    // a child's layout effect runs before the parent's ref is attached (production builds run it once),
+    // so find the root and the hero picture from the layer itself
+    const rootEl = props.root.current || (ly ? (ly.closest(".af-root") as HTMLDivElement | null) : null)
+    const pic = props.heroPic.current || (rootEl ? (rootEl.querySelector(".af-hero-pic") as HTMLDivElement | null) : null)
     if (!rootEl || !pic || !w || !c || !ly) return
     startPlates(props.base)
     let from = ""
