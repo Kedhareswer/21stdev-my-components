@@ -7,7 +7,7 @@ A one-page music-artist landing for Kedhareswer, set at night in indigo, ink and
 - **About:** the statement fills word by word as you scroll, and a drifting ghost word passes behind it. Each fact row has its own photograph: moving between rows wipes the next one in over the last.
 - **Shows:** a framed photo with parallax, and a date table that deals in row by row.
 - **Merch:** a scattered wall of portraits that parallaxes.
-- **Footer:** sign-up with validation, then the name at the very bottom, lifting letter by letter under the pointer.
+- **Footer:** one headline and a single email pill with its "Join the list" button inside (inline validation, success state), a quiet link row with back-to-top, then the name at the very bottom under a stage glow, lifting letter by letter under the pointer.
 
 ## Props
 
@@ -16,7 +16,7 @@ A one-page music-artist landing for Kedhareswer, set at night in indigo, ink and
 | `height` | `"100svh"` | Definite height; the page scrolls inside it. |
 | `name` | `"Kedhareswer"` | The name on both wordmarks and in the copy. |
 | `email` | `"kedhareswer.12110626@gmail.com"` | Where tickets, merch and booking links point. |
-| `imageBase` | `"https://kedhar-components.pages.dev/indigo-encore-template/"` | Folder the 13 `.webp` photographs load from (`hero`, `show`, `row-1`..`row-6`, `merch-1`..`merch-4`). Copy them to your own host and point this at it. |
+| `imageBase` | `"https://kedhar-components.pages.dev/indigo-encore-template/"` | Folder the 12 `.webp` photographs load from (`hero`, `show`, `row-1`..`row-6`, `merch-1`..`merch-4`). Copy them to your own host and point this at it. |
 | `loadFonts` | `true` | Injects the Google Fonts link for Inter Tight. |
 | `className` | | Extra class on the root. |
 

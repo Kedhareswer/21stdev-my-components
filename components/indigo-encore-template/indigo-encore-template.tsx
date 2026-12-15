@@ -203,7 +203,7 @@ const CSS = [
   ".ie-row-t{font-size:9.5px;font-weight:500;line-height:1.35;max-width:30ch}",
   ".ie-hcard{position:absolute;left:0;top:0;width:clamp(120px,12.5cqw,224px);aspect-ratio:1;border-radius:9px;overflow:hidden;pointer-events:none;z-index:3;box-shadow:0 26px 44px -22px rgba(6,10,40,.55),0 2px 6px rgba(6,10,40,.2);transition:opacity .4s ease}",
   ".ie-hcard img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;z-index:0;-webkit-clip-path:inset(100% 0 0 0);clip-path:inset(100% 0 0 0);transform:scale(1.14)}",
-  ".ie-hcard img.was{z-index:1;-webkit-clip-path:inset(0 0 0 0);clip-path:inset(0 0 0 0);transform:none}",
+  ".ie-hcard img.was{z-index:1;-webkit-clip-path:inset(0 0 0 0);clip-path:inset(0 0 0 0);transform:none;transition:clip-path .62s " + EASE_IO + ",-webkit-clip-path .62s " + EASE_IO + ",transform 1s " + EASE + "}",
   ".ie-hcard img.on{z-index:2;-webkit-clip-path:inset(0 0 0 0);clip-path:inset(0 0 0 0);transform:none;transition:clip-path .62s " + EASE_IO + ",-webkit-clip-path .62s " + EASE_IO + ",transform 1s " + EASE + "}",
   /* shows */
   ".ie-shows{position:relative;background:var(--ie-ink);display:grid;grid-template-columns:36% 1fr;gap:clamp(20px,3.2cqw,60px);padding:clamp(28px,2.6cqw,48px) var(--g) clamp(36px,3.2cqw,60px)}",
@@ -252,27 +252,34 @@ const CSS = [
   ".ie-t1{grid-column:1;grid-row:1}.ie-t2{grid-column:2;grid-row:1}.ie-t3{grid-column:4;grid-row:1}.ie-t4{grid-column:3;grid-row:2}",
   ".ie-shop{grid-column:5;grid-row:1;justify-self:end;align-self:start}",
   /* footer */
-  ".ie-sign{position:relative;overflow:hidden;color:var(--ie-white);background:radial-gradient(90% 70% at 50% 0%,#1a2a8c 0%,transparent 70%),linear-gradient(180deg,#0d1a63 0%,#070c33 46%,#0a1450 100%)}",
-  ".ie-sign .ie-wm{position:relative;left:auto;bottom:auto;padding:clamp(48px,6cqw,120px) var(--g) calc(var(--g) * .7);pointer-events:auto}",
+  ".ie-sign{position:relative;overflow:hidden;color:var(--ie-white);background:radial-gradient(64% 52% at 50% 100%,rgba(61,91,255,.5) 0%,rgba(61,91,255,0) 72%),linear-gradient(180deg,var(--ie-ink) 0%,#08103c 38%,#0c1868 100%)}",
+  ".ie-sign .ie-wm{position:relative;left:auto;bottom:auto;padding:clamp(22px,2.6cqw,48px) var(--g) calc(var(--g) * .7);pointer-events:auto}",
   ".ie-sign .ie-wl{transition:transform .5s " + EASE + "}",
-  ".ie-srow{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:clamp(56px,6cqw,110px) var(--g) 0}",
-  ".ie-srow h2{margin:0;font-size:clamp(34px,3.9cqw,72px);font-weight:700;line-height:.92;letter-spacing:-.045em}",
-  ".ie-srow nav{font-size:10px;font-weight:600}",
-  ".ie-srow nav{display:flex;gap:clamp(18px,2.2cqw,36px)}",
-  ".ie-srow nav a{transition:opacity .2s ease}",
-  "@media (hover:hover){.ie-srow nav a:hover{opacity:.6}}",
-  ".ie-form{padding:clamp(28px,3cqw,56px) 0 0}",
-  ".ie-form p{margin:0 var(--g) 26px;font-size:11px;line-height:1.45;color:rgba(222,228,255,.72);max-width:34ch}",
-  ".ie-field{display:block;margin:0 var(--g);box-shadow:inset 0 -1px 0 rgba(255,255,255,.16);transition:box-shadow .25s ease}",
-  ".ie-field:focus-within{box-shadow:inset 0 -1px 0 rgba(255,255,255,.7)}",
-  ".ie-field[data-bad=true]{box-shadow:inset 0 -1px 0 #ff9aa9}",
-  ".ie-field input{display:block;width:100%;height:42px;background:transparent;border:0;outline:0;color:var(--ie-white);font:600 12px/1 " + FONT + ";letter-spacing:.02em;text-transform:uppercase}",
-  ".ie-field input::placeholder{color:rgba(240,244,255,.92)}",
-  ".ie-err{display:block;min-height:16px;margin:4px var(--g) 0;font-size:9.5px;font-weight:600;color:#ffb3bf}",
-  ".ie-submit{display:flex !important;align-items:center;gap:8px;width:100%;height:clamp(40px,3.4cqw,52px);padding:0 var(--g) !important;margin-top:10px;background:var(--ie-white) !important;color:var(--ie-ink) !important;font-size:11px !important;font-weight:800 !important;transition:background .25s ease}",
-  "@media (hover:hover){.ie-submit:hover{background:#dfe5ff !important}}",
-  ".ie-submit:active span{transform:translate(2px,-2px)}",
-  ".ie-ok{height:clamp(40px,3.4cqw,52px);margin-top:10px;display:flex;align-items:center;padding:0 var(--g);background:var(--ie-accent);font-size:11px;font-weight:800}",
+  ".ie-cta{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(28px,4cqw,80px);align-items:end;padding:clamp(64px,6cqw,112px) var(--g) clamp(44px,4.4cqw,80px)}",
+  ".ie-cta h2{margin:0;font-size:clamp(44px,5.4cqw,100px);font-weight:800;line-height:.96;letter-spacing:-.055em}",
+  ".ie-cta h2 span{display:block;color:#93a5ff}",
+  ".ie-form p{margin:0 0 18px;font-size:13px;line-height:1.5;color:rgba(222,228,255,.7);max-width:38ch}",
+  ".ie-pill{display:flex;align-items:center;gap:10px;height:60px;padding:6px 6px 6px 24px;border-radius:999px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);transition:box-shadow .25s ease,background-color .25s ease}",
+  ".ie-pill:focus-within{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.62)}",
+  ".ie-pill:has(input:focus-visible){box-shadow:inset 0 0 0 2px var(--ie-accent)}",
+  ".ie-pill[data-bad=true]:has(input:focus-visible){box-shadow:inset 0 0 0 2px #ff9aa9}",
+  ".ie-root .ie-pill input:focus-visible{outline:none}",
+  ".ie-pill[data-bad=true]{box-shadow:inset 0 0 0 1px #ff9aa9}",
+  ".ie-pill input{flex:1;min-width:0;height:100%;background:transparent;border:0;outline:0;color:var(--ie-white);font:500 15px/1 " + FONT + ";letter-spacing:-.01em}",
+  ".ie-pill input::placeholder{color:rgba(222,228,255,.5)}",
+  ".ie-err{display:block;min-height:16px;margin:8px 0 0 24px;font-size:11px;font-weight:600;color:#ffb3bf}",
+  ".ie-submit{flex:none;display:inline-flex !important;align-items:center;gap:12px;height:48px;padding:0 8px 0 22px !important;border-radius:999px;background:var(--ie-white) !important;color:var(--ie-ink) !important;font-size:13px !important;font-weight:700 !important;letter-spacing:-.01em;transition:transform .16s " + EASE + ",background-color .2s ease}",
+  ".ie-submit i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ie-accent);color:var(--ie-white);transition:transform .35s " + EASE + "}",
+  "@media (hover:hover){.ie-submit:hover{background:#e3e8ff !important}.ie-submit:hover i{transform:rotate(45deg)}}",
+  ".ie-submit:active{transform:scale(.97)}",
+  ".ie-submit svg{width:11px;height:11px}",
+  ".ie-ok{display:flex;align-items:center;gap:12px;height:60px;padding:0 24px 0 8px;border-radius:999px;background:var(--ie-white);color:var(--ie-ink);font-size:14px;font-weight:600;animation:ie-okin .5s " + EASE + "}",
+  ".ie-ok i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--ie-accent);color:var(--ie-white)}",
+  "@keyframes ie-okin{from{opacity:0;transform:translateY(6px)}}",
+  ".ie-meta{display:flex;justify-content:space-between;align-items:center;gap:20px;margin:0 var(--g);padding:20px 0 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.14);font-size:10.5px;font-weight:600}",
+  ".ie-meta nav{display:flex;gap:clamp(18px,2.2cqw,36px)}",
+  ".ie-meta a{transition:opacity .2s ease}",
+  "@media (hover:hover){.ie-meta a:hover{opacity:.6}}",
   /* menu */
   ".ie-menu{position:absolute;inset:0;z-index:20;background:rgba(4,6,15,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);display:flex;flex-direction:column;justify-content:center;padding:0 var(--g);opacity:0;pointer-events:none;transition:opacity .3s ease}",
   ".ie-menu.open{opacity:1;pointer-events:auto}",
@@ -282,11 +289,12 @@ const CSS = [
   ".ie-menu-x{position:absolute;right:var(--g);top:var(--g)}",
   /* narrow */
   "@container ie (max-width:900px){.ie-gh{font-size:clamp(20px,3.4cqw,40px)}}",
+  "@container ie (max-width:760px){.ie-cta{grid-template-columns:1fr;gap:28px}.ie-form p{max-width:46ch}}",
   "@container ie (max-width:640px){.ie-br{display:none}.ie-gh{display:none}.ie-bar[data-c=false] nav{gap:16px;padding:0 16px}" +
     ".ie-state::before{width:12cqw}.ie-tag{display:none}.ie-row{grid-template-columns:1fr;row-gap:4px;padding:14px 0}.ie-row-v{max-width:none}.ie-row-t{max-width:34ch}.ie-hcard{width:96px}" +
     ".ie-shows{grid-template-columns:1fr}.ie-frame{order:2}.ie-th{padding:0 0 12px}.ie-tr{padding:14px 0;grid-template-columns:28% 1fr 32%}.ie-tr .c b{font-size:11.5px}.ie-tk{padding:0 12px}" +
     ".ie-mh{grid-template-columns:1fr}.ie-mh .r{gap:16px}.ie-mgrid{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px;column-gap:12px}.ie-t1{grid-column:1;grid-row:2}.ie-t2{grid-column:2;grid-row:2}.ie-t3{grid-column:1;grid-row:3}.ie-t4{grid-column:2;grid-row:3}.ie-shop{grid-column:1/3;grid-row:1;justify-self:start}" +
-    ".ie-srow{flex-direction:column;align-items:flex-start}}",
+    ".ie-cta{grid-template-columns:1fr;gap:32px}.ie-pill{height:54px;padding-left:18px}.ie-submit{height:42px;padding-left:16px !important}.ie-submit i{width:30px;height:30px}.ie-meta{flex-direction:column;align-items:flex-start;gap:14px}.ie-meta nav{gap:18px}.ie-err{margin-left:18px}}",
   ".ie-root[data-short=true] .ie-gh{top:21%;font-size:22px}",
   "@media (prefers-reduced-motion:reduce){.ie-hero .ie-wl,.ie-fx,.ie-tr,.ie-menu a{transform:none !important;filter:none !important;-webkit-clip-path:none !important;clip-path:none !important}.ie-hero .ie-wl{transition:opacity .6s ease}.ie-tile img,.ie-hcard img,.ie-bar{transition:none !important}.ie-down svg{animation:none}}",
 ].join("\n")
@@ -412,7 +420,8 @@ export function IndigoEncoreTemplate(props: IndigoEncoreTemplateProps) {
       setSize({ w: Math.round(r.width), h: Math.round(r.height) })
       const g = Math.min(44, Math.max(16, r.width * 0.024))
       setFs(fitFont(measureLine(name.toUpperCase(), 800, -0.05), r.width - 2 * g))
-      if (barNav.current) setBarW(Math.ceil(barNav.current.scrollWidth))
+      const bn = barNav.current
+      if (bn && bn.parentElement?.getAttribute("data-c") !== "true") setBarW(Math.ceil(bn.scrollWidth))
     }
     fit()
     const ro = new ResizeObserver(fit)
@@ -424,6 +433,12 @@ export function IndigoEncoreTemplate(props: IndigoEncoreTemplateProps) {
       f?.removeEventListener?.("loadingdone", fit)
     }
   }, [name])
+
+  // re-measure the open bar whenever it opens again (a resize while folded measures nothing)
+  useIso(() => {
+    const bn = barNav.current
+    if (!collapsed && !menu && bn) setBarW(Math.ceil(bn.scrollWidth))
+  }, [collapsed, menu, size.w])
 
   const { w, h } = size
   const short = h <= 520 && w >= 560
@@ -714,7 +729,7 @@ export function IndigoEncoreTemplate(props: IndigoEncoreTemplateProps) {
       // the statement fills word by word
       const n = wordEls.current.length
       if (n) {
-        const p = R ? 1 : clamp((vh * 0.9 - (L.stTop - sy)) / (L.stH + vh * 0.45), 0, 1) * (n + 2) - 1
+        const p = R ? n + 1 : clamp((vh * 0.9 - (L.stTop - sy)) / (L.stH + vh * 0.45), 0, 1) * (n + 2) - 1
         for (let i = 0; i < n; i++) {
           const el = wordEls.current[i]
           if (!el) continue
@@ -809,14 +824,13 @@ export function IndigoEncoreTemplate(props: IndigoEncoreTemplateProps) {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
-    const nb = { name: form.name.trim() ? "" : "Tell us your name.", email: isEmail(form.email) ? "" : "That email doesn't look right." }
+    const nb = { name: "", email: isEmail(form.email) ? "" : "That email doesn't look right." }
     setBad(nb)
-    if (nb.name || nb.email) {
-      const first = root.current?.querySelector(nb.name ? "#ie-in-name" : "#ie-in-email") as HTMLInputElement | null
-      first?.focus()
+    if (nb.email) {
+      ;(root.current?.querySelector("#ie-in-email") as HTMLInputElement | null)?.focus()
       return
     }
-    setSent(form.name.trim())
+    setSent(form.email.trim())
   }
 
   let wi = 0
@@ -1050,62 +1064,57 @@ export function IndigoEncoreTemplate(props: IndigoEncoreTemplateProps) {
           }}
           onPointerLeave={() => (ptr.current.inFoot = false)}
         >
-          <div className="ie-srow">
-            <h2>Stay close to the music.</h2>
-            <nav aria-label="Footer" className="ie-up" style={{ display: "flex", gap: "clamp(18px,2.2cqw,36px)" }}>
+          <div className="ie-cta">
+            <h2>
+              Stay close
+              <span>to the music.</span>
+            </h2>
+            <form className="ie-form" onSubmit={submit} noValidate>
+              <p>New records, late rooms and tour dates from {name}. One letter a month, nothing else.</p>
+              {sent ? (
+                <div className="ie-ok" role="status">
+                  <i aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                      <path d="M2.5 7.4 5.6 10.4 11.5 3.8" stroke="currentColor" strokeWidth="1.8" />
+                    </svg>
+                  </i>
+                  You're on the list. See you at the next show.
+                </div>
+              ) : (
+                <>
+                  <div className="ie-pill" data-bad={bad.email ? "true" : "false"}>
+                    <input
+                      id="ie-in-email"
+                      type="email"
+                      placeholder="Your email"
+                      aria-label="Your email address"
+                      autoComplete="email"
+                      value={form.email}
+                      aria-invalid={!!bad.email}
+                      aria-describedby="ie-err-email"
+                      onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    />
+                    <button className="ie-submit" type="submit">
+                      Join the list
+                      <i aria-hidden="true">{ARROW}</i>
+                    </button>
+                  </div>
+                  <span id="ie-err-email" className="ie-err" aria-live="polite">
+                    {bad.email}
+                  </span>
+                </>
+              )}
+            </form>
+          </div>
+          <div className="ie-meta ie-up">
+            <nav aria-label="Footer">
               <a href="#ie-top" onClick={go("ie-top")}>Home</a>
               <a href="#ie-about" onClick={go("ie-about")}>About</a>
               <a href="#ie-shows" onClick={go("ie-shows")}>Shows</a>
               <a href="#ie-store" onClick={go("ie-store")}>Store</a>
             </nav>
+            <a href="#ie-top" onClick={go("ie-top")}>Back to top ↑</a>
           </div>
-          <form className="ie-form" onSubmit={submit} noValidate>
-            <p>
-              Sign up to hear from {name} about new records, rooms and tour dates.
-            </p>
-            {sent ? (
-              <div className="ie-ok ie-up" role="status">
-                Thanks, {sent}. You're on the list ↗
-              </div>
-            ) : (
-              <>
-                <label className="ie-field" data-bad={bad.name ? "true" : "false"}>
-                  <input
-                    id="ie-in-name"
-                    placeholder="Your name..."
-                    aria-label="Your name"
-                    autoComplete="name"
-                    value={form.name}
-                    aria-invalid={!!bad.name}
-                    aria-describedby="ie-err-name"
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  />
-                </label>
-                <span id="ie-err-name" className="ie-err">
-                  {bad.name}
-                </span>
-                <label className="ie-field" data-bad={bad.email ? "true" : "false"}>
-                  <input
-                    id="ie-in-email"
-                    type="email"
-                    placeholder="Your email..."
-                    aria-label="Your email"
-                    autoComplete="email"
-                    value={form.email}
-                    aria-invalid={!!bad.email}
-                    aria-describedby="ie-err-email"
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  />
-                </label>
-                <span id="ie-err-email" className="ie-err">
-                  {bad.email}
-                </span>
-                <button className="ie-submit ie-up" type="submit">
-                  Sign me up <span style={{ display: "inline-flex", transition: "transform .2s" }}>{ARROW}</span>
-                </button>
-              </>
-            )}
-          </form>
           <Wordmark text={name} size={fs} letterRef={(i, el) => (footLetters.current[i] = el)} />
         </footer>
       </div>
