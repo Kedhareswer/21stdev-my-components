@@ -3,10 +3,10 @@
 A one-page résumé for Kedhareswer on a warm sheet, ruled by hairlines into a narrow left column and a wide right one. It stays a résumé: one grid, three type roles (an italic serif name, small mono labels, grey sans body) and nothing in the way of the words. What makes it more than a sheet is how it reads.
 
 - **Intro:** a thin line of light draws across the blank sheet while a count runs to 100. The light then opens out of that line into the whole page, the rules draw themselves, the name rises letter by letter and the text sets top to bottom. Plays on every load, about 3 s.
-- **Skim reading:** paragraphs fall back to a light grey while a highlighter in the sheet's own colours draws under the phrases that matter. Click any entry's title to read it in full.
+- **Skim reading:** every section, from the profile to the certificates, falls back to a light grey while a highlighter in the sheet's own colours draws under the phrases that matter as each block comes into view. Mark a phrase by wrapping it in an array: `["Built ", ["this part"], "."]`. Profile, education lines, skill items and certificate names take plain strings or the same marked form.
 - **Light:** the gradient is the paper itself. It flows across the sheet from left to right, and quickens and brightens while the pointer is on the page (it does not follow the pointer). It settles a little once you scroll into the body.
 - **Scroll:** rules draw and text sets as each row comes into view.
-- **Save PDF:** a floating button that travels with the reader, ringed by how far they have read. It prints the full sheet (every entry opened) as one clean A4 page, from a private frame, so the host page needs no print styles and nothing else on it is printed.
+- **Save PDF:** a floating button that travels with the reader, ringed by how far they have read. It prints the full sheet (in full ink, no highlights) as one clean A4 page, from a private frame, so the host page needs no print styles and nothing else on it is printed.
 
 ## Props
 

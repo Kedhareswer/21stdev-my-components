@@ -12,8 +12,9 @@ import * as React from "react"
  * - Intro: a thin line of light draws across the blank sheet while it counts
  *   to 100; the light then opens out of that line into the whole page, the
  *   rules draw themselves and the name rises letter by letter.
- * - Skim reading: paragraphs fall back while a highlighter of the same light
- *   draws under the phrases that matter. Any entry opens in full on its own.
+ * - Skim reading: every section falls back to a quiet grey while a
+ *   highlighter of the same light draws under the phrases that matter, as
+ *   each block comes into view, so the eye jumps from mark to mark.
  * - Light: the gradient is the paper itself. It flows across the sheet from
  *   left to right, and quickens and brightens while the pointer is on it.
  * - Save PDF floats with the reader, ringed by how far they have read, and
@@ -28,6 +29,8 @@ const FONTS =
 
 /** A paragraph as plain strings and [marked] phrases. */
 export type Rich = Array<string | [string]>
+/** Plain text, or Rich when part of it should be highlighted. */
+export type Line = string | Rich
 
 export type Entry = { org: string; href?: string; dates: string; place?: string; title: string; body: Rich }
 
@@ -35,11 +38,11 @@ export type ResumeContent = {
   role: string
   roleAside: string
   /** Profile paragraph, header right column. */
-  profile: string
+  profile: Line
   contacts: { label: string; href: string }[]
-  education: { school: string; lines: string[] }[]
-  skills: { label: string; items: string[] }[]
-  certs: { name: string; by: string }[]
+  education: { school: string; lines: Line[] }[]
+  skills: { label: string; items: Line[] }[]
+  certs: { name: Line; by: string }[]
   /** Right column: Experience, Projects, or any other ruled list. */
   sections: { title: string; entries: Entry[] }[]
   /** Status line in the footer. */
@@ -59,8 +62,15 @@ export type RuledLightResumeTemplateProps = {
 const DEFAULT: ResumeContent = {
   role: "Software developer",
   roleAside: "+ AI engineer",
-  profile:
-    "Software developer with a background in AI and machine learning. Built web applications, document-processing systems and data tools across internships and production work. Likes solving problems with code, keeps learning, and prefers building things that actually work.",
+  profile: [
+    "Software developer with a background in ",
+    ["AI and machine learning"],
+    ". Built web applications, ",
+    ["document-processing systems"],
+    " and data tools across internships and production work. Likes solving problems with code, keeps learning, and prefers ",
+    ["building things that actually work"],
+    ".",
+  ],
   contacts: [
     { label: "kedhar.pages.dev", href: "https://kedhar.pages.dev/" },
     { label: "github.com/Kedhareswer", href: "https://github.com/Kedhareswer" },
@@ -68,26 +78,26 @@ const DEFAULT: ResumeContent = {
     { label: "kaggle.com/kedhareswernaidu", href: "https://www.kaggle.com/kedhareswernaidu" },
   ],
   education: [
-    { school: "Lovely Professional University", lines: ["B.Tech, Computer Science", "2021 to 2025", "CGPA 7.74"] },
-    { school: "Sri Siddhartha Junior College", lines: ["Intermediate, Science", "2019 to 2021", "889 marks"] },
-    { school: "Vijaya Bharathi EM High School", lines: ["Matriculation", "2019", "GPA 9.5"] },
+    { school: "Lovely Professional University", lines: [[["B.Tech, Computer Science"]], "2021 to 2025", [["CGPA 7.74"]]] },
+    { school: "Sri Siddhartha Junior College", lines: [[["Intermediate, Science"]], "2019 to 2021", [["889 marks"]]] },
+    { school: "Vijaya Bharathi EM High School", lines: [[["Matriculation"]], "2019", [["GPA 9.5"]]] },
   ],
   skills: [
-    { label: "Languages", items: ["Python, TypeScript, JavaScript", "SQL, R, HTML, CSS"] },
-    { label: "AI / ML", items: ["PyTorch, TensorFlow, Scikit-learn", "Pandas, NumPy, OpenCV, RAG"] },
-    { label: "Web", items: ["React, Next.js, Tailwind CSS", "FastAPI, Node.js, Express, WebSocket"] },
-    { label: "Data and cloud", items: ["MySQL, Neon, vector DBs", "Power BI, Tableau", "AWS, Azure, Vercel"] },
+    { label: "Languages", items: [[["Python, TypeScript"], ", JavaScript"], "SQL, R, HTML, CSS"] },
+    { label: "AI / ML", items: [[["PyTorch"], ", TensorFlow, Scikit-learn"], ["Pandas, NumPy, OpenCV, ", ["RAG"]]] },
+    { label: "Web", items: [[["React, Next.js"], ", Tailwind CSS"], [["FastAPI"], ", Node.js, Express, WebSocket"]] },
+    { label: "Data and cloud", items: [["MySQL, Neon, ", ["vector DBs"]], "Power BI, Tableau", [["AWS"], ", Azure, Vercel"]] },
   ],
   certs: [
-    { name: "Deep Research with LangGraph", by: "LangChain Academy, 2025" },
-    { name: "Model Context Protocol", by: "Anthropic, 2025" },
-    { name: "Neo4j Certified Professional", by: "Neo4j, 2025" },
-    { name: "Python for Data Science", by: "Infosys, 2025" },
-    { name: "GANs & Diffusion Models", by: "TensorFlow, PyTorch, 2025" },
-    { name: "PyTorch Essential Training", by: "Deep learning, 2025" },
-    { name: "AWS Solutions Architecture", by: "Forage job simulation, 2024" },
-    { name: "Data Science Essentials", by: "Reliance Foundation, 2024" },
-    { name: "Responsible AI", by: "Google, 2024" },
+    { name: [["Deep Research with LangGraph"]], by: "LangChain Academy, 2025" },
+    { name: [["Model Context Protocol"]], by: "Anthropic, 2025" },
+    { name: [["Neo4j Certified Professional"]], by: "Neo4j, 2025" },
+    { name: [["Python for Data Science"]], by: "Infosys, 2025" },
+    { name: [["GANs & Diffusion Models"]], by: "TensorFlow, PyTorch, 2025" },
+    { name: [["PyTorch Essential Training"]], by: "Deep learning, 2025" },
+    { name: [["AWS Solutions Architecture"]], by: "Forage job simulation, 2024" },
+    { name: [["Data Science Essentials"]], by: "Reliance Foundation, 2024" },
+    { name: [["Responsible AI"]], by: "Google, 2024" },
   ],
   sections: [
     {
@@ -96,7 +106,6 @@ const DEFAULT: ResumeContent = {
         {
           org: "DiligenceVault",
           dates: "01/26 to now",
-          place: "Bengaluru",
           title: "Software developer",
           body: [
             "Build agent-orchestration workflows over ",
@@ -190,7 +199,7 @@ const DEFAULT: ResumeContent = {
           href: "https://21st.dev/@kedhareswer",
           dates: "2025 to now",
           title: "Open-source React components",
-          body: ["Published ", ["40+ open-source UI and motion components"], ", with 3.9K saves."],
+          body: ["Published ", ["237 open-source UI and motion components"], ", with ", ["10M views"], " and 67.5K bookmarks."],
         },
       ],
     },
@@ -227,9 +236,13 @@ export function richMarks(r: Array<string | [string]>): string {
     .map((p) => p[0])
     .join(" ")
 }
-/** Level of one entry: skimmed, unless the reader opened it. */
-export function levelOf(open: boolean): string {
-  return open ? "full" : "skim"
+/** A line as Rich parts, whether it came in as plain text or already marked. */
+export function asRich(l: Line): Rich {
+  return typeof l === "string" ? [l] : l
+}
+/** Text of a line without its marks. */
+export function lineText(l: Line): string {
+  return richText(asRich(l))
 }
 /** Where a band of light sits after travelling `off` px across a sheet `w` wide: always in [-w, 0), so two tiles cover it. */
 export function flowX(off: number, w: number): number {
@@ -298,7 +311,7 @@ const CSS = [
   ".rlr-root:not([data-phase]) .rlr-flow,.rlr-root[data-phase=pre] .rlr-flow{-webkit-mask-size:100% 0%;mask-size:100% 0%;transition:none}",
   ".rlr-root[data-phase=draw] .rlr-flow{-webkit-mask-size:100% 18%;mask-size:100% 18%;transition:-webkit-mask-size 1.25s cubic-bezier(.3,.7,.2,1),mask-size 1.25s cubic-bezier(.3,.7,.2,1)}",
   ".rlr-root[data-phase=done] .rlr-flow{-webkit-mask:none;mask:none}",
-  ".rlr-band{position:absolute;left:0;top:0;width:200%;height:100%;background-repeat:repeat-x;background-size:50% 100%}",
+  ".rlr-band{position:absolute;left:0;top:0;width:200%;height:100%;will-change:transform;backface-visibility:hidden;background-repeat:repeat-x;background-size:50% 100%}",
   ".rlr-band[data-k=a]{background-image:radial-gradient(36% 58% at 27% 4%,rgba(255,206,164,.95),rgba(255,206,164,0) 70%),radial-gradient(38% 52% at 71% 10%,rgba(248,190,210,.9),rgba(248,190,210,0) 70%),radial-gradient(30% 50% at 50% 74%,rgba(200,220,247,.62),rgba(200,220,247,0) 70%)}",
   ".rlr-band[data-k=b]{background-image:radial-gradient(22% 30% at 20% 48%,rgba(255,206,164,.85),rgba(255,206,164,0) 70%),radial-gradient(22% 34% at 52% 18%,rgba(251,232,171,.85),rgba(251,232,171,0) 70%),radial-gradient(22% 30% at 80% 52%,rgba(248,190,210,.8),rgba(248,190,210,0) 70%),radial-gradient(24% 36% at 44% 90%,rgba(200,220,247,.7),rgba(200,220,247,0) 70%)}",
   ".rlr-load{position:absolute;left:0;top:0;width:100%;height:var(--rlr-vh,100svh);display:grid;grid-template-rows:auto 1px auto;align-content:center;justify-items:center;row-gap:16px;opacity:0;transition:opacity .45s ease-out}",
@@ -314,13 +327,16 @@ const CSS = [
   /* floating Save PDF, ringed by how far the reader is */
   ".rlr-dock{position:sticky;bottom:0;z-index:4;display:flex;justify-content:center;align-items:center;height:84px;pointer-events:none;transition:opacity .6s ease-out,transform .8s var(--rlr-e)}",
   ".rlr-root:not([data-phase=done]) .rlr-dock{opacity:0;transform:translateY(16px)}",
-  ".rlr-save{pointer-events:auto;display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px 0 9px;border:1px solid var(--color-border);border-radius:999px;background:rgba(250,248,243,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 12px 30px -14px rgba(70,45,20,.34),0 2px 6px -2px rgba(70,45,20,.12);color:var(--color-foreground);font:500 11px/1 var(--rlr-mono);letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:transform .5s var(--rlr-e),background-color .35s ease-out,color .35s ease-out,box-shadow .5s var(--rlr-e)}",
-  ".rlr-save:hover{transform:translateY(-3px);background-color:var(--color-foreground);color:var(--color-background);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 18px 36px -14px rgba(70,45,20,.5),0 3px 8px -2px rgba(70,45,20,.2)}",
+  ".rlr-save{pointer-events:auto;display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px 0 9px;border:1px solid var(--color-border);border-radius:999px;background:rgba(250,248,243,.96);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 12px 30px -14px rgba(70,45,20,.34),0 2px 6px -2px rgba(70,45,20,.12);color:var(--color-foreground);font:500 11px/1 var(--rlr-mono);letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:transform .5s var(--rlr-e),background-color .35s ease-out,color .35s ease-out,box-shadow .5s var(--rlr-e)}",
+  ".rlr-save{position:relative;isolation:isolate}",
+  ".rlr-save::before{content:'';position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:linear-gradient(100deg,#ffd9b8,#f9cddb 48%,#d2e1f8);opacity:0;transition:opacity .45s ease-out}",
+  ".rlr-save:hover{transform:translateY(-3px);border-color:rgba(234,127,166,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 18px 36px -14px rgba(234,127,166,.55),0 3px 8px -2px rgba(70,45,20,.14)}",
+  ".rlr-save:hover::before{opacity:1}",
   ".rlr-save:active{transform:translateY(-1px) scale(.98)}",
   ".rlr-save svg{display:block;width:26px;height:26px;flex:none;overflow:visible}",
   ".rlr-save circle{fill:none;stroke-width:1.6}",
   ".rlr-save .rlr-track{stroke:currentColor;opacity:.16}",
-  ".rlr-save .rlr-prog{stroke-linecap:round;stroke-dasharray:100;transform:rotate(-90deg);transform-origin:13px 13px;transition:stroke-dashoffset .25s linear}",
+  ".rlr-save .rlr-prog{stroke-linecap:round;stroke-dasharray:100;transform:rotate(-90deg);transform-origin:13px 13px}",
   ".rlr-save .rlr-arrow{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}",
   ".rlr-save:hover .rlr-arrow{animation:rlr-bob 1.2s cubic-bezier(.45,0,.25,1) infinite}",
   "@keyframes rlr-bob{0%,100%{transform:translateY(-1.2px)}50%{transform:translateY(1.8px)}}",
@@ -328,7 +344,7 @@ const CSS = [
   ".rlr-save[data-busy] .rlr-arrow{animation:rlr-drop .7s var(--rlr-e) both}",
   "@keyframes rlr-drop{0%{transform:none;opacity:1}55%{transform:translateY(5px);opacity:0}56%{transform:translateY(-5px);opacity:0}100%{transform:none;opacity:1}}",
   ".rlr-save span{display:block;padding-top:1px}",
-  ".rlr-save:focus-visible,.rlr-root a:focus-visible,.rlr-tog:focus-visible,.rlr-top:focus-visible{outline:2px solid var(--color-foreground);outline-offset:3px;border-radius:4px}",
+  ".rlr-save:focus-visible,.rlr-root a:focus-visible,.rlr-top:focus-visible{outline:2px solid var(--color-foreground);outline-offset:3px;border-radius:4px}",
   ".rlr-save:focus-visible{border-radius:999px}",
 
   /* header */
@@ -362,22 +378,15 @@ const CSS = [
   ".rlr-cell .rlr-list .rlr-mono+p{margin-top:0}",
   ".rlr-certs .rlr-list{margin-bottom:0;padding-bottom:10px}",
   ".rlr-certs .rlr-list .rlr-mono{color:var(--color-muted-foreground);margin:0}",
-  ".rlr-certs .rlr-list>p:first-child{color:var(--color-foreground)}",
   ".rlr-title{margin:0;font:500 11.5px/1.6 var(--rlr-mono);letter-spacing:.06em;text-transform:uppercase}",
-  ".rlr-tog{display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:100%;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;text-align:left;cursor:pointer}",
-  ".rlr-tog:disabled{cursor:default}",
-  ".rlr-u:not([data-level=full]) .rlr-tog::after{content:'';position:absolute;inset:0}",
-  ".rlr-plus{position:relative;flex:none;width:9px;height:9px;align-self:center;transition:transform .5s var(--rlr-e),opacity .3s ease-out}",
-  ".rlr-plus::before,.rlr-plus::after{content:'';position:absolute;left:0;right:0;top:4px;height:1px;background:currentColor}",
-  ".rlr-plus::after{transform:rotate(90deg)}",
-  ".rlr-u[data-open] .rlr-plus{transform:rotate(135deg)}",
   ".rlr-rich{margin:5px 0 0;max-width:62ch;padding-right:.16em;color:var(--color-muted-foreground);transition:color .5s ease-out}",
-  ".rlr-rich mark{color:inherit;background:linear-gradient(100deg,var(--h1),var(--h2)) 0 78%/0 68% no-repeat;border-radius:2px;padding:0 .14em;margin:0 -.14em;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-size .5s var(--rlr-e),color .45s ease-out}",
-  ".rlr-rich mark:nth-of-type(3n+1){--h1:#ffdcbd;--h2:#fbd0dc}",
-  ".rlr-rich mark:nth-of-type(3n+2){--h1:#f9cfdc;--h2:#d5e2f8}",
-  ".rlr-rich mark:nth-of-type(3n){--h1:#d2e1f8;--h2:#fbeab5}",
-  ".rlr-u[data-level=skim] .rlr-rich{color:var(--rlr-faint)}",
-  ".rlr-u[data-level=skim] .rlr-rich mark{color:var(--color-foreground);background-size:100% 68%;transition:background-size .8s var(--rlr-e) calc(var(--m)*70ms + 160ms),color .45s ease-out}",
+  ".rlr-root mark{color:inherit;background:linear-gradient(100deg,var(--h1),var(--h2)) 0 78%/0 68% no-repeat;border-radius:2px;padding:0 .14em;margin:0 -.14em;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-size .5s var(--rlr-e),color .45s ease-out}",
+  ".rlr-root mark[data-c='0']{--h1:#ffdcbd;--h2:#fbd0dc}",
+  ".rlr-root mark[data-c='1']{--h1:#f9cfdc;--h2:#d5e2f8}",
+  ".rlr-root mark[data-c='2']{--h1:#d2e1f8;--h2:#fbeab5}",
+  ".rlr-root [data-level=skim] .rlr-rich,.rlr-root [data-level=skim] .rlr-sk{color:var(--rlr-faint)}",
+  ".rlr-root [data-level=skim] mark{color:var(--color-foreground)}",
+  ".rlr-root [data-level=skim] [data-in] mark,.rlr-root [data-level=skim][data-in] mark{background-size:100% 68%;transition:background-size .8s var(--rlr-e) calc(var(--rd,0ms) + var(--m)*90ms + 420ms),color .45s ease-out}",
 
   /* foot */
   ".rlr-foot{position:relative;margin:auto var(--side) 0}",
@@ -390,7 +399,7 @@ const CSS = [
   ".rlr-top{padding:0;border:0;background:none;cursor:pointer}",
   ".rlr-top:hover,.rlr-foot-row a:hover{color:var(--color-foreground)}",
 
-  "@media (hover:hover){.rlr-u:not([data-level=full]):hover::before,.rlr-job:hover::before{transform:scaleX(1)}}",
+  "@media (hover:hover){.rlr-job:hover::before{transform:scaleX(1)}}",
 
   /* narrow: one column, experience first */
   "@container rlr (max-width:759px){",
@@ -420,7 +429,7 @@ const PRINT_CSS = [
   ".rlr-print .rlr-r,.rlr-print .rlr-name span{opacity:1 !important;transform:none !important;filter:none !important}",
   ".rlr-print .rlr-hr,.rlr-print .rlr-vr{clip-path:none !important}",
   ".rlr-print .rlr-head::before{content:'';position:absolute;left:0;right:0;top:0;height:118mm;z-index:-1;background:radial-gradient(34% 54% at 26% 0%,rgba(255,206,164,.9),rgba(255,206,164,0) 70%),radial-gradient(36% 50% at 72% 6%,rgba(248,190,210,.85),rgba(248,190,210,0) 70%),radial-gradient(26% 40% at 50% 40%,rgba(251,232,171,.6),rgba(251,232,171,0) 70%),radial-gradient(28% 50% at 8% 70%,rgba(200,220,247,.7),rgba(200,220,247,0) 70%)}",
-  ".rlr-print .rlr-plus,.rlr-print .rlr-dock{display:none !important}",
+  ".rlr-print .rlr-dock{display:none !important}",
   ".rlr-print .rlr-head{padding-top:6mm}",
   ".rlr-print .rlr-name{font-size:79px}",
   ".rlr-print .rlr-info{margin-top:3mm}",
@@ -441,19 +450,31 @@ const PRINT_CSS = [
   ".rlr-print .rlr-certs .rlr-list{padding-bottom:1.4mm}",
 ].join("\n")
 
-function RichText(props: { parts: Rich; className?: string }) {
-  let m = 0
+/** Counts marks through one section, so the three highlighter colours cycle across it; each line draws its own marks in order. */
+type MarkCount = { n: number }
+
+function Marked(props: { line: Line; count: MarkCount }) {
+  const parts = asRich(props.line)
+  let k = 0
   return (
-    <p className={"rlr-rich" + (props.className ? " " + props.className : "")}>
-      {props.parts.map((p, i) =>
-        typeof p === "string" ? (
-          <React.Fragment key={i}>{p}</React.Fragment>
-        ) : (
-          <mark key={i} style={{ "--m": m++ } as React.CSSProperties}>
+    <>
+      {parts.map((p, i) => {
+        if (typeof p === "string") return <React.Fragment key={i}>{p}</React.Fragment>
+        const n = props.count.n++
+        return (
+          <mark key={i} data-c={String(n % 3)} style={{ "--m": k++ } as React.CSSProperties}>
             {p[0]}
           </mark>
-        ),
-      )}
+        )
+      })}
+    </>
+  )
+}
+
+function RichText(props: { parts: Rich; className?: string }) {
+  return (
+    <p className={"rlr-rich" + (props.className ? " " + props.className : "")}>
+      <Marked line={props.parts} count={{ n: 0 }} />
     </p>
   )
 }
@@ -464,7 +485,6 @@ export function RuledLightResumeTemplate(props: RuledLightResumeTemplateProps) {
   const email = props.email ?? "kedhareswer.12110626@gmail.com"
   const c: ResumeContent = { ...DEFAULT, ...(props.content || {}) }
 
-  const [open, setOpen] = React.useState({} as Record<string, boolean>)
   const [busy, setBusy] = React.useState(false)
   const rootRef = React.useRef(null as HTMLDivElement | null)
   const pageRef = React.useRef(null as HTMLDivElement | null)
@@ -476,8 +496,9 @@ export function RuledLightResumeTemplate(props: RuledLightResumeTemplateProps) {
   const busyTimer = React.useRef(0)
   const gid = React.useId().replace(/:/g, "")
 
-  const toggle = (k: string) => setOpen((o) => ({ ...o, [k]: !o[k] }))
-  const lv = (k: string) => levelOf(!!open[k])
+  const eduCount = { n: 0 }
+  const skillCount = { n: 0 }
+  const certCount = { n: 0 }
 
   /* Intro: a line of light counts to 100, then the light opens out of it into the sheet. */
   React.useEffect(() => {
@@ -521,7 +542,9 @@ export function RuledLightResumeTemplate(props: RuledLightResumeTemplateProps) {
             const el = en.target as HTMLElement
             if (io) io.unobserve(el)
             const top = en.boundingClientRect.top - (en.rootBounds ? en.rootBounds.top : top0)
-            el.style.transitionDelay = Math.round(revealDelay(el.dataset.rv || "text", top / vh, since)) + "ms"
+            const d = Math.round(revealDelay(el.dataset.rv || "text", top / vh, since)) + "ms"
+            el.style.transitionDelay = d
+            el.style.setProperty("--rd", d)
             el.setAttribute("data-in", "")
           }
         },
@@ -562,30 +585,69 @@ export function RuledLightResumeTemplate(props: RuledLightResumeTemplateProps) {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     let w = 1
     let h = 1
-    let off = 0
     let speed = 1
     let glow = 0
     let fade = 1
     let hover = false
-    let seen = true
     let raf = 0
     let last = 0
-    const paint = () => {
-      a.style.transform = "translate3d(" + flowX(off, w).toFixed(1) + "px,0,0)"
-      b.style.transform = "translate3d(" + flowX(off * 1.75 + w * 0.37, w).toFixed(1) + "px,0,0)"
+    /* The drift runs on the compositor, so scrolling and reveals on the main thread never stall it.
+       JS only eases the playback rate and the glow while the pointer arrives or leaves. */
+    const motion = !reduce && typeof a.animate === "function"
+    const durA = () => (w / FLOW.speed) * 1000
+    const durB = () => (w / (FLOW.speed * 1.75)) * 1000
+    const frames = () => [{ transform: "translate3d(" + -w + "px,0,0)" }, { transform: "translate3d(0,0,0)" }]
+    let lenA = 1
+    let lenB = 1
+    let animA = null as Animation | null
+    let animB = null as Animation | null
+    const opacity = () => {
       flow.style.opacity = (fade * (0.86 + 0.14 * glow)).toFixed(3)
+    }
+    const place = () => {
+      if (!motion) {
+        a.style.transform = "translate3d(" + flowX(0, w).toFixed(1) + "px,0,0)"
+        b.style.transform = "translate3d(" + flowX(w * 0.37, w).toFixed(1) + "px,0,0)"
+        return
+      }
+      const fa = animA && animA.effect ? ((Number(animA.currentTime) || 0) % lenA) / lenA : 0
+      const fb = animB && animB.effect ? ((Number(animB.currentTime) || 0) % lenB) / lenB : 0.37
+      lenA = durA()
+      lenB = durB()
+      if (!animA || !animB) {
+        animA = a.animate(frames(), { duration: lenA, iterations: Infinity, easing: "linear" })
+        animB = b.animate(frames(), { duration: lenB, iterations: Infinity, easing: "linear" })
+      } else {
+        ;(animA.effect as KeyframeEffect).setKeyframes(frames())
+        ;(animB.effect as KeyframeEffect).setKeyframes(frames())
+        animA.effect!.updateTiming({ duration: lenA })
+        animB.effect!.updateTiming({ duration: lenB })
+      }
+      animA.currentTime = fa * lenA
+      animB.currentTime = fb * lenB
+      animA.playbackRate = speed
+      animB.playbackRate = speed
     }
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
-      speed = damp(speed, hover ? FLOW.hover : 1, 2.2, dt)
+      const to = hover ? FLOW.hover : 1
+      speed = damp(speed, to, 2.2, dt)
       glow = damp(glow, hover ? 1 : 0, 2.6, dt)
-      off += FLOW.speed * speed * dt
-      paint()
-      raf = seen ? requestAnimationFrame(tick) : 0
+      const settled = Math.abs(speed - to) < 0.004 && Math.abs(glow - (hover ? 1 : 0)) < 0.004
+      if (settled) {
+        speed = to
+        glow = hover ? 1 : 0
+      }
+      if (animA && animB) {
+        animA.playbackRate = speed
+        animB.playbackRate = speed
+      }
+      opacity()
+      raf = settled ? 0 : requestAnimationFrame(tick)
     }
-    const run = () => {
-      if (reduce || raf || !seen) return
+    const ease = () => {
+      if (!motion || raf) return
       last = performance.now()
       raf = requestAnimationFrame(tick)
     }
@@ -593,34 +655,43 @@ export function RuledLightResumeTemplate(props: RuledLightResumeTemplateProps) {
       const s = root.scrollTop
       fade = 1 - FLOW.fade * clamp01(s / (h * 0.9))
       if (ring) ring.style.strokeDashoffset = (100 - 100 * clamp01(s / Math.max(1, root.scrollHeight - h))).toFixed(2)
-      if (!raf) paint()
+      if (!raf) opacity()
     }
     const size = () => {
       w = root.clientWidth || 1
       h = root.clientHeight || 1
       root.style.setProperty("--rlr-vh", h + "px")
+      place()
       scroll()
     }
     const enter = (e: PointerEvent) => {
-      if (e.pointerType !== "touch") hover = true
+      if (e.pointerType === "touch") return
+      hover = true
+      ease()
     }
     const leave = () => {
       hover = false
+      ease()
     }
     size()
     const ro = new ResizeObserver(size)
     ro.observe(root)
     const vis = new IntersectionObserver((en) => {
-      seen = en[0] ? en[0].isIntersecting : true
-      run()
+      const seen = en[0] ? en[0].isIntersecting : true
+      for (const an of [animA, animB]) {
+        if (!an) continue
+        if (seen) an.play()
+        else an.pause()
+      }
     })
     vis.observe(root)
     root.addEventListener("pointerenter", enter)
     root.addEventListener("pointerleave", leave)
     root.addEventListener("scroll", scroll, { passive: true })
-    run()
     return () => {
       cancelAnimationFrame(raf)
+      if (animA) animA.cancel()
+      if (animB) animB.cancel()
       ro.disconnect()
       vis.disconnect()
       root.removeEventListener("pointerenter", enter)
@@ -747,8 +818,10 @@ export function RuledLightResumeTemplate(props: RuledLightResumeTemplateProps) {
                 ))}
               </ul>
             </div>
-            <div className="rlr-r" data-rv="text">
-              <p className="rlr-profile">{c.profile}</p>
+            <div className="rlr-r" data-rv="text" data-level="skim">
+              <p className="rlr-profile rlr-sk">
+                <Marked line={c.profile} count={{ n: 0 }} />
+              </p>
             </div>
           </div>
           <i className="rlr-hr" data-rv="line" aria-hidden="true" />
@@ -762,10 +835,12 @@ export function RuledLightResumeTemplate(props: RuledLightResumeTemplateProps) {
             <i className="rlr-hr" data-b="l" data-rv="line" aria-hidden="true" />
             <div className="rlr-cell">
               {c.education.map((e) => (
-                <div className="rlr-list rlr-r" data-rv="text" key={e.school}>
+                <div className="rlr-list rlr-r" data-rv="text" data-level="skim" key={e.school}>
                   <p className="rlr-mono">{e.school}</p>
-                  {e.lines.map((l) => (
-                    <p key={l}>{l}</p>
+                  {e.lines.map((l, i) => (
+                    <p className="rlr-sk" key={i}>
+                      <Marked line={l} count={eduCount} />
+                    </p>
                   ))}
                 </div>
               ))}
@@ -776,10 +851,12 @@ export function RuledLightResumeTemplate(props: RuledLightResumeTemplateProps) {
             <i className="rlr-hr" data-b="l" data-rv="line" aria-hidden="true" />
             <div className="rlr-cell">
               {c.skills.map((s) => (
-                <div className="rlr-list rlr-r" data-rv="text" key={s.label}>
+                <div className="rlr-list rlr-r" data-rv="text" data-level="skim" key={s.label}>
                   <p className="rlr-mono">{s.label}</p>
-                  {s.items.map((l) => (
-                    <p key={l}>{l}</p>
+                  {s.items.map((l, i) => (
+                    <p className="rlr-sk" key={i}>
+                      <Marked line={l} count={skillCount} />
+                    </p>
                   ))}
                 </div>
               ))}
@@ -796,11 +873,10 @@ export function RuledLightResumeTemplate(props: RuledLightResumeTemplateProps) {
                 <i className="rlr-hr" data-b="r" data-rv="line" aria-hidden="true" />
                 {sec.entries.map((j, i) => {
                   const k = "s" + si + "e" + i
-                  const level = lv(k)
                   return (
                     <React.Fragment key={k}>
                       {i > 0 ? <i className="rlr-hr" data-b="r" data-rv="line" aria-hidden="true" /> : null}
-                      <article className="rlr-job rlr-u" data-level={level} data-open={open[k] ? "" : undefined}>
+                      <article className="rlr-job rlr-u" data-level="skim">
                         <div className="rlr-meta rlr-r" data-rv="text">
                           <p className="rlr-mono">
                             <b>
@@ -817,12 +893,7 @@ export function RuledLightResumeTemplate(props: RuledLightResumeTemplateProps) {
                           {j.place ? <p className="rlr-mono">{j.place}</p> : null}
                         </div>
                         <div className="rlr-r" data-rv="text">
-                          <h3 className="rlr-title">
-                            <button type="button" className="rlr-tog" aria-expanded={level === "full"} onClick={() => toggle(k)}>
-                              <span>{j.title}</span>
-                              <i className="rlr-plus" aria-hidden="true" />
-                            </button>
-                          </h3>
+                          <h3 className="rlr-title">{j.title}</h3>
                           <RichText parts={j.body} />
                         </div>
                       </article>
@@ -837,10 +908,12 @@ export function RuledLightResumeTemplate(props: RuledLightResumeTemplateProps) {
             </h2>
             <i className="rlr-hr" data-b="r" data-rv="line" aria-hidden="true" />
             <div className="rlr-cell">
-              <div className="rlr-certs rlr-r" data-rv="text">
-                {c.certs.map((k) => (
-                  <div className="rlr-list" key={k.name}>
-                    <p>{k.name}</p>
+              <div className="rlr-certs rlr-r" data-rv="text" data-level="skim">
+                {c.certs.map((k, i) => (
+                  <div className="rlr-list" key={i}>
+                    <p className="rlr-sk">
+                      <Marked line={k.name} count={certCount} />
+                    </p>
                     <p className="rlr-mono">{k.by}</p>
                   </div>
                 ))}
