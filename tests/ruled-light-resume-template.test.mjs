@@ -68,7 +68,8 @@ assert.doesNotMatch(src, /@media print/, "the host page is never print-styled")
 assert.match(src, /@page\{size:A4;margin:0\}/, "A4 sheet")
 
 const L = await liftRegion(src, "rlr-logic")
-assert.deepEqual(L.MODES, ["gist", "skim", "full"])
+assert.ok(!("MODES" in L) && !/Gist|data-mode|rlr-seg/.test(src), "no reading-depth switch: Skim is the page")
+assert.doesNotMatch(src, /rlr-mark|Replay the intro|pointermove/, "no replay mark, no light chasing the pointer")
 assert.equal(L.clamp01(-2), 0)
 assert.equal(L.clamp01(3), 1)
 assert.equal(L.damp(0, 1, 8, 0), 0)
@@ -78,35 +79,36 @@ assert.equal(L.words(""), 0)
 const rich = ["Built ", ["a thing"], " and ", ["another one"], "."]
 assert.equal(L.richText(rich), "Built a thing and another one.")
 assert.equal(L.richMarks(rich), "a thing another one")
-assert.equal(L.levelOf("gist", false), "gist")
-assert.equal(L.levelOf("gist", true), "full", "an opened entry reads in full")
-assert.equal(L.levelOf("full", false), "full")
-assert.equal(L.readSeconds(230), 60)
-assert.equal(L.readSeconds(1), 5, "never claims less than five seconds")
-assert.equal(L.formatRead(45), "45 s")
-assert.equal(L.formatRead(60), "1 min")
-assert.equal(L.formatRead(115), "1 min 55 s")
-assert.equal(L.pad2(4), "04")
-assert.equal(L.pad2(18), "18")
+assert.equal(L.levelOf(false), "skim", "the page reads skimmed")
+assert.equal(L.levelOf(true), "full", "an opened entry reads in full")
+assert.equal(L.pad3(4), "004")
+assert.equal(L.pad3(42), "042")
+assert.equal(L.pad3(100), "100")
+// the light flows left to right and always covers the sheet
+for (const off of [0, 1, 719, 720, 1439, 5000.5, -30]) {
+  const x = L.flowX(off, 720)
+  assert.ok(x >= -720 && x < 0, "band covers the sheet at " + off + ": " + x)
+}
+assert.ok(L.flowX(10, 720) > L.flowX(0, 720), "it travels right")
+assert.equal(L.flowX(5, 0), 0)
+assert.ok(L.FLOW.hover > 1.5 && L.FLOW.speed > 0 && L.FLOW.fade < 1, "the pointer quickens it; scrolling only settles it")
+assert.match(src, /pointerenter/, "the pointer is read as presence, not position")
 assert.equal(L.escapeHtml('<a b="c">&'), "&lt;a b=&quot;c&quot;&gt;&amp;")
 
 // the intro: rules lead, words follow, top of the sheet first
-assert.ok(L.INTRO.lineAt < L.INTRO.markAt && L.INTRO.markAt < L.INTRO.textAt && L.INTRO.textAt + L.INTRO.textSpread + 850 <= L.INTRO.end + 400)
+assert.ok(L.INTRO.load < L.INTRO.lineAt && L.INTRO.lineAt < L.INTRO.textAt && L.INTRO.textAt + L.INTRO.textSpread + 850 <= L.INTRO.end + 400, "count, then rules, then words")
 assert.equal(L.revealDelay("line", 0, 0), L.INTRO.lineAt)
 assert.ok(L.revealDelay("line", 1, 0) > L.revealDelay("line", 0, 0), "rules draw top to bottom")
-assert.ok(L.revealDelay("text", 0, 0) > L.revealDelay("line", 1, 0) + 400, "words set after the rules have started")
+assert.ok(L.revealDelay("text", 0, 0) > L.revealDelay("line", 0, 0) + 300, "words set after the rules have started")
 assert.ok(L.revealDelay("text", 0.9, 0) > L.revealDelay("text", 0.1, 0))
 assert.equal(L.revealDelay("line", 0.5, 9000), 0, "a rule scrolled in later draws at once")
 assert.equal(L.revealDelay("text", 0.5, 9000), 140, "and its words follow it")
 
-// reading depth: each step down leaves fewer words in ink, counted from the shipped copy
+// the shipped copy: every entry has phrases for the highlighter
 const data = src.slice(src.indexOf("const DEFAULT: ResumeContent = "), src.indexOf("// #region rlr-logic")).replace("const DEFAULT: ResumeContent = ", "return ")
 const content = new Function(data)()
-const n = (m) => L.countWords(content, "Kedhareswer", "a@b.c", m)
-assert.ok(n("gist") < n("skim") && n("skim") < n("full"), "gist < skim < full: " + [n("gist"), n("skim"), n("full")])
-assert.ok(n("gist") <= n("full") * 0.6, "the gist is a real cut")
 for (const sec of content.sections) for (const e of sec.entries) {
-  assert.ok(L.words(e.gist) <= 9, "a gist stays one line: " + e.gist)
+  assert.ok(!("gist" in e), "no gist copy left: " + e.title)
   assert.ok(e.body.some((p) => typeof p !== "string"), "every entry has a marked phrase for Skim: " + e.title)
 }
 assert.ok(typeof content.profile === "string" && content.profile.includes("background in AI and machine learning"), "profile from his site")

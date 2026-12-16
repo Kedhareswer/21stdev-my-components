@@ -2,15 +2,11 @@
 
 A one-page résumé for Kedhareswer on a warm sheet, ruled by hairlines into a narrow left column and a wide right one. It stays a résumé: one grid, three type roles (an italic serif name, small mono labels, grey sans body) and nothing in the way of the words. What makes it more than a sheet is how it reads.
 
-- **Intro:** a print registration mark sits in the middle of the blank sheet and counts the rules while they draw themselves. It then glides to its corner as the light blooms in the header and the name rises letter by letter; the text sets top to bottom. Plays on every load, about 2.7 s; click the mark to replay it.
-- **Reading depth (Gist / Skim / Full):** the one bold device.
-  - **Gist** folds every entry to a single line, so the whole career is a ten-second scan.
-  - **Skim** keeps the paragraphs but lets them fall back while a highlighter of the header's light draws under the phrases that matter.
-  - **Full** is the complete sheet.
-  - A live count shows the words left in ink and how long they take to read. In Gist and Skim any entry opens on its own (click its title).
-- **Light:** the header wash drifts like daylight, and a soft pool of the same light follows the pointer down the page, tinting the paper and the rules it passes. Rows redraw their top rule in that light on hover.
-- **Scroll:** rules draw and text sets as each row comes into view; the bar with the depth control stays on top.
-- **Save PDF:** prints the full sheet as one clean A4 page. It is rendered in a private frame, so the host page needs no print styles and nothing else on it is printed.
+- **Intro:** a thin line of light draws across the blank sheet while a count runs to 100. The light then opens out of that line into the whole page, the rules draw themselves, the name rises letter by letter and the text sets top to bottom. Plays on every load, about 3 s.
+- **Skim reading:** paragraphs fall back to a light grey while a highlighter in the sheet's own colours draws under the phrases that matter. Click any entry's title to read it in full.
+- **Light:** the gradient is the paper itself. It flows across the sheet from left to right, and quickens and brightens while the pointer is on the page (it does not follow the pointer). It settles a little once you scroll into the body.
+- **Scroll:** rules draw and text sets as each row comes into view.
+- **Save PDF:** a floating button that travels with the reader, ringed by how far they have read. It prints the full sheet (every entry opened) as one clean A4 page, from a private frame, so the host page needs no print styles and nothing else on it is printed.
 
 ## Props
 
@@ -19,11 +15,10 @@ A one-page résumé for Kedhareswer on a warm sheet, ruled by hairlines into a n
 | `height` | `"100svh"` | Definite height; the sheet scrolls inside it. |
 | `name` | `"Kedhareswer"` | Set big in the header, one letter at a time. |
 | `email` | his address | Header, footer and `mailto:` links. |
-| `content` | Kedhareswer's résumé | Any part of the copy: `role`, `roleAside`, `profile`, `contacts`, `education`, `skills`, `certs`, `certsGist`, `sections` (Experience, Projects, …), `closing` (the footer status line). See `ResumeContent`. |
-| `initialMode` | `"full"` | `"gist"`, `"skim"` or `"full"`. |
+| `content` | Kedhareswer's résumé | Any part of the copy: `role`, `roleAside`, `profile`, `contacts`, `education`, `skills`, `certs`, `sections` (Experience, Projects, …), `closing` (the footer status line). See `ResumeContent`. |
 | `className` | | Extra class on the root. |
 
-Paragraphs are written as `Rich`: plain strings with `["marked phrases"]` in between. The marked phrases are what Skim highlights; each entry also has a one-line `gist`.
+Paragraphs are written as `Rich`: plain strings with `["marked phrases"]` in between. The marked phrases are what the highlighter draws under.
 
 ```tsx
 body: ["Built ", ["a hybrid malware-detection system"], " with Yara rules and machine learning."]
@@ -37,6 +32,6 @@ body: ["Built ", ["a hybrid malware-detection system"], " with Yara rules and ma
 
 - The copy is Kedhareswer's own résumé, taken from kedhar.pages.dev. Replace it through `content`.
 - It lays out from its own width (container queries), not the viewport's: two columns from 760 px, one column below, with Experience first.
-- **Reduced motion:** no intro, no drifting light and no pointer light; everything is on the sheet at once and the depth control switches without motion.
-- The pointer light, the word count and the intro each run only while something is changing; nothing loops in script.
+- **Reduced motion:** no intro and no flowing light; the gradient stands still and everything is on the sheet at once.
+- The flowing light runs on one animation frame loop that pauses while the template is off screen.
 - If your résumé is much longer than this one the PDF will run to a second page.
