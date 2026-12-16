@@ -66,13 +66,18 @@ export type RuledLightResumeTemplateProps = {
 const DEFAULT: ResumeContent = {
   role: "Software developer",
   roleAside: "+ AI engineer",
-  edition: ["Résumé", "2026 edition", "Bengaluru, India"],
+  edition: ["Résumé", "Bengaluru, India"],
   contacts: [
     { label: "kedhar.pages.dev", href: "https://kedhar.pages.dev/" },
     { label: "github.com/Kedhareswer", href: "https://github.com/Kedhareswer" },
     { label: "linkedin.com/in/kedhareswernaidu", href: "https://www.linkedin.com/in/kedhareswernaidu/" },
+    { label: "kaggle.com/kedhareswernaidu", href: "https://www.kaggle.com/kedhareswernaidu" },
   ],
-  education: [{ school: "Lovely Professional University", lines: ["B.Tech, Computer Science", "2021 to 2025", "CGPA 7.74"] }],
+  education: [
+    { school: "Lovely Professional University", lines: ["B.Tech, Computer Science", "2021 to 2025", "CGPA 7.74"] },
+    { school: "Sri Siddhartha Junior College", lines: ["Intermediate, Science", "2019 to 2021", "889 marks"] },
+    { school: "Vijaya Bharathi EM High School", lines: ["Matriculation", "2019", "GPA 9.5"] },
+  ],
   skills: [
     { label: "Languages", items: ["Python, TypeScript, JavaScript", "SQL, R, HTML, CSS"], gist: "Python, TypeScript, SQL" },
     { label: "AI / ML", items: ["PyTorch, TensorFlow, Scikit-learn", "Pandas, NumPy, OpenCV, RAG"], gist: "PyTorch, TensorFlow, RAG" },
@@ -80,12 +85,17 @@ const DEFAULT: ResumeContent = {
     { label: "Data and cloud", items: ["MySQL, Neon, vector DBs", "Power BI, Tableau", "AWS, Azure, Vercel"], gist: "MySQL, vector DBs, AWS" },
   ],
   certs: [
-    { name: "Neo4j Certified Professional", by: "Neo4j, 2025" },
-    { name: "Model Context Protocol", by: "Anthropic, 2025" },
     { name: "Deep Research with LangGraph", by: "LangChain Academy, 2025" },
+    { name: "Model Context Protocol", by: "Anthropic, 2025" },
+    { name: "Neo4j Certified Professional", by: "Neo4j, 2025" },
+    { name: "Python for Data Science", by: "Infosys, 2025" },
+    { name: "GANs & Diffusion Models", by: "TensorFlow, PyTorch, 2025" },
+    { name: "PyTorch Essential Training", by: "Deep learning, 2025" },
+    { name: "AWS Solutions Architecture", by: "Forage job simulation, 2024" },
+    { name: "Data Science Essentials", by: "Reliance Foundation, 2024" },
     { name: "Responsible AI", by: "Google, 2024" },
   ],
-  certsGist: "Neo4j, Anthropic, LangChain, Google",
+  certsGist: "Nine, from LangChain, Anthropic, Neo4j, Google and more",
   sections: [
     {
       title: "Experience",
@@ -101,9 +111,9 @@ const DEFAULT: ResumeContent = {
             ["5,000+ financial document chunks"],
             ", with ",
             ["82% semantic retrieval precision"],
-            " and answers in under 9.5 s. ",
-            ["Cut manual review effort by 60%"],
-            " and shipped the production REST APIs and the React and Next.js features behind it.",
+            " and under 9.5 s response time. ",
+            ["Reduced manual review effort by 60%"],
+            " and delivered the production REST APIs behind it, plus full-stack features in React and Next.js for a digital fund due-diligence platform.",
           ],
         },
         {
@@ -119,19 +129,6 @@ const DEFAULT: ResumeContent = {
           ],
         },
         {
-          org: "21st.dev",
-          href: "https://21st.dev/@kedhareswer",
-          dates: "2025 to now",
-          place: "Open source",
-          title: "Component author",
-          gist: "40+ open-source components, saved 3.9K times.",
-          body: [
-            "Publish ",
-            ["40+ open-source UI and motion components"],
-            ", saved 3.9K times. Every piece is one self-contained React file that survives someone else's project.",
-          ],
-        },
-        {
           org: "upGrad",
           dates: "01/25 to 04/25",
           place: "Internship",
@@ -140,7 +137,7 @@ const DEFAULT: ResumeContent = {
           body: [
             "Built ",
             ["a hybrid malware-detection system"],
-            " that combines Yara rules with machine learning, working with a team on real-world threats from research through to implementation.",
+            " that combines Yara rules with machine learning, with a team, from research to implementation.",
           ],
         },
         {
@@ -159,7 +156,20 @@ const DEFAULT: ResumeContent = {
           body: [
             "Cleaned HR data and built Power BI dashboards that ",
             ["improved data comprehension by 25%"],
-            ". Streamlined the data process with MySQL and Python.",
+            ". Streamlined data processes with MySQL and Python.",
+          ],
+        },
+        {
+          org: "AIESEC",
+          href: "https://aiesec.org/",
+          dates: "01/23 to 12/23",
+          place: "Phagwara",
+          title: "Member to senior manager",
+          gist: "Managed outbound global talent exchange programs.",
+          body: [
+            "Senior manager in Outgoing Global Talent (Aug to Dec), ",
+            ["managing outbound professional exchange programs"],
+            ". Before that, junior manager (May to Aug): talent outreach, candidate calls and marketing content in Canva.",
           ],
         },
       ],
@@ -172,36 +182,32 @@ const DEFAULT: ResumeContent = {
           href: "https://kedhar.pages.dev/case-study/thesisflow",
           dates: "07/25",
           title: "Collaborative AI research workspace",
-          gist: "Research workspace with live collaboration.",
-          body: [
-            "Literature exploration, summaries and Gantt planning in one place, with ",
-            ["real-time collaboration over WebSocket"],
-            " and several AI providers. React, Node.js.",
-          ],
+          gist: "AI research workspace for teams.",
+          body: ["A collaborative research workspace built on ", ["AI agents and WebSocket"], ". React, Node.js."],
         },
         {
           org: "QuantumPDF",
           href: "https://kedhar.pages.dev/case-study/quantumpdf",
           dates: "06/25",
-          title: "PDF assistant with RAG",
-          gist: "RAG chat over PDFs, 20+ AI providers.",
-          body: [
-            "Chat with any PDF through adaptive chunking, with ",
-            ["82% semantic search precision"],
-            " across 20+ AI providers. Next.js 15, vector DB.",
-          ],
+          title: "PDF intelligence assistant",
+          gist: "Chat with PDFs through RAG.",
+          body: ["A PDF intelligence assistant ", ["built on retrieval-augmented generation"], ". Next.js 15, vector DB, LLMs."],
         },
         {
           org: "Data Notebook",
           href: "https://kedhar.pages.dev/case-study/data-notebook",
           dates: "04/25",
           title: "Interactive data analysis platform",
-          gist: "In-browser analysis, 95+ Lighthouse score.",
-          body: [
-            "Run code, chart with Recharts and load many data formats, at ",
-            ["a 95+ Lighthouse performance score"],
-            ". Next.js, Radix UI.",
-          ],
+          gist: "Data analysis in the browser.",
+          body: ["An ", ["interactive data analysis platform"], ". Next.js, Radix UI, Recharts."],
+        },
+        {
+          org: "21st.dev",
+          href: "https://21st.dev/@kedhareswer",
+          dates: "2025 to now",
+          title: "Open-source React components",
+          gist: "40+ UI and motion components, 3.9K saves.",
+          body: ["Published ", ["40+ open-source UI and motion components"], ", with 3.9K saves."],
         },
       ],
     },
@@ -210,33 +216,25 @@ const DEFAULT: ResumeContent = {
   creed: [
     {
       word: "works,",
-      gist: "Shipped, measured and used by real people.",
+      gist: "Building things that actually work.",
       body: [
-        "I prefer building things that actually work. ",
-        ["Shipped to production, measured, and used by real people"],
-        ", not a demo that only runs on my machine.",
+        "I prefer ",
+        ["building things that actually work"],
+        ": web applications, document-processing systems and data tools, across internships and production work.",
       ],
     },
     {
       word: "keeps learning,",
-      gist: "Each role taught me the next tool.",
-      body: [
-        "From data analysis to RAG, agents and motion on the web: ",
-        ["each role taught me the next tool"],
-        ", and nine certifications filled the gaps in between.",
-      ],
+      gist: "A background in AI and machine learning.",
+      body: ["I come from ", ["a background in AI and machine learning"], " and keep learning."],
     },
     {
       word: "solves something.",
-      gist: "The smallest system that removes the bottleneck.",
-      body: [
-        "Code is how I solve problems. I start from the person and the bottleneck, then build ",
-        ["the smallest system that removes it"],
-        ".",
-      ],
+      gist: "Solving problems with code.",
+      body: ["I like ", ["solving problems with code"], "."],
     },
   ],
-  closing: "Have a project in mind?",
+  closing: "Open to collaborate.",
 }
 
 // #region rlr-logic
@@ -419,6 +417,7 @@ const CSS = [
   ".rlr-h2{margin:0;padding:clamp(20px,2.8cqw,34px) var(--p) 12px;font:400 clamp(24px,2.3cqw,30px)/1.1 var(--rlr-serif);letter-spacing:-.005em}",
   ".rlr-cell{padding:16px var(--p) 8px}",
   ".rlr-cell p{margin:0}",
+  ".rlr-certs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(190px,calc((100% - 2*var(--p)) / 3))),1fr));column-gap:var(--p)}",
   ".rlr-list{margin:0 0 16px;color:var(--color-muted-foreground)}",
   ".rlr-list .rlr-mono{color:var(--color-foreground);margin-bottom:2px}",
   ".rlr-job{position:relative;display:grid;grid-template-columns:clamp(118px,13cqw,170px) minmax(0,1fr);column-gap:var(--p);padding:18px var(--p) 20px}",
@@ -525,6 +524,8 @@ const PRINT_CSS = [
   ".rlr-print .rlr-job{padding-top:1.45mm;padding-bottom:1.6mm;grid-template-columns:26mm minmax(0,1fr);break-inside:avoid}",
   ".rlr-print .rlr-rich,.rlr-print .rlr-short{margin-top:1.5px;max-width:none}",
   ".rlr-print .rlr-cell{padding-top:2.1mm;padding-bottom:1mm}",
+  ".rlr-print .rlr-certs{grid-template-columns:repeat(3,minmax(0,1fr))}",
+  ".rlr-print .rlr-foot{display:none}",
   ".rlr-print .rlr-list{margin-bottom:1.3mm}",
   ".rlr-print .rlr-list .rlr-mono{margin-bottom:1px}",
   ".rlr-print .rlr-cell .rlr-fold .rlr-list{padding-bottom:1.4mm}",
@@ -989,24 +990,6 @@ export function RuledLightResumeTemplate(props: RuledLightResumeTemplateProps) {
                 </div>
               ))}
             </div>
-            <h2 className="rlr-h2 rlr-r" data-rv="text">
-              Certified
-            </h2>
-            <i className="rlr-hr" data-b="l" data-rv="line" aria-hidden="true" />
-            <div className="rlr-cell rlr-u" data-level={mode}>
-              <div className="rlr-r" data-rv="text">
-                <Folds
-                  showFull={mode !== "gist"}
-                  full={c.certs.map((k) => (
-                    <div className="rlr-list" key={k.name}>
-                      <p>{k.name}</p>
-                      <p className="rlr-mono">{k.by}</p>
-                    </div>
-                  ))}
-                  short={<p className="rlr-list">{c.certsGist}</p>}
-                />
-              </div>
-            </div>
           </aside>
 
           <main className="rlr-main">
@@ -1060,6 +1043,29 @@ export function RuledLightResumeTemplate(props: RuledLightResumeTemplateProps) {
                 })}
               </React.Fragment>
             ))}
+            <i className="rlr-hr" data-b="r" data-rv="line" aria-hidden="true" />
+            <h2 className="rlr-h2 rlr-r" data-rv="text">
+              Certified
+            </h2>
+            <i className="rlr-hr" data-b="r" data-rv="line" aria-hidden="true" />
+            <div className="rlr-cell rlr-u" data-level={mode}>
+              <div className="rlr-r" data-rv="text">
+                <Folds
+                  showFull={mode !== "gist"}
+                  full={
+                    <div className="rlr-certs">
+                      {c.certs.map((k) => (
+                        <div className="rlr-list" key={k.name}>
+                          <p>{k.name}</p>
+                          <p className="rlr-mono">{k.by}</p>
+                        </div>
+                      ))}
+                    </div>
+                  }
+                  short={<p className="rlr-list">{c.certsGist}</p>}
+                />
+              </div>
+            </div>
           </main>
         </div>
 
@@ -1111,11 +1117,6 @@ export function RuledLightResumeTemplate(props: RuledLightResumeTemplateProps) {
                 {email}
               </a>
               <div className="rlr-foot-row rlr-mono">
-                {c.contacts.map((k) => (
-                  <a key={k.href} href={k.href} target="_blank" rel="noreferrer">
-                    {k.label}
-                  </a>
-                ))}
                 <button type="button" className="rlr-top rlr-mono" onClick={toTop}>
                   Back to top ↑
                 </button>
