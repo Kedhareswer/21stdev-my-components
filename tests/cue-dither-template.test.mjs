@@ -49,6 +49,7 @@ assert.doesNotMatch(css, /(^|["},])\s*(\*|body|html|:root)\s*\{/, "no bare globa
 assert.doesNotMatch(css, /transform:none/, "an active state never erases a base transform")
 assert.match(css, /\.cd-root,\.cd-root :where\(\*,\*::before,\*::after\)\{box-sizing:border-box\}/, "box sizing is scoped, so it holds without Tailwind")
 assert.match(css, /container-type:inline-size/, "the root is a container, so it lays out by its own width")
+assert.match(css, /"\.cd-root\{width:100%;/, "an inline-size container has no content width: without width:100% it collapses to 0 in a centring parent (21st's capture rendered blank)")
 assert.match(css, /image-rendering:pixelated/, "prints stay crisp when scaled")
 for (const line of css.split("\n")) {
   const m = line.match(/^\s*"([^"{]+)\{/)

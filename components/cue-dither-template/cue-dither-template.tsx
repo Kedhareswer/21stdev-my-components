@@ -829,7 +829,7 @@ const PRIVATE = "Private by design. No bots join your calls. No screens recorded
 /* ------------------------------------------------------------------------------------------------ */
 
 const CSS = [
-  ".cd-root{--cd-bg:#0b0b0d;--cd-panel:#0e0e10;--cd-raise:#16161a;--cd-card:#1b1b1f;--cd-line:rgba(255,255,255,.09);--cd-line2:rgba(255,255,255,.16);--cd-fg:#f3f3f2;--cd-mute:#8d8d93;--cd-dim:#5d5d63;--cd-green:#3ddc84;--cd-g:clamp(12px,2.4cqi,28px);position:relative;overflow-x:hidden;overflow-y:auto;container-type:inline-size;isolation:isolate;background:var(--cd-bg);color:var(--cd-fg);font-family:'Geist',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;line-height:1.35;scrollbar-width:thin;scrollbar-color:#2a2a2f transparent}",
+  ".cd-root{width:100%;min-width:0;--cd-bg:#0b0b0d;--cd-panel:#0e0e10;--cd-raise:#16161a;--cd-card:#1b1b1f;--cd-line:rgba(255,255,255,.09);--cd-line2:rgba(255,255,255,.16);--cd-fg:#f3f3f2;--cd-mute:#8d8d93;--cd-dim:#5d5d63;--cd-green:#3ddc84;--cd-g:clamp(12px,2.4cqi,28px);position:relative;overflow-x:hidden;overflow-y:auto;container-type:inline-size;isolation:isolate;background:var(--cd-bg);color:var(--cd-fg);font-family:'Geist',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;line-height:1.35;scrollbar-width:thin;scrollbar-color:#2a2a2f transparent}",
   ".cd-root,.cd-root :where(*,*::before,*::after){box-sizing:border-box}",
   ".cd-root :where(button){font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}",
   ".cd-root :where(a){color:inherit;text-decoration:none}",
