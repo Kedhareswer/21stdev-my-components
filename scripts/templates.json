@@ -79,6 +79,7 @@
     { "slug": "redline-review-template" },
     { "slug": "afterimage-folio-template", "cover": "media/afterimage-folio-template/template-cover.jpg" },
     { "slug": "ruled-light-resume-template", "cover": "media/ruled-light-resume-template/cover.png" },
-    { "slug": "spring-dock-folio-template", "cover": "media/spring-dock-folio-template/template-cover.jpg" }
+    { "slug": "spring-dock-folio-template", "cover": "media/spring-dock-folio-template/template-cover.jpg" },
+    { "slug": "cue-dither-template", "cover": "media/cue-dither-template/template-cover.jpg" }
   ]
 }
