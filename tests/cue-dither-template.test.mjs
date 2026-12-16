@@ -1,7 +1,7 @@
 // Runnable check for components/cue-dither-template: install safety and the print engine's pure logic.
 // Run: node tests/cue-dither-template.test.mjs
 import assert from "node:assert/strict"
-import { readFileSync, readdirSync, statSync } from "node:fs"
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs"
 import { liftRegion } from "./_component-safety.mjs"
 
 const slug = "cue-dither-template"
@@ -34,7 +34,11 @@ assert.match(src, /prefers-reduced-motion/, "reduced motion is honoured")
 assert.doesNotMatch(src, /sessionStorage|localStorage/, "no visit gate: the intro always plays")
 assert.match(src, /Skip intro/, "the intro can be skipped")
 assert.match(src, /maxWidth: "none"/, "canvases are guarded against Preflight")
-assert.doesNotMatch(src, /https?:\/\/(?!fonts\.googleapis\.com|21st\.dev\/@kedhareswer)/, "no asset or link hosts beyond the fonts and his own profile")
+assert.doesNotMatch(src, /https?:\/\/(?!fonts\.googleapis\.com|21st\.dev\/@kedhareswer|kedhar-components\.pages\.dev\/cue-dither-template\/)/, "no asset or link hosts beyond the fonts, his profile and his own image folder")
+assert.match(src, /img\.crossOrigin = "anonymous"|im\.crossOrigin = "anonymous"/, "photos load with CORS so the canvas can read them")
+assert.match(src, /PHOTO_SITE \+ "hills-dawn\.webp"/, "dawn photo default")
+assert.match(src, /PHOTO_SITE \+ "field-clouds\.webp"/, "meadow photo default")
+for (const f of ["hills-dawn.webp", "field-clouds.webp"]) assert.ok(existsSync(new URL("../dev/public/cue-dither-template/" + f, import.meta.url)), "photo shipped with the site: " + f)
 assert.doesNotMatch(src + readme, /\bCaret\b/, "no reference brand (lower-case cd-caret is the typing cursor)")
 assert.doesNotMatch(src + readme, /Supabase|Firebase|\bNeon\b|\bZoom\b|Slack|Notion|Salesforce|Okta|Combinator|Framer|Landbook|At Your Side/i, "no reference identifiers")
 for (const t of ["Client 1", "Client 2", "Client 3", "Project 01", "Project 02", "Kedhareswer"]) assert.ok(src.includes(t), "copy: " + t)

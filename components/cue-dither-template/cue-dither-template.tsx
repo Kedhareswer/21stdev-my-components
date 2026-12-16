@@ -136,9 +136,82 @@ const RIDGE = new Float32Array(HILLS.length)
 let ridgeU = -1
 let ridgeA = -1
 
+/* Painted photographs for two scenes. They load from his site and are printed through the same
+   dither; until one arrives (or if it can't), the scene is drawn in code instead. */
+const PHOTO_SITE = "https://kedhar-components.pages.dev/cue-dither-template/"
+type Photo = { d: Uint8ClampedArray; w: number; h: number }
+const PHOTOS: Record<string, Photo | undefined> = {}
+const PHOTO_SRC: Record<string, string> = {}
+
+function loadPhoto(key: string, src: string) {
+  if (typeof window === "undefined" || PHOTO_SRC[key] === src) return
+  PHOTO_SRC[key] = src
+  const im = new Image()
+  im.crossOrigin = "anonymous"
+  im.decoding = "async"
+  im.onload = () => {
+    if (PHOTO_SRC[key] !== src || !im.naturalWidth) return
+    try {
+      // a small, smoothly scaled copy: the print samples one colour per few cells, and fine
+      // brushwork sampled that sparsely aliases into confetti
+      const w = Math.min(360, im.naturalWidth)
+      const h = Math.max(1, Math.round((w * im.naturalHeight) / im.naturalWidth))
+      const c = document.createElement("canvas")
+      c.width = w
+      c.height = h
+      const x = c.getContext("2d")
+      if (!x) return
+      x.imageSmoothingEnabled = true
+      x.imageSmoothingQuality = "high"
+      x.drawImage(im, 0, 0, w, h)
+      PHOTOS[key] = { d: x.getImageData(0, 0, w, h).data, w, h }
+      // a panel already showing this scene re-prints into the photo in Bayer order, like any scene
+      // change, rather than jumping from the drawn picture
+      const now = performance.now()
+      for (const pl of PANELS) {
+        if (pl.scene === key && pl.p >= 1 && !prefersReduced()) {
+          pl.from = (key + "Drawn") as SceneKey
+          pl.p = 0
+          pl.t0 = now
+        }
+        pl.dirty = true
+      }
+      startLoop()
+    } catch {
+      // a host without CORS taints the canvas: keep the drawn scene
+    }
+  }
+  im.src = src
+}
+
+/**
+ * Sample a photo cover-fitted to a frame of aspect a, zoomed by z and panned by px (fractions).
+ * k lifts contrast and s saturation, so soft painted light still reads after a few colour levels.
+ */
+function photo(p: Photo, u: number, v: number, a: number, z: number, px: number, k: number, s: number, o: RGB) {
+  const ia = p.w / p.h
+  let su = (u - 0.5) / z
+  let sv = (v - 0.5) / z
+  if (a > ia) sv *= ia / a
+  else su *= a / ia
+  const x = clamp(Math.floor((0.5 + su + px) * p.w), 0, p.w - 1)
+  const y = clamp(Math.floor((0.5 + sv) * p.h), 0, p.h - 1)
+  const i = (y * p.w + x) * 4
+  const r = p.d[i] / 255
+  const g = p.d[i + 1] / 255
+  const b = p.d[i + 2] / 255
+  const l = r * 0.3 + g * 0.59 + b * 0.11
+  set(o, clamp(0.5 + (l + (r - l) * s - 0.5) * k, 0, 1), clamp(0.5 + (l + (g - l) * s - 0.5) * k, 0, 1), clamp(0.5 + (l + (b - l) * s - 0.5) * k, 0, 1))
+}
+
 const SCENES: Record<string, SceneFn> = {
   /** Misty rolling hills at dawn, sun low behind the haze. */
-  dawn(u, v, _t, a, o) {
+  dawn(u, v, t, a, o) {
+    const ph = PHOTOS.dawn
+    if (ph) photo(ph, u, v, a, 1, 0, 1.35, 1.3, o)
+    else SCENES.dawnDrawn(u, v, t, a, o)
+  },
+  dawnDrawn(u, v, _t, a, o) {
     const x = u * a
     if (u !== ridgeU || a !== ridgeA) {
       ridgeU = u
@@ -170,6 +243,12 @@ const SCENES: Record<string, SceneFn> = {
   },
   /** Painterly cumulus over a gold-green meadow. Clouds drift. */
   meadow(u, v, t, a, o) {
+    const ph = PHOTOS.meadow
+    // the painting drifts slowly sideways, the way the drawn clouds do
+    if (ph) photo(ph, u, v, a, 1.08, 0.03 * Math.sin(t * 0.06), 1.3, 1.45, o)
+    else SCENES.meadowDrawn(u, v, t, a, o)
+  },
+  meadowDrawn(u, v, t, a, o) {
     const x = u * a
     const hz = 0.6 + 0.03 * Math.sin(x * 2.2 + 1) + 0.03 * fbm(x * 3, 2)
     if (v < hz) {
@@ -1972,6 +2051,11 @@ export type CueDitherTemplateProps = {
   intro?: boolean
   /** Inject the Google Fonts link (Geist, Geist Mono, Instrument Serif). */
   loadFonts?: boolean
+  /**
+   * Painted photographs for the dawn and meadow scenes, printed through the dither. Pass your own
+   * URLs (their host must allow CORS), or false to keep both scenes drawn in code.
+   */
+  photos?: { dawn?: string; meadow?: string } | false
   className?: string
 }
 
@@ -1991,6 +2075,14 @@ export function CueDitherTemplate(props: CueDitherTemplateProps) {
     l.href = "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap"
     document.head.appendChild(l)
   }, [loadFonts])
+
+  const photos = props.photos
+  const dawnSrc = photos === false ? "" : photos?.dawn ?? PHOTO_SITE + "hills-dawn.webp"
+  const meadowSrc = photos === false ? "" : photos?.meadow ?? PHOTO_SITE + "field-clouds.webp"
+  React.useEffect(() => {
+    if (dawnSrc) loadPhoto("dawn", dawnSrc)
+    if (meadowSrc) loadPhoto("meadow", meadowSrc)
+  }, [dawnSrc, meadowSrc])
 
   // the scroller stays overflow:auto; during the intro it is held at the top with listeners
   React.useEffect(() => {
