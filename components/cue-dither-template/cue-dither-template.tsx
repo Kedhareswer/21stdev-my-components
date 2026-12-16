@@ -1835,24 +1835,23 @@ function SmarterRow() {
   const ref = React.useRef(null as HTMLDivElement | null)
   const seen = useSeen(ref)
   const [step, setStep] = React.useState(0)
+  const [run, setRun] = React.useState(0)
+  // one timeline per run: a replay cancels the timers of the run before it, so steps never race
   React.useEffect(() => {
     if (!seen) return
     if (prefersReduced()) {
       setStep(2)
       return
     }
-    const a = window.setTimeout(() => setStep(1), 900)
-    const b = window.setTimeout(() => setStep(2), 2100)
+    setStep(0)
+    const a = window.setTimeout(() => setStep(1), run ? 700 : 900)
+    const b = window.setTimeout(() => setStep(2), run ? 1800 : 2100)
     return () => {
       window.clearTimeout(a)
       window.clearTimeout(b)
     }
-  }, [seen])
-  const replay = () => {
-    setStep(0)
-    window.setTimeout(() => setStep(1), 700)
-    window.setTimeout(() => setStep(2), 1800)
-  }
+  }, [seen, run])
+  const replay = () => setRun((r) => r + 1)
   return (
     <div className="cd-split" ref={ref}>
       <div className="cd-cell">
