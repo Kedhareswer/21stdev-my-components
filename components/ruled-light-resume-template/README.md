@@ -19,7 +19,7 @@ A one-page résumé for Kedhareswer on a warm sheet, ruled by hairlines into a n
 | `height` | `"100svh"` | Definite height; the sheet scrolls inside it. |
 | `name` | `"Kedhareswer"` | Set big in the header, one letter at a time. |
 | `email` | his address | Header, footer and `mailto:` links. |
-| `content` | Kedhareswer's résumé | Any part of the copy: `role`, `roleAside`, `edition`, `contacts`, `education`, `skills`, `certs`, `certsGist`, `sections` (Experience, Projects, …), `creedTitle`, `creed`, `closing`. See `ResumeContent`. |
+| `content` | Kedhareswer's résumé | Any part of the copy: `role`, `roleAside`, `profile`, `contacts`, `education`, `skills`, `certs`, `certsGist`, `sections` (Experience, Projects, …), `closing` (the footer status line). See `ResumeContent`. |
 | `initialMode` | `"full"` | `"gist"`, `"skim"` or `"full"`. |
 | `className` | | Extra class on the root. |
 

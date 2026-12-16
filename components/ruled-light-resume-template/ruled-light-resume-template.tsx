@@ -37,8 +37,8 @@ export type Entry = { org: string; href?: string; dates: string; place?: string;
 export type ResumeContent = {
   role: string
   roleAside: string
-  /** Small mono lines under the name, left column. */
-  edition: string[]
+  /** Profile paragraph, header right column. */
+  profile: string
   contacts: { label: string; href: string }[]
   education: { school: string; lines: string[] }[]
   skills: { label: string; items: string[]; gist: string }[]
@@ -46,8 +46,7 @@ export type ResumeContent = {
   certsGist: string
   /** Right column: Experience, Projects, or any other ruled list. */
   sections: { title: string; entries: Entry[] }[]
-  creedTitle: string
-  creed: { word: string; gist: string; body: Rich }[]
+  /** Status line in the footer. */
   closing: string
 }
 
@@ -66,7 +65,8 @@ export type RuledLightResumeTemplateProps = {
 const DEFAULT: ResumeContent = {
   role: "Software developer",
   roleAside: "+ AI engineer",
-  edition: ["Résumé", "Bengaluru, India"],
+  profile:
+    "Software developer with a background in AI and machine learning. Built web applications, document-processing systems and data tools across internships and production work. Likes solving problems with code, keeps learning, and prefers building things that actually work.",
   contacts: [
     { label: "kedhar.pages.dev", href: "https://kedhar.pages.dev/" },
     { label: "github.com/Kedhareswer", href: "https://github.com/Kedhareswer" },
@@ -212,29 +212,7 @@ const DEFAULT: ResumeContent = {
       ],
     },
   ],
-  creedTitle: "I like work that…",
-  creed: [
-    {
-      word: "works,",
-      gist: "Building things that actually work.",
-      body: [
-        "I prefer ",
-        ["building things that actually work"],
-        ": web applications, document-processing systems and data tools, across internships and production work.",
-      ],
-    },
-    {
-      word: "keeps learning,",
-      gist: "A background in AI and machine learning.",
-      body: ["I come from ", ["a background in AI and machine learning"], " and keep learning."],
-    },
-    {
-      word: "solves something.",
-      gist: "Solving problems with code.",
-      body: ["I like ", ["solving problems with code"], "."],
-    },
-  ],
-  closing: "Open to collaborate.",
+  closing: "Open to collaborate",
 }
 
 // #region rlr-logic
@@ -273,9 +251,8 @@ export function levelOf(mode: string, open: boolean): string {
 }
 /** Words left in ink at a reading depth. */
 export function countWords(c: any, name: string, email: string, mode: string): number {
-  let n = words(name) + words(c.role) + words(c.roleAside) + words(email) + words(c.creedTitle) + words(c.closing)
+  let n = words(name) + words(c.role) + words(c.roleAside) + words(email) + words(c.profile) + words(c.closing)
   n += words("Education Skills Certified") + (mode === "gist" ? words(c.certsGist) : c.certs.reduce((a: number, k: any) => a + words(k.name) + words(k.by), 0))
-  for (const l of c.edition) n += words(l)
   for (const k of c.contacts) n += words(k.label)
   for (const e of c.education) n += words(e.school) + (mode === "gist" ? words(e.lines[0] || "") : e.lines.reduce((a: number, l: string) => a + words(l), 0))
   for (const s of c.skills) n += words(s.label) + (mode === "gist" ? words(s.gist) : s.items.reduce((a: number, l: string) => a + words(l), 0))
@@ -286,7 +263,6 @@ export function countWords(c: any, name: string, email: string, mode: string): n
       n += mode === "gist" ? words(j.gist) : mode === "skim" ? words(richMarks(j.body)) : words(j.place || "") + words(richText(j.body))
     }
   }
-  for (const k of c.creed) n += words(k.word) + (mode === "gist" ? words(k.gist) : mode === "skim" ? words(richMarks(k.body)) : words(richText(k.body)))
   return n
 }
 /** Seconds to read n words at an easy 230 a minute, to the nearest five. */
@@ -361,7 +337,6 @@ const CSS = [
   ".rlr-light i{position:absolute;inset:0;background:radial-gradient(closest-side at 36% 40%,var(--rlr-peach),transparent 62%),radial-gradient(closest-side at 66% 38%,var(--rlr-pink),transparent 60%),radial-gradient(closest-side at 50% 68%,var(--rlr-blue),transparent 62%);animation:rlr-turn 18s linear infinite}",
   "@keyframes rlr-turn{to{transform:rotate(360deg)}}",
   ".rlr-wash{position:absolute;left:0;right:0;top:0;height:calc(100% + 70px);overflow:hidden;pointer-events:none;z-index:-2;opacity:0;transition:opacity 2s ease-out;-webkit-mask-image:linear-gradient(#000 46%,transparent);mask-image:linear-gradient(#000 46%,transparent)}",
-  ".rlr-wash[data-foot]{top:auto;bottom:0;left:calc(-1*var(--side));right:calc(-1*var(--side));height:calc(100% + 40px);-webkit-mask-image:linear-gradient(transparent,#000 70%);mask-image:linear-gradient(transparent,#000 70%)}",
   ".rlr-root[data-phase=set] .rlr-wash,.rlr-root[data-phase=done] .rlr-wash{opacity:1}",
   ".rlr-wash i{position:absolute;width:var(--s);aspect-ratio:1;left:var(--x);top:var(--y);border-radius:50%;background:radial-gradient(closest-side,var(--c),transparent);animation:rlr-drift var(--d) ease-in-out infinite alternate}",
   "@keyframes rlr-drift{from{transform:translate3d(-5%,-3%,0) scale(1)}to{transform:translate3d(7%,5%,0) scale(1.14)}}",
@@ -397,6 +372,7 @@ const CSS = [
   ".rlr-mono b{font-weight:500;color:var(--color-foreground)}",
   ".rlr-role{margin:0 0 8px;font-size:17px;line-height:1.35;font-weight:500}",
   ".rlr-role span{font-weight:400;color:var(--rlr-faint)}",
+  ".rlr-profile{margin:0;padding-top:6px;max-width:34em;font:400 clamp(19px,1.9cqw,26px)/1.3 var(--rlr-serif);letter-spacing:-.003em;color:var(--color-foreground)}",
   ".rlr-links{margin:0;padding:0;list-style:none;color:var(--color-muted-foreground);font-size:15px;line-height:1.6}",
   ".rlr-root a{color:inherit;text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .45s var(--rlr-e),color .3s ease-out}",
   ".rlr-root a:hover{color:var(--color-foreground);background-size:100% 1px}",
@@ -421,8 +397,7 @@ const CSS = [
   ".rlr-list{margin:0 0 16px;color:var(--color-muted-foreground)}",
   ".rlr-list .rlr-mono{color:var(--color-foreground);margin-bottom:2px}",
   ".rlr-job{position:relative;display:grid;grid-template-columns:clamp(118px,13cqw,170px) minmax(0,1fr);column-gap:var(--p);padding:18px var(--p) 20px}",
-  ".rlr-job::before,.rlr-creed-row::before{content:'';position:absolute;top:-1px;left:0;right:calc(-1*var(--side));height:1px;background:linear-gradient(90deg,#f2a25c,#ea7fa6 48%,#7fa9e6);transform:scaleX(0);transform-origin:0 50%;transition:transform .7s var(--rlr-e)}",
-  ".rlr-creed-row::before{left:calc(-1*var(--side))}",
+  ".rlr-job::before{content:'';position:absolute;top:-1px;left:0;right:calc(-1*var(--side));height:1px;background:linear-gradient(90deg,#f2a25c,#ea7fa6 48%,#7fa9e6);transform:scaleX(0);transform-origin:0 50%;transition:transform .7s var(--rlr-e)}",
   ".rlr-meta .rlr-mono{line-height:1.6}",
   ".rlr-meta a{position:relative;z-index:1}",
   ".rlr-cell .rlr-list .rlr-mono+p{margin-top:0}",
@@ -452,34 +427,25 @@ const CSS = [
   ".rlr-fold>div{overflow:hidden;overflow:clip;min-height:0}",
   ".rlr-u[data-level=gist] .rlr-fold[data-f=full],.rlr-u:not([data-level=gist]) .rlr-fold[data-f=short]{grid-template-rows:0fr;opacity:0;transition:grid-template-rows .6s var(--rlr-e),opacity .2s ease-out}",
 
-  /* creed */
-  ".rlr-creed{margin:clamp(10px,2cqw,26px) var(--side) 0}",
-  ".rlr-creed .rlr-h2{padding-top:clamp(26px,3.4cqw,44px);padding-bottom:16px}",
-  ".rlr-creed-row{position:relative;display:grid;grid-template-columns:var(--c1) minmax(0,1fr);align-items:baseline}",
-  ".rlr-creed-row>div{padding:15px var(--p) 17px}",
-  ".rlr-word{margin:0;font:italic 400 clamp(26px,2.9cqw,38px)/1.15 var(--rlr-serif);color:var(--color-foreground)}",
-  ".rlr-word .rlr-tog{align-items:center}",
-  ".rlr-creed-row .rlr-rich,.rlr-creed-row .rlr-short{margin-top:0;font-size:15px}",
 
   /* foot */
   ".rlr-foot{position:relative;margin:auto var(--side) 0}",
   ".rlr-foot-grid{display:grid;grid-template-columns:var(--c1) minmax(0,1fr);align-items:baseline}",
-  ".rlr-foot-grid>div{padding:clamp(22px,3cqw,38px) var(--p) clamp(34px,4.6cqw,64px)}",
-  ".rlr-closing{margin:0;font:400 clamp(30px,4.4cqw,60px)/1.12 var(--rlr-serif);letter-spacing:-.012em}",
-  ".rlr-mail{display:inline-block;margin-top:.22em;font:italic 400 clamp(19px,2.9cqw,38px)/1.25 var(--rlr-serif);color:var(--color-foreground)}",
-  ".rlr-root a.rlr-mail{background-size:100% 1px;background-image:linear-gradient(var(--color-border),var(--color-border))}",
-  ".rlr-root a.rlr-mail:hover{background-image:linear-gradient(90deg,#f2a25c,#ea7fa6 48%,#7fa9e6)}",
-  ".rlr-foot-row{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:clamp(18px,2.4cqw,30px)}",
+  ".rlr-foot-grid>div{padding:clamp(16px,1.8cqw,22px) var(--p)}",
+  ".rlr-foot-r{display:flex;justify-content:flex-end}",
+  ".rlr-status{display:flex;align-items:center;gap:10px}",
+  ".rlr-dot{flex:none;width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,#f2a25c,#ea7fa6);animation:rlr-pulse 2.6s ease-in-out infinite}",
+  "@keyframes rlr-pulse{0%,100%{box-shadow:0 0 0 0 rgba(234,127,166,.45)}60%{box-shadow:0 0 0 6px rgba(234,127,166,0)}}",
   ".rlr-top{padding:0;border:0;background:none;cursor:pointer}",
   ".rlr-top:hover,.rlr-foot-row a:hover{color:var(--color-foreground)}",
 
-  "@media (hover:hover){.rlr-u:not([data-level=full]):hover::before,.rlr-job:hover::before,.rlr-creed-row:hover::before{transform:scaleX(1)}}",
+  "@media (hover:hover){.rlr-u:not([data-level=full]):hover::before,.rlr-job:hover::before{transform:scaleX(1)}}",
 
   /* narrow: one column, experience first */
   "@container rlr (max-width:759px){",
   ".rlr-vr[data-k=m]{display:none}",
   ".rlr-hr[data-b]{margin-left:calc(-1*var(--side));margin-right:calc(-1*var(--side))}",
-  ".rlr-bar,.rlr-info,.rlr-body,.rlr-creed-row,.rlr-foot-grid{grid-template-columns:minmax(0,1fr)}",
+  ".rlr-bar,.rlr-info,.rlr-body,.rlr-foot-grid{grid-template-columns:minmax(0,1fr)}",
   ".rlr-tools{grid-column:1;justify-content:flex-end}",
   ".rlr-pdf{margin-left:0}",
   ".rlr-lab{display:none}",
@@ -487,12 +453,8 @@ const CSS = [
   ".rlr-info>div:first-child .rlr-mono{display:flex;gap:0 14px;flex-wrap:wrap}",
   ".rlr-main{order:-1}",
   ".rlr-job{grid-template-columns:minmax(0,1fr);row-gap:4px}",
-  ".rlr-job::before,.rlr-creed-row::before{left:calc(-1*var(--side))}",
+  ".rlr-job::before{left:calc(-1*var(--side))}",
   ".rlr-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}",
-  ".rlr-creed-row>div:first-child{padding-bottom:0}",
-  ".rlr-creed-row>div:last-child{padding-top:4px}",
-  ".rlr-foot-grid>div:first-child{padding-bottom:0}",
-  ".rlr-foot-grid>div:last-child{padding-top:8px}",
   "}",
   "@container rlr (max-width:519px){.rlr-read span{display:none}.rlr-seg label{padding:0 11px}}",
   "@container rlr (max-width:379px){.rlr-read{display:none}}",
@@ -519,6 +481,7 @@ const PRINT_CSS = [
   ".rlr-print .rlr-info>div{padding-bottom:3mm}",
   ".rlr-print .rlr-role{font-size:11px;margin-bottom:3px}",
   ".rlr-print .rlr-links{font-size:9.4px;line-height:1.5}",
+  ".rlr-print .rlr-profile{font-size:14px}",
   ".rlr-print .rlr-mono,.rlr-print .rlr-title{font-size:7.4px}",
   ".rlr-print .rlr-h2{font-size:16.8px;padding-top:3mm;padding-bottom:1.4mm}",
   ".rlr-print .rlr-job{padding-top:1.45mm;padding-bottom:1.6mm;grid-template-columns:26mm minmax(0,1fr);break-inside:avoid}",
@@ -529,16 +492,6 @@ const PRINT_CSS = [
   ".rlr-print .rlr-list{margin-bottom:1.3mm}",
   ".rlr-print .rlr-list .rlr-mono{margin-bottom:1px}",
   ".rlr-print .rlr-cell .rlr-fold .rlr-list{padding-bottom:1.4mm}",
-  ".rlr-print .rlr-creed{margin-top:0}",
-  ".rlr-print .rlr-creed .rlr-h2{padding-top:3mm;padding-bottom:1.4mm}",
-  ".rlr-print .rlr-creed-row{break-inside:avoid}",
-  ".rlr-print .rlr-creed-row>div{padding-top:1.1mm;padding-bottom:1.4mm}",
-  ".rlr-print .rlr-word{font-size:18.2px}",
-  ".rlr-print .rlr-creed-row .rlr-rich{font-size:9.4px}",
-  ".rlr-print .rlr-foot-grid>div{padding-top:2.6mm;padding-bottom:3mm}",
-  ".rlr-print .rlr-closing{font-size:21.3px}",
-  ".rlr-print .rlr-mail{font-size:15.2px}",
-  ".rlr-print .rlr-foot-row{margin-top:1.8mm;gap:1mm 4mm}",
 ].join("\n")
 
 function RichText(props: { parts: Rich; className?: string }) {
@@ -921,16 +874,6 @@ export function RuledLightResumeTemplate(props: RuledLightResumeTemplateProps) {
           </h1>
           <div className="rlr-info">
             <div className="rlr-r" data-rv="text">
-              <p className="rlr-mono">
-                {c.edition.map((l, i) => (
-                  <React.Fragment key={i}>
-                    {i === 0 ? <b>{l}</b> : <span>{l}</span>}
-                    <br />
-                  </React.Fragment>
-                ))}
-              </p>
-            </div>
-            <div className="rlr-r" data-rv="text">
               <p className="rlr-role">
                 {c.role} <span>{c.roleAside}</span>
               </p>
@@ -946,6 +889,9 @@ export function RuledLightResumeTemplate(props: RuledLightResumeTemplateProps) {
                   </li>
                 ))}
               </ul>
+            </div>
+            <div className="rlr-r" data-rv="text">
+              <p className="rlr-profile">{c.profile}</p>
             </div>
           </div>
           <i className="rlr-hr" data-rv="line" aria-hidden="true" />
@@ -1069,58 +1015,19 @@ export function RuledLightResumeTemplate(props: RuledLightResumeTemplateProps) {
           </main>
         </div>
 
-        <section className="rlr-creed">
-          <i className="rlr-hr" data-b="both" data-rv="line" aria-hidden="true" />
-          <h2 className="rlr-h2 rlr-r" data-rv="text">
-            {c.creedTitle}
-          </h2>
-          {c.creed.map((k, i) => {
-            const id = "c" + i
-            const level = lv(id)
-            return (
-              <React.Fragment key={id}>
-                <i className="rlr-hr" data-b="both" data-rv="line" aria-hidden="true" />
-                <div className="rlr-creed-row rlr-u" data-level={level} data-open={open[id] ? "" : undefined}>
-                  <div className="rlr-r" data-rv="text">
-                    <h3 className="rlr-word">
-                      <button type="button" className="rlr-tog" disabled={full} aria-expanded={level === "full"} onClick={() => toggle(id)}>
-                        <span>{k.word}</span>
-                        <i className="rlr-plus" aria-hidden="true" />
-                      </button>
-                    </h3>
-                  </div>
-                  <div className="rlr-r" data-rv="text">
-                    <Folds showFull={level !== "gist"} full={<RichText parts={k.body} />} short={<p className="rlr-short">{k.gist}</p>} />
-                  </div>
-                </div>
-              </React.Fragment>
-            )
-          })}
-        </section>
-
         <footer className="rlr-foot">
           <i className="rlr-hr" data-b="both" data-rv="line" aria-hidden="true" />
-          <div className="rlr-wash" data-foot="" aria-hidden="true">
-            <i style={{ "--c": "var(--rlr-blue)", "--s": "56cqw", "--x": "-8%", "--y": "20%", "--d": "18s" } as React.CSSProperties} />
-            <i style={{ "--c": "var(--rlr-pink)", "--s": "52cqw", "--x": "34%", "--y": "34%", "--d": "14s" } as React.CSSProperties} />
-            <i style={{ "--c": "var(--rlr-peach)", "--s": "58cqw", "--x": "62%", "--y": "16%", "--d": "20s" } as React.CSSProperties} />
-          </div>
           <div className="rlr-foot-grid">
             <div className="rlr-r" data-rv="text">
-              <p className="rlr-mono">
-                <b>Contact</b>
+              <p className="rlr-mono rlr-status">
+                <i className="rlr-dot" aria-hidden="true" />
+                <b>{c.closing}</b>
               </p>
             </div>
-            <div className="rlr-r" data-rv="text">
-              <p className="rlr-closing">{c.closing}</p>
-              <a className="rlr-mail" href={"mailto:" + email}>
-                {email}
-              </a>
-              <div className="rlr-foot-row rlr-mono">
-                <button type="button" className="rlr-top rlr-mono" onClick={toTop}>
-                  Back to top ↑
-                </button>
-              </div>
+            <div className="rlr-r rlr-foot-r" data-rv="text">
+              <button type="button" className="rlr-top rlr-mono" onClick={toTop}>
+                Back to top ↑
+              </button>
             </div>
           </div>
         </footer>

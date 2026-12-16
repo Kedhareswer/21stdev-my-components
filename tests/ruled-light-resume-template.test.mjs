@@ -109,5 +109,6 @@ for (const sec of content.sections) for (const e of sec.entries) {
   assert.ok(L.words(e.gist) <= 9, "a gist stays one line: " + e.gist)
   assert.ok(e.body.some((p) => typeof p !== "string"), "every entry has a marked phrase for Skim: " + e.title)
 }
-for (const k of content.creed) assert.ok(k.body.some((p) => typeof p !== "string") && L.words(k.gist) <= 9)
+assert.ok(typeof content.profile === "string" && content.profile.includes("background in AI and machine learning"), "profile from his site")
+assert.ok(!("creed" in content) && !("edition" in content), "no invented creed or edition")
 console.log("ruled-light-resume-template: ok")
