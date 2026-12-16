@@ -5,7 +5,7 @@ import * as React from "react"
 /**
  * Ruled Light Résumé Template
  *
- * A one-page résumé on a warm sheet, ruled by hairlines into a narrow left
+ * A one-page résumé on a white sheet, ruled by hairlines into a narrow left
  * column and a wide right one. It stays a résumé: one grid, three type roles,
  * nothing in the way of the words. The awe is in how it reads:
  *
@@ -17,15 +17,19 @@ import * as React from "react"
  *   each block comes into view, so the eye jumps from mark to mark.
  * - Light: the gradient is the paper itself. It flows across the sheet from
  *   left to right, and quickens and brightens while the pointer is on it.
- * - Save PDF floats with the reader, ringed by how far they have read, and
+ * - Save PDF floats with the reader; its outline fills as they read, and
  *   prints a clean, full, single A4 sheet from a private frame, so the host
  *   page never has to be print-styled.
  *
- * One file, `react` only. Fonts load from Google Fonts.
+ * One file, `react` only. Zodiak and Satoshi load from Fontshare, JetBrains Mono from Google Fonts.
  */
 
-const FONTS =
-  "https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"
+/* Zodiak (display) and Satoshi (body) from Fontshare, one family per request; JetBrains Mono from Google. */
+const FONTS = [
+  "https://api.fontshare.com/v2/css?f[]=zodiak@400,401&display=swap",
+  "https://api.fontshare.com/v2/css?f[]=satoshi@400,500&display=swap",
+  "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap",
+]
 
 /** A paragraph as plain strings and [marked] phrases. */
 export type Rich = Array<string | [string]>
@@ -270,7 +274,7 @@ export function escapeHtml(s: string): string {
 // #endregion
 
 const PALETTE = {
-  "--color-background": "#f7f4ed",
+  "--color-background": "#ffffff",
   "--color-foreground": "#1d1a16",
   "--color-muted-foreground": "#6d675e",
   "--color-border": "rgba(29,26,22,.14)",
@@ -285,7 +289,7 @@ const GRAIN =
   '")'
 
 const CSS = [
-  ".rlr-root{position:relative;width:100%;overflow-x:hidden;overflow-y:auto;container:rlr / inline-size;background:var(--color-background);color:var(--color-foreground);font-family:Geist,Inter,system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14.5px;line-height:1.55;text-align:left;-webkit-font-smoothing:antialiased;scrollbar-width:none;--rlr-e:cubic-bezier(.2,.7,.1,1);--rlr-faint:#bbb5aa;--rlr-serif:'Instrument Serif','Iowan Old Style','Palatino Linotype',Georgia,serif;--rlr-mono:'Geist Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace}",
+  ".rlr-root{position:relative;width:100%;overflow-x:hidden;overflow-y:auto;container:rlr / inline-size;background:var(--color-background);color:var(--color-foreground);font-family:Satoshi,Inter,system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14.5px;line-height:1.55;text-align:left;-webkit-font-smoothing:antialiased;scrollbar-width:none;--rlr-e:cubic-bezier(.2,.7,.1,1);--rlr-faint:#bbb5aa;--rlr-serif:Zodiak,'Iowan Old Style','Palatino Linotype',Georgia,serif;--rlr-mono:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace}",
   ".rlr-root::-webkit-scrollbar{display:none}",
   ".rlr-root *,.rlr-root *::before,.rlr-root *::after{box-sizing:border-box}",
   ".rlr-page{position:relative;display:flex;flex-direction:column;min-height:100%;isolation:isolate;--g:clamp(18px,4cqw,56px);--side:max(var(--g),calc((100cqw - 1280px)/2));--p:clamp(12px,1.5cqw,22px);--c1:clamp(196px,26cqw,330px)}",
@@ -327,39 +331,39 @@ const CSS = [
   /* floating Save PDF, ringed by how far the reader is */
   ".rlr-dock{position:sticky;bottom:0;z-index:4;display:flex;justify-content:center;align-items:center;height:84px;pointer-events:none;transition:opacity .6s ease-out,transform .8s var(--rlr-e)}",
   ".rlr-root:not([data-phase=done]) .rlr-dock{opacity:0;transform:translateY(16px)}",
-  ".rlr-save{pointer-events:auto;display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px 0 9px;border:1px solid var(--color-border);border-radius:999px;background:rgba(250,248,243,.96);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 12px 30px -14px rgba(70,45,20,.34),0 2px 6px -2px rgba(70,45,20,.12);color:var(--color-foreground);font:500 11px/1 var(--rlr-mono);letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:transform .5s var(--rlr-e),background-color .35s ease-out,color .35s ease-out,box-shadow .5s var(--rlr-e)}",
-  ".rlr-save{position:relative;isolation:isolate}",
-  ".rlr-save::before{content:'';position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:linear-gradient(100deg,#ffd9b8,#f9cddb 48%,#d2e1f8);opacity:0;transition:opacity .45s ease-out}",
-  ".rlr-save:hover{transform:translateY(-3px);border-color:rgba(234,127,166,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 18px 36px -14px rgba(234,127,166,.55),0 3px 8px -2px rgba(70,45,20,.14)}",
-  ".rlr-save:hover::before{opacity:1}",
+  ".rlr-save{position:relative;isolation:isolate;pointer-events:auto;display:inline-flex;align-items:center;width:114px;height:44px;padding:0 0 0 9px;overflow:hidden;border:0;border-radius:999px;background:#fff;box-shadow:0 1px 1px rgba(31,29,26,.1),0 8px 18px -10px rgba(31,29,26,.35);color:var(--color-foreground);font:500 11px/1 var(--rlr-mono);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:width .6s var(--rlr-e),transform .5s var(--rlr-e),box-shadow .5s var(--rlr-e)}",
+  ".rlr-save:hover,.rlr-save:focus-visible{transform:translateY(-2px);box-shadow:0 1px 1px rgba(31,29,26,.1),0 14px 24px -12px rgba(31,29,26,.38)}",
   ".rlr-save:active{transform:translateY(-1px) scale(.98)}",
-  ".rlr-save svg{display:block;width:26px;height:26px;flex:none;overflow:visible}",
-  ".rlr-save circle{fill:none;stroke-width:1.6}",
-  ".rlr-save .rlr-track{stroke:currentColor;opacity:.16}",
-  ".rlr-save .rlr-prog{stroke-linecap:round;stroke-dasharray:100;transform:rotate(-90deg);transform-origin:13px 13px}",
+  ".rlr-save .rlr-edge{position:absolute;left:.5px;top:.5px;width:calc(100% - 1px);height:calc(100% - 1px);overflow:visible;pointer-events:none}",
+  ".rlr-save rect{fill:none}",
+  ".rlr-save .rlr-track{stroke:currentColor;stroke-width:1;opacity:.2}",
+  ".rlr-save .rlr-prog{stroke:currentColor;stroke-width:1.6;stroke-linecap:butt;stroke-dasharray:100 200}",
+  ".rlr-save .rlr-ico{display:block;width:26px;height:26px;flex:none;overflow:visible}",
   ".rlr-save .rlr-arrow{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}",
   ".rlr-save:hover .rlr-arrow{animation:rlr-bob 1.2s cubic-bezier(.45,0,.25,1) infinite}",
   "@keyframes rlr-bob{0%,100%{transform:translateY(-1.2px)}50%{transform:translateY(1.8px)}}",
-  ".rlr-save[data-busy] .rlr-prog{stroke-dashoffset:0 !important;transition:stroke-dashoffset .7s var(--rlr-e)}",
+  ".rlr-save[data-busy] .rlr-prog{stroke-dashoffset:0 !important;transition:stroke-dashoffset .8s var(--rlr-e)}",
   ".rlr-save[data-busy] .rlr-arrow{animation:rlr-drop .7s var(--rlr-e) both}",
   "@keyframes rlr-drop{0%{transform:none;opacity:1}55%{transform:translateY(5px);opacity:0}56%{transform:translateY(-5px);opacity:0}100%{transform:none;opacity:1}}",
-  ".rlr-save span{display:block;padding-top:1px}",
+  ".rlr-save span{display:block;margin-left:3px;padding:1px .2em 0;background:linear-gradient(100deg,#ffdcbd,#fbd0dc 50%,#d5e2f8) 0 80%/0 70% no-repeat;transition:opacity .3s ease-out .08s,transform .55s var(--rlr-e),background-size .6s var(--rlr-e) .2s}",
+  ".rlr-save:hover span,.rlr-save:focus-visible span{background-size:100% 70%}",
+  "@media (hover:hover){.rlr-save:not(:hover):not(:focus-visible){width:44px}.rlr-save:not(:hover):not(:focus-visible) span{opacity:0;transform:translateX(-6px);transition:opacity .2s ease-out,transform .55s var(--rlr-e),background-size .3s ease-out}}",
   ".rlr-save:focus-visible,.rlr-root a:focus-visible,.rlr-top:focus-visible{outline:2px solid var(--color-foreground);outline-offset:3px;border-radius:4px}",
   ".rlr-save:focus-visible{border-radius:999px}",
 
   /* header */
   ".rlr-head{position:relative;padding-top:clamp(30px,4.6cqw,66px)}",
-  ".rlr-name{margin:0 var(--side);padding:0 var(--p) .06em;font:italic 400 clamp(56px,13.4cqw,196px)/.9 var(--rlr-serif);letter-spacing:-.022em;white-space:nowrap;clip-path:inset(-.12em -.3em -.04em -.3em)}",
+  ".rlr-name{margin:0 var(--side);padding:0 var(--p) .06em;font:italic 400 clamp(44px,12.4cqw,182px)/.9 var(--rlr-serif);letter-spacing:-.022em;white-space:nowrap;clip-path:inset(-.12em -.3em -.04em -.3em)}",
   ".rlr-name span{display:inline-block;transform:translateY(118%) rotate(5deg);transform-origin:0 100%;transition:transform 1.05s var(--rlr-e);transition-delay:calc(120ms + var(--i)*40ms)}",
   ".rlr-root[data-phase=set] .rlr-name span,.rlr-root[data-phase=done] .rlr-name span{transform:none}",
   ".rlr-info{display:grid;grid-template-columns:var(--c1) minmax(0,1fr);align-items:baseline;margin:clamp(12px,2cqw,26px) var(--side) 0}",
   ".rlr-info>div{padding:0 var(--p) clamp(18px,2.4cqw,30px)}",
-  ".rlr-mono{font:400 11.5px/1.7 var(--rlr-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--color-muted-foreground);margin:0}",
+  ".rlr-mono{font:400 11px/1.7 var(--rlr-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--color-muted-foreground);margin:0}",
   ".rlr-mono b{font-weight:500;color:var(--color-foreground)}",
   ".rlr-role{margin:0 0 8px;font-size:17px;line-height:1.35;font-weight:500}",
   ".rlr-role span{font-weight:400;color:var(--rlr-faint)}",
   ".rlr-profile{margin:0;padding-top:6px;max-width:34em;font:400 clamp(19px,1.9cqw,26px)/1.3 var(--rlr-serif);letter-spacing:-.003em;color:var(--color-foreground)}",
-  ".rlr-links{margin:0;padding:0;list-style:none;color:var(--color-muted-foreground);font-size:15px;line-height:1.6}",
+  ".rlr-links{margin:0;padding:0;list-style:none;color:var(--color-muted-foreground);line-height:1.6}",
   ".rlr-root a{color:inherit;text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .45s var(--rlr-e),color .3s ease-out}",
   ".rlr-root a:hover{color:var(--color-foreground);background-size:100% 1px}",
 
@@ -378,7 +382,7 @@ const CSS = [
   ".rlr-cell .rlr-list .rlr-mono+p{margin-top:0}",
   ".rlr-certs .rlr-list{margin-bottom:0;padding-bottom:10px}",
   ".rlr-certs .rlr-list .rlr-mono{color:var(--color-muted-foreground);margin:0}",
-  ".rlr-title{margin:0;font:500 11.5px/1.6 var(--rlr-mono);letter-spacing:.06em;text-transform:uppercase}",
+  ".rlr-title{margin:0;font:500 11px/1.6 var(--rlr-mono);letter-spacing:.06em;text-transform:uppercase}",
   ".rlr-rich{margin:5px 0 0;max-width:62ch;padding-right:.16em;color:var(--color-muted-foreground);transition:color .5s ease-out}",
   ".rlr-root mark{color:inherit;background:linear-gradient(100deg,var(--h1),var(--h2)) 0 78%/0 68% no-repeat;border-radius:2px;padding:0 .14em;margin:0 -.14em;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-size .5s var(--rlr-e),color .45s ease-out}",
   ".rlr-root mark[data-c='0']{--h1:#ffdcbd;--h2:#fbd0dc}",
@@ -394,8 +398,6 @@ const CSS = [
   ".rlr-foot-grid>div{padding:clamp(16px,1.8cqw,22px) var(--p)}",
   ".rlr-foot-r{display:flex;justify-content:flex-end}",
   ".rlr-status{display:flex;align-items:center;gap:10px}",
-  ".rlr-dot{flex:none;width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,#f2a25c,#ea7fa6);animation:rlr-pulse 2.6s ease-in-out infinite}",
-  "@keyframes rlr-pulse{0%,100%{box-shadow:0 0 0 0 rgba(234,127,166,.45)}60%{box-shadow:0 0 0 6px rgba(234,127,166,0)}}",
   ".rlr-top{padding:0;border:0;background:none;cursor:pointer}",
   ".rlr-top:hover,.rlr-foot-row a:hover{color:var(--color-foreground)}",
 
@@ -492,9 +494,8 @@ export function RuledLightResumeTemplate(props: RuledLightResumeTemplateProps) {
   const bandA = React.useRef(null as HTMLElement | null)
   const bandB = React.useRef(null as HTMLElement | null)
   const countRef = React.useRef(null as HTMLElement | null)
-  const ringRef = React.useRef(null as SVGCircleElement | null)
+  const ringRef = React.useRef(null as SVGRectElement | null)
   const busyTimer = React.useRef(0)
-  const gid = React.useId().replace(/:/g, "")
 
   const eduCount = { n: 0 }
   const skillCount = { n: 0 }
@@ -723,9 +724,8 @@ export function RuledLightResumeTemplate(props: RuledLightResumeTemplateProps) {
       '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>' +
       escapeHtml(name) +
       " - Résumé</title>" +
-      '<link rel="stylesheet" href="' +
-      FONTS.replace(/&/g, "&amp;") +
-      '"><style>' +
+      FONTS.map((f) => '<link rel="stylesheet" href="' + f.replace(/&/g, "&amp;") + '">').join("") +
+      "<style>" +
       CSS +
       "\n" +
       PRINT_CSS +
@@ -770,11 +770,13 @@ export function RuledLightResumeTemplate(props: RuledLightResumeTemplateProps) {
       className={"rlr-root" + (props.className ? " " + props.className : "")}
       style={{ height, "--rlr-grain": GRAIN, ...PALETTE } as React.CSSProperties}
     >
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link rel="preconnect" href="https://api.fontshare.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-      <link rel="stylesheet" href={FONTS} />
+      {FONTS.map((f) => (
+        <link key={f} rel="stylesheet" href={f} />
+      ))}
       <style>{CSS}</style>
-      <div className="rlr-flowpin" aria-hidden="true">
+      <div className="rlr-flowpin" aria-hidden="true" data-slop-ok="glow">
         <div ref={flowRef} className="rlr-flow">
           <i ref={bandA} className="rlr-band" data-k="a" />
           <i ref={bandB} className="rlr-band" data-k="b" />
@@ -927,7 +929,6 @@ export function RuledLightResumeTemplate(props: RuledLightResumeTemplateProps) {
           <div className="rlr-foot-grid">
             <div className="rlr-r" data-rv="text">
               <p className="rlr-mono rlr-status">
-                <i className="rlr-dot" aria-hidden="true" />
                 <b>{c.closing}</b>
               </p>
             </div>
@@ -940,17 +941,12 @@ export function RuledLightResumeTemplate(props: RuledLightResumeTemplateProps) {
         </footer>
 
         <div className="rlr-dock">
-          <button type="button" className="rlr-save" data-busy={busy ? "" : undefined} onClick={savePdf} aria-label="Save as PDF">
-            <svg viewBox="0 0 26 26" aria-hidden="true">
-              <defs>
-                <linearGradient id={gid + "g"} x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stopColor="#f2a25c" />
-                  <stop offset=".5" stopColor="#ea7fa6" />
-                  <stop offset="1" stopColor="#7fa9e6" />
-                </linearGradient>
-              </defs>
-              <circle className="rlr-track" cx="13" cy="13" r="11" />
-              <circle ref={ringRef} className="rlr-prog" cx="13" cy="13" r="11" pathLength={100} stroke={"url(#" + gid + "g)"} style={{ strokeDashoffset: 100 }} />
+          <button type="button" className="rlr-save" data-slop-ok="arrows" data-busy={busy ? "" : undefined} onClick={savePdf} aria-label="Save as PDF">
+            <svg className="rlr-edge" aria-hidden="true">
+              <rect className="rlr-track" width="100%" height="100%" rx="21.5" />
+              <rect ref={ringRef} className="rlr-prog" width="100%" height="100%" rx="21.5" pathLength={100} style={{ strokeDashoffset: 100 }} />
+            </svg>
+            <svg className="rlr-ico" viewBox="0 0 26 26" aria-hidden="true">
               <path className="rlr-arrow" d="M13 8.2v8.4M9.6 13.4 13 16.8l3.4-3.4" />
             </svg>
             <span>Save PDF</span>
