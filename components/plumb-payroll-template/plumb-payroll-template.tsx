@@ -266,21 +266,21 @@ const DEFAULT_PAYRUN: PlbPayrun = {
 }
 
 const DEFAULT_RATES: PlbRates = {
-  classes: ["Electrician · Journeyman", "Electrician · Apprentice 3", "Laborer · Group 1", "Operating Engineer", "Carpenter"],
+  classes: ["Journeyman electrician", "Apprentice electrician", "Laborer, group 1", "Operating Engineer", "Carpenter"],
   jobs: [
     {
       name: "Riverside Medical Center",
-      kind: "Prevailing wage · Alameda County, CA",
+      kind: "Prevailing wage in Alameda County, CA",
       rates: [[68.5, 41.27], [41.1, 26.84], [42.65, 31.92], [61.08, 38.46], [55.2, 35.73]],
     },
     {
       name: "Harbor Line Transit Depot",
-      kind: "Union scale · Local 595",
+      kind: "Union scale for Local 595",
       rates: [[71.25, 43.1], [42.75, 27.4], [44.1, 32.55], [63.4, 39.02], [57.85, 36.4]],
     },
     {
       name: "Elm Street Apartments",
-      kind: "Private · Company rates",
+      kind: "Private job on company rates",
       rates: [[52, 14.5], [31.2, 9.8], [28.5, 8.6], [48.75, 13.4], [42, 12.1]],
     },
   ],
@@ -294,10 +294,10 @@ const DEFAULT_COSTS: PlbCostJob[] = [
 ]
 
 const DEFAULT_FILINGS: PlbFiling[] = [
-  { name: "Certified payroll · WH-347", agency: "U.S. Department of Labor", scope: "Riverside Medical Center" },
+  { name: "Certified payroll (WH-347)", agency: "U.S. Department of Labor", scope: "Riverside Medical Center" },
   { name: "eCPR upload", agency: "California DIR", scope: "3 public works jobs" },
   { name: "Prevailing wage report", agency: "Washington L&I", scope: "Harbor Line Transit Depot" },
-  { name: "Quarterly federal return · 941", agency: "IRS", scope: "Q1 · all employees" },
+  { name: "Quarterly federal return (941)", agency: "IRS", scope: "Q1, all employees" },
   { name: "State unemployment (SUI)", agency: "8 states", scope: "Q1 wage detail" },
   { name: "Local income taxes", agency: "14 localities", scope: "Apr 5 payrun" },
 ]
@@ -309,13 +309,6 @@ const DEFAULT_CUSTOMERS = [
   { name: "Ridgeway Mechanical", trade: "HVAC & plumbing" },
   { name: "Keystone Concrete", trade: "Concrete" },
   { name: "Mesa Steelworks", trade: "Structural steel" },
-]
-
-const DEFAULT_STATS: PlbStat[] = [
-  { value: 4.2, prefix: "$", suffix: "B", decimals: 1, label: "Construction payroll run every year" },
-  { value: 3, suffix: " min", label: "Median time to approve a payrun" },
-  { value: 50, label: "States filed, plus every locality in them" },
-  { value: 99.9, suffix: "%", decimals: 1, label: "Paydays landed on time, ever" },
 ]
 
 const DEFAULT_QUOTES: PlbQuote[] = [
@@ -652,6 +645,19 @@ function Spinner() {
   return <span className="plb-spin" aria-hidden="true" />
 }
 
+/** Every label a control can show, stacked in one cell: it is always as wide as the widest, so it never resizes. */
+function Swap({ items, on }: { items: React.ReactNode[]; on: number }) {
+  return (
+    <span className="plb-swap">
+      {items.map((it, i) => (
+        <span key={i} data-on={i === on ? "" : undefined} aria-hidden={i === on ? undefined : true}>
+          {it}
+        </span>
+      ))}
+    </span>
+  )
+}
+
 const LOGO_SHAPES = [
   "M3 19L12 4l9 15z",
   "M4 5h16v3h-6v8h6v3H4v-3h6V8H4z",
@@ -768,6 +774,8 @@ function PayrunMock({ run, active, reduced, onApprove }: MockProps & { run: PlbP
         </button>
       </div>
 
+      {/* The banner takes the alerts' place in one grid cell, so the stats below never move when it lands. */}
+      <div className="plb-alert-slot">
       {state === "done" ? (
         <div className="plb-banner plb-banner--good" role="status">
           <Check />
@@ -787,7 +795,7 @@ function PayrunMock({ run, active, reduced, onApprove }: MockProps & { run: PlbP
         </div>
       ) : null}
 
-      <ul className="plb-alerts" key={pulse} data-pulse={pulse ? "" : undefined}>
+      <ul className="plb-alerts" key={pulse} data-pulse={pulse ? "" : undefined} data-covered={state === "done" || state === "error" ? "" : undefined}>
         {run.alerts.map((a) => {
           const done = resolved.includes(a.id)
           return (
@@ -812,12 +820,13 @@ function PayrunMock({ run, active, reduced, onApprove }: MockProps & { run: PlbP
                   if (state === "blocked" || state === "error") setState("idle")
                 }}
               >
-                {done ? "Undo" : "Resolve"}
+                <Swap items={["Resolve", "Undo"]} on={done ? 1 : 0} />
               </button>
             </li>
           )
         })}
       </ul>
+      </div>
 
       <div className="plb-stats">
         {stats.map((s) => (
@@ -897,7 +906,7 @@ function RatesMock({ rates, active, reduced }: MockProps & { rates: PlbRates }) 
         })}
       </div>
       <div className="plb-fringe" aria-live="polite">
-        <span className="plb-fringe-k">{rates.classes[row]} · fringe {formatMoney(sel[1])}/hr</span>
+        <span className="plb-fringe-k">{rates.classes[row]}: fringe {formatMoney(sel[1])}/hr</span>
         <div className="plb-fringe-bar">
           {split.map((p, i) => (
             <span key={p.label} style={{ flexGrow: p.value || 0.001 }} data-i={i} title={p.label + " " + formatMoney(p.value)} />
@@ -930,7 +939,7 @@ function CostsMock({ jobs, active, reduced }: MockProps & { jobs: PlbCostJob[] }
       <div className="plb-run-head">
         <div>
           <h3 className="plb-mock-title">Labor cost by job</h3>
-          <p className="plb-mock-sub">Updated with every payrun · burden rate {(burdenRate(jobs) * 100).toFixed(1)}%</p>
+          <p className="plb-mock-sub">Updated with every payrun. Burden rate {(burdenRate(jobs) * 100).toFixed(1)}%</p>
         </div>
         <label className="plb-switch">
           <input type="checkbox" checked={burdened} onChange={(e) => setBurdened(e.target.checked)} />
@@ -968,7 +977,7 @@ function CostsMock({ jobs, active, reduced }: MockProps & { jobs: PlbCostJob[] }
             { k: "comp", v: r.c.comp, l: "Workers' comp" },
           ]
           return (
-            <li key={r.job.code} className="plb-bar" onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(-1)} onFocus={() => setHover(i)} onBlur={() => setHover(-1)} tabIndex={0} data-over={r.c.over ? "" : undefined}>
+            <li key={r.job.code} className="plb-bar" onPointerEnter={(e) => { if (e.pointerType === "mouse") setHover(i) }} onPointerLeave={(e) => { if (e.pointerType === "mouse") setHover(-1) }} onClick={() => setHover((h) => (h === i ? -1 : i))} onFocus={() => setHover(i)} onBlur={() => setHover(-1)} tabIndex={0} data-over={r.c.over ? "" : undefined}>
               <div className="plb-bar-k">
                 <span>
                   <em>{r.job.code}</em> {r.job.name}
@@ -1021,7 +1030,7 @@ function ComplianceMock({ filings, reduced }: MockProps & { filings: PlbFiling[]
         <div>
           <h3 className="plb-mock-title">Filings for week ending Apr 5</h3>
           <p className="plb-mock-sub">
-            {filed} of {filings.length} filed · next deadline Apr 12
+            {filed} of {filings.length} filed, next deadline Apr 12
           </p>
         </div>
         <button
@@ -1033,8 +1042,7 @@ function ComplianceMock({ filings, reduced }: MockProps & { filings: PlbFiling[]
             else setRunning(true)
           }}
         >
-          {running ? <Spinner /> : null}
-          {running ? "Filing…" : all ? "Reset" : "File all"}
+          <Swap items={["File all", <><Spinner />Filing…</>, "Reset"]} on={running ? 1 : all ? 2 : 0} />
         </button>
       </div>
       <div className="plb-progress" role="progressbar" aria-valuemin={0} aria-valuemax={filings.length} aria-valuenow={filed} aria-label="Filed">
@@ -1049,11 +1057,11 @@ function ComplianceMock({ filings, reduced }: MockProps & { filings: PlbFiling[]
               <span className="plb-filing-k">
                 <b>{f.name}</b>
                 <span>
-                  {f.agency} · {f.scope}
+                  {f.agency}, {f.scope}
                 </span>
               </span>
               <span className="plb-chip" data-st={st}>
-                {st === "filed" ? "Filed" : st === "filing" ? "Submitting" : "Ready"}
+                <Swap items={["Ready", "Submitting", "Filed"]} on={st === "filed" ? 2 : st === "filing" ? 1 : 0} />
               </span>
             </li>
           )
@@ -1087,7 +1095,7 @@ function ClockPhone({ reduced }: { reduced: boolean }) {
       setNow(Date.now())
     } else {
       const secs = Math.max(1, Math.round((Date.now() - since) / 1000))
-      setLog((l) => [{ code: COST_CODES[code], span: "Just now · " + clockText(secs), hrs: (secs / 3600).toFixed(2) }, ...l].slice(0, 3))
+      setLog((l) => [{ code: COST_CODES[code], span: "Just now, " + clockText(secs), hrs: (secs / 3600).toFixed(2) }, ...l].slice(0, 3))
       setSince(null)
     }
   }
@@ -1185,10 +1193,9 @@ function SyncOrbit({ uid }: { uid: string }) {
       ))}
       </div>
       <div className="plb-sync-foot">
-        <span aria-live="polite">{state === "syncing" ? "Syncing 1,284 records…" : state === "done" ? "Synced just now · 1,284 records" : "Last synced 2 hours ago"}</span>
+        <span aria-live="polite">{state === "syncing" ? "Syncing 1,284 records…" : state === "done" ? "Synced 1,284 records just now" : "Last synced 2 hours ago"}</span>
         <button type="button" className="plb-btn plb-btn--ghost plb-btn--sm" disabled={state === "syncing"} onClick={() => setState("syncing")}>
-          {state === "syncing" ? <Spinner /> : null}
-          Sync now
+          <Swap items={["Sync now", <><Spinner />Syncing</>]} on={state === "syncing" ? 1 : 0} />
         </button>
       </div>
     </div>
@@ -1229,7 +1236,7 @@ function MultiState() {
           <li key={s.code}>
             <i data-i={i} />
             <span>
-              {s.code} · {s.hours} hrs
+              {s.code}: {s.hours} hrs
             </span>
             <b>{s.rate ? formatMoney(s.hours * p.wage * s.rate) : "No income tax"}</b>
           </li>
@@ -1259,11 +1266,11 @@ function PayOptions() {
       </div>
       <div className="plb-stub" key={i}>
         <div className="plb-stub-row">
-          <span>Pay stub · Apr 10</span>
+          <span>Pay stub for Apr 10</span>
           <span className="plb-chip plb-chip--good">{o.label}</span>
         </div>
         <b className="plb-stub-net">{formatMoney(1842.36)}</b>
-        <span className="plb-stub-k">Net pay · 46.5 hrs incl. 6.5 OT</span>
+        <span className="plb-stub-k">Net pay for 46.5 hrs, including 6.5 OT</span>
         <div className="plb-stub-row plb-stub-when">
           <span>{o.when}</span>
           <span>{o.note}</span>
@@ -1338,7 +1345,7 @@ export default function PlumbPayrollTemplate({
     cta: nav?.cta ?? { label: "Book a demo", href: "#demo" },
   }
   const heroCfg = hero === null ? null : {
-    title: hero?.title ?? "Blazing-fast\nconstruction payroll.",
+    title: hero?.title ?? "Construction payroll\nthat runs in minutes.",
     text:
       hero?.text ??
       brand + "'s construction payroll automates certified reporting, handles multi-state taxes, syncs with your ERP, and tracks fully-burdened labor cost by job as it happens.",
@@ -1377,6 +1384,17 @@ export default function PlumbPayrollTemplate({
   /* ---- nav ---- */
   const [solid, setSolid] = React.useState(false)
   const [menu, setMenu] = React.useState(false)
+  const burgerRef = React.useRef(null as HTMLButtonElement | null)
+  React.useEffect(() => {
+    if (!menu) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return
+      setMenu(false)
+      burgerRef.current?.focus()
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [menu])
   React.useEffect(() => {
     const on = () => setSolid(window.scrollY > 8)
     on()
@@ -1395,29 +1413,6 @@ export default function PlumbPayrollTemplate({
     el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" })
     if (key === "demo") setTimeout(() => emailRef.current?.focus({ preventScroll: true }), reduced ? 0 : 520)
   }
-
-  /* ---- reveal on scroll ---- */
-  React.useEffect(() => {
-    const root = rootRef.current
-    if (!root) return
-    const els = Array.from(root.querySelectorAll("[data-reveal]"))
-    if (reduced || typeof IntersectionObserver === "undefined") {
-      els.forEach((el) => el.setAttribute("data-in", ""))
-      return
-    }
-    const io = new IntersectionObserver(
-      (es) => {
-        for (const e of es)
-          if (e.isIntersecting) {
-            e.target.setAttribute("data-in", "")
-            io.unobserve(e.target)
-          }
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
-    )
-    els.forEach((el) => io.observe(el))
-    return () => io.disconnect()
-  }, [reduced])
 
   /* ---- stories ---- */
   const quotes = stories === null ? [] : stories?.quotes ?? DEFAULT_QUOTES
@@ -1466,12 +1461,12 @@ export default function PlumbPayrollTemplate({
     if (alive.current) setFormState(ok ? "sent" : "error")
   }
 
-  const custCfg = customers === null ? null : { title: customers?.title ?? "Trusted by 1,200+ specialty and general contractors", names: customers?.names ?? DEFAULT_CUSTOMERS }
-  const statList = stats === null ? null : stats ?? DEFAULT_STATS
+  const custCfg = customers === null ? null : { title: customers?.title ?? "Built for specialty and general contractors", names: customers?.names ?? DEFAULT_CUSTOMERS }
+  const statList = stats ?? null
   const platCfg = platform === null ? null : { title: platform?.title ?? "Everything payroll touches,\non one platform.", text: platform?.text ?? "Time from the field, rates from the job, costs into the ERP and money to the crew, without a spreadsheet in between." }
   const storyTitle = stories?.title ?? "Contractors who stopped\ndreading payday."
   const calcCfg = calculator === null ? null : { title: calculator?.title ?? "What is slow payroll\ncosting you?", text: calculator?.text ?? "Move the sliders to your crew. It's an estimate built from hours you'd stop spending and corrections you'd stop running." }
-  const faqCfg = faq === null ? null : { title: faq?.title ?? "Questions, answered.", items: faq?.items ?? DEFAULT_FAQ }
+  const faqCfg = faq === null ? null : { title: faq?.title ?? "What contractors ask before switching.", items: faq?.items ?? DEFAULT_FAQ }
   const ctaCfg = cta === null ? null : { title: cta?.title ?? "Run your next payroll\nin minutes.", text: cta?.text ?? "See it on your own jobs, rates and crews. A payroll specialist will walk you through it in 30 minutes.", button: cta?.button ?? "Book a demo" }
   const footCfg = footer === null ? null : {
     columns: footer?.columns ?? [
@@ -1543,7 +1538,7 @@ export default function PlumbPayrollTemplate({
               <a className="plb-btn plb-btn--ink plb-btn--sm" href={navCfg.cta.href ?? "#demo"} onClick={(e) => go(navCfg.cta.href, e)}>
                 {navCfg.cta.label}
               </a>
-              <button type="button" className="plb-burger" aria-expanded={menu} aria-label="Menu" onClick={() => setMenu((m) => !m)}>
+              <button ref={burgerRef} type="button" className="plb-burger" aria-expanded={menu} aria-label="Menu" onClick={() => setMenu((m) => !m)}>
                 <span />
                 <span />
               </button>
@@ -1568,7 +1563,7 @@ export default function PlumbPayrollTemplate({
       {heroCfg ? (
         <section className="plb-band plb-hero">
           <div className="plb-frame">
-            <div className="plb-col plb-split" data-reveal="">
+            <div className="plb-col plb-split">
               <h1 className="plb-h1">{lines(heroCfg.title)}</h1>
               <div className="plb-hero-side">
                 <p className="plb-lede">{heroCfg.text}</p>
@@ -1671,7 +1666,7 @@ export default function PlumbPayrollTemplate({
       {custCfg ? (
         <section className="plb-band" data-sec="customers">
           <div className="plb-frame">
-            <div className="plb-col plb-sec" data-reveal="">
+            <div className="plb-col plb-sec">
               <p className="plb-eyebrow">{custCfg.title}</p>
               <ul className="plb-logos">
                 {custCfg.names.map((c, i) => (
@@ -1705,14 +1700,13 @@ export default function PlumbPayrollTemplate({
         <section className="plb-band" data-sec="platform">
           <div className="plb-frame">
             <div className="plb-col plb-sec">
-              <div className="plb-split plb-split--sec" data-reveal="">
+              <div className="plb-split plb-split--sec">
                 <h2 className="plb-h2">{lines(platCfg.title)}</h2>
                 <p className="plb-lede">{platCfg.text}</p>
               </div>
               <div className="plb-bento">
-                <article className="plb-tile plb-tile--wide" data-reveal="">
+                <article className="plb-tile plb-tile--wide">
                   <div className="plb-tile-copy">
-                    <span className="plb-tile-k">Time tracking</span>
                     <h3>Clock in from the field, cost-coded to the job.</h3>
                     <p>Crews pick the job and cost code, geofencing confirms they're on site, and the hours land in payroll without a paper timesheet. Try it: clock in, wait a few seconds, clock out.</p>
                   </div>
@@ -1720,23 +1714,20 @@ export default function PlumbPayrollTemplate({
                     <ClockPhone reduced={reduced} />
                   </div>
                 </article>
-                <article className="plb-tile" data-reveal="">
+                <article className="plb-tile">
                   <div className="plb-tile-copy">
-                    <span className="plb-tile-k">Integrations</span>
                     <h3>Job costs straight into your ERP.</h3>
                   </div>
                   <SyncOrbit uid={uid} />
                 </article>
-                <article className="plb-tile" data-reveal="">
+                <article className="plb-tile">
                   <div className="plb-tile-copy">
-                    <span className="plb-tile-k">Multi-state taxes</span>
-                    <h3>Crews cross state lines. Withholding follows.</h3>
+                    <h3>Crews cross state lines, and withholding follows them.</h3>
                   </div>
                   <MultiState />
                 </article>
-                <article className="plb-tile plb-tile--wide plb-tile--rev" data-reveal="">
+                <article className="plb-tile plb-tile--wide plb-tile--rev">
                   <div className="plb-tile-copy">
-                    <span className="plb-tile-k">Pay options</span>
                     <h3>Pay every crew member the way they want to be paid.</h3>
                     <p>Direct deposit, paycards for the unbanked and paper checks printed and shipped to the job, all from the same payrun.</p>
                   </div>
@@ -1755,7 +1746,7 @@ export default function PlumbPayrollTemplate({
         <section className="plb-band" data-sec="stories">
           <div className="plb-frame">
             <div className="plb-col plb-sec">
-              <div className="plb-split plb-split--sec" data-reveal="">
+              <div className="plb-split plb-split--sec">
                 <h2 className="plb-h2">{lines(storyTitle)}</h2>
                 <div className="plb-story-nav">
                   <button type="button" className="plb-round" aria-label="Previous story" onClick={() => setQ((x) => (x - 1 + quotes.length) % quotes.length)}>
@@ -1769,7 +1760,7 @@ export default function PlumbPayrollTemplate({
                   </button>
                 </div>
               </div>
-              <figure className="plb-story" key={q} aria-live="polite" data-reveal="">
+              <figure className="plb-story" key={q} aria-live="polite">
                 <div className="plb-story-art" style={{ "--plb-panel": "var(--plb-p" + (q % 4) + ")", "--plb-pline": "color-mix(in srgb, var(--plb-p" + (q % 4) + ") 55%, #ffffff)" } as React.CSSProperties}>
                   <PanelArt uid={uid + "s"} layout={q + 1} seed={19} />
                   {quote.metric ? (
@@ -1804,11 +1795,11 @@ export default function PlumbPayrollTemplate({
         <section className="plb-band" data-sec="calculator">
           <div className="plb-frame">
             <div className="plb-col plb-sec">
-              <div className="plb-split plb-split--sec" data-reveal="">
+              <div className="plb-split plb-split--sec">
                 <h2 className="plb-h2">{lines(calcCfg.title)}</h2>
                 <p className="plb-lede">{calcCfg.text}</p>
               </div>
-              <div className="plb-calc" data-reveal="">
+              <div className="plb-calc">
                 <div className="plb-calc-in">
                   {[
                     { k: "Field employees", v: crew, set: setCrew, min: 10, max: 1500, step: 10, fmt: (n: number) => n.toLocaleString("en-US") },
@@ -1847,7 +1838,7 @@ export default function PlumbPayrollTemplate({
                       </span>
                     </div>
                     <a className="plb-btn plb-btn--accent plb-btn--wide" href="#demo" onClick={(e) => go("#demo", e)}>
-                      Get a real quote
+                      Get your quote
                     </a>
                   </div>
                 </div>
@@ -1862,8 +1853,8 @@ export default function PlumbPayrollTemplate({
         <section className="plb-band" data-sec="faq">
           <div className="plb-frame">
             <div className="plb-col plb-sec plb-faq-wrap">
-              <h2 className="plb-h2" data-reveal="">{faqCfg.title}</h2>
-              <ul className="plb-faq" data-reveal="">
+              <h2 className="plb-h2">{faqCfg.title}</h2>
+              <ul className="plb-faq">
                 {faqCfg.items.map((f, i) => {
                   const open = openQ === i
                   return (
@@ -1890,11 +1881,12 @@ export default function PlumbPayrollTemplate({
           <div className="plb-frame">
             <div className="plb-col plb-cta" style={{ "--plb-panel": "var(--plb-p0)", "--plb-pline": (pal.panels[0] ?? PALETTES.forest.panels[0])[1] } as React.CSSProperties}>
               <PanelArt uid={uid + "d"} layout={3} seed={53} />
-              <div className="plb-cta-in" data-reveal="">
+              <div className="plb-cta-in">
                 <h2 className="plb-h2">{lines(ctaCfg.title)}</h2>
                 <p>{ctaCfg.text}</p>
               </div>
-              <form className="plb-form" onSubmit={submitDemo} noValidate data-reveal="">
+              {/* The confirmation sits in the same grid cell as the fields, so the form keeps its height when it lands. */}
+              <form className="plb-form" onSubmit={submitDemo} noValidate data-sent={formState === "sent" ? "" : undefined}>
                 {formState === "sent" ? (
                   <div className="plb-sent" role="status">
                     <span className="plb-sent-ico">
@@ -1906,8 +1898,8 @@ export default function PlumbPayrollTemplate({
                       Book another
                     </button>
                   </div>
-                ) : (
-                  <>
+                ) : null}
+                <div className="plb-form-fields">
                     <label className="plb-field">
                       <span>Work email</span>
                       <input
@@ -1935,14 +1927,12 @@ export default function PlumbPayrollTemplate({
                       </div>
                     </div>
                     <button type="submit" className="plb-btn plb-btn--accent plb-btn--wide" disabled={formState === "sending"}>
-                      {formState === "sending" ? <Spinner /> : null}
-                      {formState === "sending" ? "Booking…" : ctaCfg.button}
+                      <Swap items={[ctaCfg.button, <><Spinner />Booking…</>]} on={formState === "sending" ? 1 : 0} />
                     </button>
                     <p className="plb-err" id={uid + "-err"} aria-live="polite">
                       {formState === "invalid" ? "Enter a work email so we can reach you." : formState === "error" ? "That didn't go through. Try again in a moment." : ""}
                     </p>
-                  </>
-                )}
+                </div>
               </form>
             </div>
           </div>
@@ -1975,7 +1965,7 @@ export default function PlumbPayrollTemplate({
             </div>
             <div className="plb-col plb-foot-note">
               <span>{footCfg.note}</span>
-              <span>Privacy · Terms · Licenses</span>
+              <span className="plb-foot-legal"><span>Privacy</span><span>Terms</span><span>Licenses</span></span>
             </div>
           </div>
           <div className="plb-hatch" aria-hidden="true">
@@ -2027,11 +2017,11 @@ const PLB_CSS = `
 .plb-btn--sm{height:36px;padding:0 14px;font-size:14px}
 .plb-btn--wide{width:100%}
 .plb-btn--accent{background:var(--plb-accent);color:var(--plb-accent-ink)}
-.plb-btn--accent:hover:not([disabled]){background:color-mix(in srgb,var(--plb-accent) 86%,#000);box-shadow:0 8px 22px -10px var(--plb-accent)}
+@media (hover:hover) and (pointer:fine){.plb-btn--accent:hover:not([disabled]){background:color-mix(in srgb,var(--plb-accent) 86%,#000);box-shadow:0 8px 22px -10px var(--plb-accent)}}
 .plb-btn--ink{background:var(--plb-ink);color:var(--plb-page)}
-.plb-btn--ink:hover{background:color-mix(in srgb,var(--plb-ink) 84%,var(--plb-accent))}
+@media (hover:hover) and (pointer:fine){.plb-btn--ink:hover{background:color-mix(in srgb,var(--plb-ink) 84%,var(--plb-accent))}}
 .plb-btn--ghost{border:1px solid var(--plb-rule);background:var(--plb-page)}
-.plb-btn--ghost:hover:not([disabled]){border-color:var(--plb-ink)}
+@media (hover:hover) and (pointer:fine){.plb-btn--ghost:hover:not([disabled]){border-color:var(--plb-ink)}}
 .plb-spin{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:plb-spin .7s linear infinite;flex:none}
 @keyframes plb-spin{to{transform:rotate(360deg)}}
 
@@ -2043,9 +2033,9 @@ const PLB_CSS = `
 .plb-brand-link{display:inline-flex;border-radius:4px}
 .plb-nav-links{display:flex;gap:clamp(18px,2.6vw,36px);font-size:15px;color:var(--plb-muted)}
 .plb-nav-links a,.plb-nav-login{position:relative;transition:color .2s}
-.plb-nav-links a:hover,.plb-nav-login:hover{color:var(--plb-ink)}
+@media (hover:hover) and (pointer:fine){.plb-nav-links a:hover,.plb-nav-login:hover{color:var(--plb-ink)}}
 .plb-nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
-.plb-nav-links a:hover::after{transform:scaleX(1)}
+@media (hover:hover) and (pointer:fine){.plb-nav-links a:hover::after{transform:scaleX(1)}}
 .plb-nav-end{display:flex;align-items:center;gap:18px}
 .plb-nav-login{font-size:15px;color:var(--plb-muted)}
 .plb-burger{display:none;width:40px;height:40px;border-radius:4px;align-items:center;justify-content:center;flex-direction:column;gap:6px}
@@ -2065,17 +2055,18 @@ const PLB_CSS = `
 .plb-hero-side{display:flex;flex-direction:column;gap:30px;padding-top:6px}
 .plb-more{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;font-size:clamp(16px,1.2vw,19px);font-weight:500;border-radius:3px}
 .plb-hook{transition:transform .3s cubic-bezier(.2,.8,.2,1)}
-.plb-more:hover .plb-hook{transform:translateX(4px)}
+@media (hover:hover) and (pointer:fine){.plb-more:hover .plb-hook{transform:translateX(4px)}}
+.plb-foot-legal{display:inline-flex;gap:18px}
 .plb-eyebrow{font-size:15px;color:var(--plb-muted);margin-bottom:28px}
 
-/* ---- reveal ---- */
-.plb-root [data-reveal]{opacity:0;transform:translateY(18px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
-.plb-root [data-reveal][data-in]{opacity:1;transform:none}
+/* ---- panel art ---- */
+.plb-hero .plb-h1{animation:plb-up .7s cubic-bezier(.23,1,.32,1) .1s both}
+.plb-hero .plb-hero-side{animation:plb-up .7s cubic-bezier(.23,1,.32,1) .4s both}
 
 /* ---- tour ---- */
 .plb-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:8px;gap:0}
 .plb-tab{position:relative;display:flex;align-items:center;justify-content:center;height:66px;border-radius:2px;font-size:clamp(15px,1.3vw,20px);font-weight:500;letter-spacing:-.015em;color:var(--plb-ink);transition:background-color .25s,color .25s;overflow:hidden;white-space:nowrap;padding:0 14px}
-.plb-tab:hover{background:color-mix(in srgb,var(--plb-soft) 60%,transparent)}
+@media (hover:hover) and (pointer:fine){.plb-tab:hover{background:color-mix(in srgb,var(--plb-soft) 60%,transparent)}}
 .plb-tab[aria-selected="true"]{background:var(--plb-soft)}
 .plb-tab-prog{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--plb-ink);transform:scaleX(0);transform-origin:left;animation:plb-prog var(--plb-autoplay) linear forwards;animation-play-state:paused;opacity:.75}
 .plb-tab-prog[data-run]{animation-play-state:running}
@@ -2086,6 +2077,7 @@ const PLB_CSS = `
 .plb-art-drift{transform:translate(var(--plb-dx,0px),var(--plb-dy,0px));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 @keyframes plb-fade{from{opacity:0}}
 .plb-card{position:absolute;left:12.5%;right:12.5%;top:13.6%;bottom:0;background:var(--plb-page);border-radius:7px 7px 0 0;box-shadow:0 30px 60px -30px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.04);overflow:hidden;animation:plb-rise .7s cubic-bezier(.2,.8,.2,1)}
+.plb-card::after{content:"";position:absolute;left:0;right:0;bottom:0;height:64px;background:linear-gradient(180deg,color-mix(in srgb,var(--plb-page) 0%,transparent),var(--plb-page) 88%);pointer-events:none;z-index:2}
 @keyframes plb-rise{from{opacity:0;transform:translateY(26px)}}
 .plb-caption{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--plb-rule);padding:0}
 .plb-caption > *{padding:clamp(28px,3.2vw,48px) clamp(20px,3.2vw,43px);animation:plb-up .6s cubic-bezier(.2,.8,.2,1) both}
@@ -2096,15 +2088,22 @@ const PLB_CSS = `
 .plb-mock{padding:clamp(18px,2.6vw,32px);font-size:15px;color:var(--plb-ink)}
 .plb-run-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:24px}
 .plb-mock-title{font-size:clamp(18px,1.6vw,22px);font-weight:500;letter-spacing:-.02em;line-height:1.2}
-.plb-mock-sub{margin-top:6px;font-size:13.5px;color:var(--plb-muted)}
+.plb-mock-sub{margin-top:6px;font-size:13px;color:var(--plb-muted)}
 .plb-meta{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:14px}
-.plb-meta dt{font-size:12.5px;color:var(--plb-muted)}
+.plb-meta dt{font-size:13px;color:var(--plb-muted)}
 .plb-meta dd{font-size:13px;margin-top:2px}
 .plb-approve{flex:none;height:46px;border-radius:3px;font-size:15px;min-width:158px}
 .plb-approve[data-state="blocked"]{animation:plb-shake .4s}
 .plb-approve[data-state="done"]{background:var(--plb-good);opacity:1}
 @keyframes plb-shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
 .plb-alerts{display:flex;flex-direction:column;gap:11px}
+.plb-alert-slot{display:grid}
+.plb-alert-slot>*{grid-area:1/1;align-self:start}
+.plb-alert-slot .plb-banner{margin:0;align-self:center}
+.plb-alerts[data-covered]{visibility:hidden}
+.plb-swap{display:inline-grid;justify-items:center}
+.plb-swap>*{grid-area:1/1;display:inline-flex;align-items:center;gap:8px}
+.plb-swap>:not([data-on]){visibility:hidden}
 .plb-alerts[data-pulse] .plb-alert:not([data-done]){animation:plb-flash .9s}
 @keyframes plb-flash{30%{box-shadow:0 0 0 3px color-mix(in srgb,var(--plb-warn-ink) 40%,transparent)}}
 .plb-alert{display:flex;align-items:center;gap:14px;min-height:42px;padding:0 16px 0 18px;border-radius:4px;background:var(--plb-warn);color:var(--plb-warn-ink);font-size:14px;transition:background-color .35s,color .35s}
@@ -2112,11 +2111,11 @@ const PLB_CSS = `
 .plb-alert-txt{flex:1;min-width:0;padding:10px 0;color:color-mix(in srgb,var(--plb-warn-ink) 85%,transparent)}
 .plb-alert-ico{display:inline-flex;color:color-mix(in srgb,var(--plb-warn-ink) 92%,#000)}
 .plb-alert-act{font-weight:500;font-size:14px;padding:6px 8px;margin-right:-8px;border-radius:3px;transition:background-color .2s}
-.plb-alert-act:hover{background:color-mix(in srgb,var(--plb-warn-ink) 10%,transparent)}
+@media (hover:hover) and (pointer:fine){.plb-alert-act:hover{background:color-mix(in srgb,var(--plb-warn-ink) 10%,transparent)}}
 .plb-alert[data-done]{background:color-mix(in srgb,var(--plb-good) 10%,var(--plb-page));color:var(--plb-good)}
 .plb-alert[data-done] .plb-alert-txt{color:color-mix(in srgb,var(--plb-good) 80%,var(--plb-ink))}
 .plb-alert[data-done] .plb-alert-ico{width:18px;height:18px;border-radius:50%;background:var(--plb-good);color:#fff;justify-content:center;align-items:center}
-.plb-alert[data-done] .plb-alert-act:hover{background:color-mix(in srgb,var(--plb-good) 12%,transparent)}
+@media (hover:hover) and (pointer:fine){.plb-alert[data-done] .plb-alert-act:hover{background:color-mix(in srgb,var(--plb-good) 12%,transparent)}}
 .plb-banner{display:flex;align-items:center;gap:12px;padding:12px 16px;margin:-6px 0 14px;border-radius:4px;font-size:14px;animation:plb-up .4s cubic-bezier(.2,.8,.2,1)}
 .plb-banner span{flex:1}
 .plb-banner--good{background:var(--plb-good);color:#fff}
@@ -2132,21 +2131,21 @@ const PLB_CSS = `
 .plb-lines{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(24px,5vw,54px)}
 .plb-line{display:flex;justify-content:space-between;gap:16px;padding:15px 0;border-bottom:1px solid var(--plb-rule);font-size:15px}
 .plb-line dd{font-variant-numeric:tabular-nums}
-.plb-chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;font-size:12.5px;font-weight:500;white-space:nowrap;background:var(--plb-soft);color:var(--plb-muted)}
+.plb-chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:500;white-space:nowrap;background:var(--plb-soft);color:var(--plb-muted)}
 .plb-chip--good,.plb-chip[data-st="filed"]{background:color-mix(in srgb,var(--plb-good) 12%,var(--plb-page));color:var(--plb-good)}
 .plb-chip[data-st="filing"]{background:color-mix(in srgb,var(--plb-accent) 12%,var(--plb-page));color:var(--plb-accent)}
 .plb-seg{display:flex;gap:4px;padding:4px;border-radius:5px;background:var(--plb-soft);overflow-x:auto;scrollbar-width:none}
 .plb-seg::-webkit-scrollbar{display:none}
-.plb-seg-btn{flex:1 0 auto;height:34px;padding:0 14px;border-radius:3px;font-size:13.5px;color:var(--plb-muted);white-space:nowrap;transition:background-color .2s,color .2s,box-shadow .2s}
-.plb-seg-btn:hover{color:var(--plb-ink)}
+.plb-seg-btn{flex:1 0 auto;height:34px;padding:0 14px;border-radius:3px;font-size:13px;color:var(--plb-muted);white-space:nowrap;transition:background-color .2s,color .2s,box-shadow .2s}
+@media (hover:hover) and (pointer:fine){.plb-seg-btn:hover{color:var(--plb-ink)}}
 .plb-seg-btn[aria-checked="true"]{background:var(--plb-page);color:var(--plb-ink);box-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 1px var(--plb-rule)}
 .plb-seg--sm .plb-seg-btn{height:30px;font-size:13px;padding:0 11px}
 .plb-table{margin-top:18px;font-size:14px}
 .plb-tr{display:grid;grid-template-columns:minmax(0,2.1fr) repeat(4,minmax(0,1fr));gap:12px;align-items:center;width:100%;padding:12px 10px;border-bottom:1px solid var(--plb-rule);font-variant-numeric:tabular-nums;transition:background-color .2s}
 .plb-tr > span:not(:first-child){text-align:right}
 .plb-tr > span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.plb-th{font-size:12.5px;color:var(--plb-muted);padding-top:4px}
-.plb-tr[aria-pressed]:hover{background:color-mix(in srgb,var(--plb-soft) 70%,transparent)}
+.plb-th{font-size:13px;color:var(--plb-muted);padding-top:4px}
+@media (hover:hover) and (pointer:fine){.plb-tr[aria-pressed]:hover{background:color-mix(in srgb,var(--plb-soft) 70%,transparent)}}
 .plb-tr[aria-pressed="true"]{background:var(--plb-soft);box-shadow:inset 2px 0 0 var(--plb-panel)}
 .plb-fringe{margin-top:20px}
 .plb-fringe-k{font-size:13px;color:var(--plb-muted)}
@@ -2183,7 +2182,7 @@ const PLB_CSS = `
 .plb-bar-track [data-k="comp"],.plb-tip [data-k="comp"] i{background:color-mix(in srgb,var(--plb-panel) 26%,#fff)}
 .plb-bar-track span:first-child{border-radius:2px 0 0 2px}
 .plb-bar-budget{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--plb-ink);border-radius:1px;transition:left .7s cubic-bezier(.2,.8,.2,1)}
-.plb-tip{position:absolute;right:0;bottom:calc(100% + 6px);z-index:3;display:flex;flex-wrap:wrap;gap:4px 14px;max-width:420px;padding:10px 12px;border-radius:4px;background:var(--plb-ink);color:var(--plb-page);font-size:12.5px;box-shadow:0 10px 24px -10px rgba(0,0,0,.5);animation:plb-up .2s ease-out}
+.plb-tip{position:absolute;right:0;bottom:calc(100% + 6px);z-index:3;display:flex;flex-wrap:wrap;gap:4px 14px;max-width:420px;padding:10px 12px;border-radius:4px;background:var(--plb-ink);color:var(--plb-page);font-size:13px;box-shadow:0 10px 24px -10px rgba(0,0,0,.5);animation:plb-up .2s ease-out}
 .plb-tip span{display:inline-flex;align-items:center;gap:6px}
 .plb-tip i{width:8px;height:8px;border-radius:2px}
 .plb-tip b{font-weight:500;font-variant-numeric:tabular-nums}
@@ -2193,27 +2192,27 @@ const PLB_CSS = `
 .plb-filing{display:flex;align-items:center;gap:14px;padding:13px 4px;border-bottom:1px solid var(--plb-rule);transition:background-color .3s}
 .plb-filing[data-st="filing"]{background:color-mix(in srgb,var(--plb-accent) 5%,transparent)}
 .plb-filing-ico{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--plb-soft);color:var(--plb-muted);flex:none}
-.plb-filing[data-st="filed"] .plb-filing-ico{background:var(--plb-good);color:#fff;animation:plb-pop .35s cubic-bezier(.2,1.6,.4,1)}
+.plb-filing[data-st="filed"] .plb-filing-ico{background:var(--plb-good);color:#fff;animation:plb-pop .35s cubic-bezier(.23,1,.32,1)}
 .plb-filing[data-st="filing"] .plb-filing-ico{color:var(--plb-accent)}
-@keyframes plb-pop{from{transform:scale(.4)}}
+@keyframes plb-pop{from{opacity:0;transform:scale(.85)}}
 .plb-doc{width:10px;height:12px;border:1.5px solid currentColor;border-radius:1.5px}
 .plb-filing-k{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.plb-filing-k b{font-weight:500;font-size:14.5px}
+.plb-filing-k b{font-weight:500;font-size:14px}
 .plb-filing-k span{font-size:13px;color:var(--plb-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ---- customers & numbers ---- */
 .plb-logos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--plb-rule);border-right:0}
 .plb-logos li{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:140px;padding:16px 10px;border-right:1px solid var(--plb-rule);text-align:center;transition:background-color .3s}
-.plb-logos li:hover{background:var(--plb-soft)}
+@media (hover:hover) and (pointer:fine){.plb-logos li:hover{background:var(--plb-soft)}}
 .plb-logo{display:inline-flex;flex-direction:column;align-items:center;gap:10px;white-space:nowrap;font-size:clamp(14px,1.2vw,17px);font-weight:600;letter-spacing:-.03em;color:color-mix(in srgb,var(--plb-ink) 72%,var(--plb-page));transition:color .3s}
 .plb-logo svg{color:color-mix(in srgb,var(--plb-muted) 70%,var(--plb-page));transition:color .3s,transform .4s cubic-bezier(.2,.8,.2,1)}
-.plb-logos li:hover .plb-logo{color:var(--plb-ink)}
-.plb-logos li:hover .plb-logo svg{color:var(--plb-p0);transform:rotate(-8deg) scale(1.08)}
+@media (hover:hover) and (pointer:fine){.plb-logos li:hover .plb-logo{color:var(--plb-ink)}}
+@media (hover:hover) and (pointer:fine){.plb-logos li:hover .plb-logo svg{color:var(--plb-p0);transform:rotate(-8deg) scale(1.08)}}
 .plb-logo[data-i="1"]{font-weight:700;letter-spacing:.02em;text-transform:uppercase;font-size:clamp(11px,.95vw,13.5px)}
 .plb-logo[data-i="2"]{font-family:ui-serif,Georgia,"Times New Roman",serif;font-weight:500;letter-spacing:-.01em;font-style:italic}
 .plb-logo[data-i="4"]{font-weight:800;letter-spacing:-.05em}
 .plb-logo-trade{font-size:12px;color:var(--plb-muted);opacity:0;transform:translateY(-4px);transition:opacity .3s,transform .3s}
-.plb-logos li:hover .plb-logo-trade{opacity:1;transform:none}
+@media (hover:hover) and (pointer:fine){.plb-logos li:hover .plb-logo-trade{opacity:1;transform:none}}
 .plb-numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-left:1px solid var(--plb-rule);border-right:1px solid var(--plb-rule)}
 .plb-number{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:14px;padding:clamp(28px,3.4vw,48px) clamp(18px,2.4vw,32px);border-right:1px solid var(--plb-rule)}
 .plb-number:last-child{border-right:0}
@@ -2226,29 +2225,27 @@ const PLB_CSS = `
 .plb-tile--wide{grid-column:span 2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:stretch}
 .plb-tile--rev .plb-tile-copy{order:2}
 .plb-tile-copy{display:flex;flex-direction:column;gap:12px}
-.plb-tile-k{font-size:13px;color:var(--plb-muted);display:inline-flex;align-items:center;gap:8px}
-.plb-tile-k::before{content:"";width:7px;height:7px;background:var(--plb-p0);border-radius:1px}
 .plb-tile h3{font-size:clamp(20px,1.7vw,25px);line-height:1.2;font-weight:500;letter-spacing:-.025em}
-.plb-tile p{font-size:15.5px;line-height:1.6;color:var(--plb-muted)}
+.plb-tile p{font-size:15px;line-height:1.6;color:var(--plb-muted)}
 .plb-tile-art{position:relative;display:flex;align-items:center;justify-content:center;min-height:360px;background:var(--plb-panel);border-radius:3px;overflow:hidden;padding:24px}
 .plb-tile-art::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-28.8deg,transparent 0 46px,color-mix(in srgb,var(--plb-panel) 55%,#fff) 46px 48.5px);opacity:.55}
 .plb-phone{position:relative;width:236px;padding:16px 16px 14px;border-radius:30px;background:var(--plb-page);box-shadow:0 0 0 7px var(--plb-ink),0 30px 60px -20px rgba(0,0,0,.5);font-size:13px}
 .plb-phone-notch{width:64px;height:6px;border-radius:999px;background:var(--plb-ink);margin:0 auto 14px;opacity:.9}
 .plb-phone-top{display:flex;justify-content:space-between;align-items:center;font-weight:500}
-.plb-geo{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--plb-good);font-weight:500}
+.plb-geo{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--plb-good);font-weight:500}
 .plb-geo i{width:7px;height:7px;border-radius:50%;background:var(--plb-good);box-shadow:0 0 0 3px color-mix(in srgb,var(--plb-good) 22%,transparent)}
 .plb-phone-job{font-size:12px;color:var(--plb-muted);margin-top:2px}
 .plb-phone-clock{margin:16px 0 12px;font-size:36px;font-weight:500;letter-spacing:-.03em;text-align:center;font-variant-numeric:tabular-nums}
 .plb-phone-codes{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
-.plb-phone-codes button{height:26px;padding:0 9px;border-radius:999px;border:1px solid var(--plb-rule);font-size:11.5px;color:var(--plb-muted);transition:background-color .2s,color .2s,border-color .2s}
+.plb-phone-codes button{height:26px;padding:0 9px;border-radius:999px;border:1px solid var(--plb-rule);font-size:12px;color:var(--plb-muted);transition:background-color .2s,color .2s,border-color .2s}
 .plb-phone-codes button[aria-checked="true"]{background:var(--plb-ink);border-color:var(--plb-ink);color:var(--plb-page)}
 .plb-phone-codes button[disabled]{cursor:default}
 .plb-phone-codes button[disabled]:not([aria-checked="true"]){opacity:.45}
-.plb-phone-btn{display:flex;align-items:center;justify-content:center;width:100%;height:44px;margin-top:14px;border-radius:12px;background:var(--plb-good);color:#fff;font-weight:600;font-size:14.5px;transition:background-color .25s,transform .15s}
+.plb-phone-btn{display:flex;align-items:center;justify-content:center;width:100%;height:44px;margin-top:14px;border-radius:12px;background:var(--plb-good);color:#fff;font-weight:600;font-size:14px;transition:background-color .25s,transform .15s}
 .plb-phone-btn:active{transform:scale(.97)}
 .plb-phone-btn[data-on]{background:#b4341f}
 .plb-phone-log{margin-top:12px;display:flex;flex-direction:column}
-.plb-phone-log li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 2px;border-top:1px solid var(--plb-rule);font-size:11.5px;color:var(--plb-muted);animation:plb-up .35s ease-out}
+.plb-phone-log li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 2px;border-top:1px solid var(--plb-rule);font-size:12px;color:var(--plb-muted);animation:plb-up .35s ease-out}
 .plb-phone-log span{display:flex;flex-direction:column;min-width:0}
 .plb-phone-log b{color:var(--plb-ink);font-weight:500;font-size:12px}
 .plb-phone-log em{font-style:normal;font-weight:500;color:var(--plb-ink);font-variant-numeric:tabular-nums}
@@ -2259,8 +2256,8 @@ const PLB_CSS = `
 .plb-sync-link[data-hot]{stroke:var(--plb-p0)}
 .plb-sync[data-state="syncing"] .plb-sync-link{stroke:var(--plb-p0);animation:plb-flow .6s linear infinite}
 @keyframes plb-flow{to{stroke-dashoffset:-18}}
-.plb-sync-node{position:absolute;transform:translate(-50%,-50%);padding:5px 9px;border-radius:999px;background:var(--plb-page);border:1px solid var(--plb-rule);font-size:11.5px;white-space:nowrap;box-shadow:0 2px 6px -3px rgba(0,0,0,.2);transition:border-color .25s,transform .25s;cursor:default}
-.plb-sync-node:hover{border-color:var(--plb-p0);transform:translate(-50%,-50%) scale(1.05)}
+.plb-sync-node{position:absolute;transform:translate(-50%,-50%);padding:5px 9px;border-radius:999px;background:var(--plb-page);border:1px solid var(--plb-rule);font-size:12px;white-space:nowrap;box-shadow:0 2px 6px -3px rgba(0,0,0,.2);transition:border-color .25s,transform .25s;cursor:default}
+@media (hover:hover) and (pointer:fine){.plb-sync-node:hover{border-color:var(--plb-p0);transform:translate(-50%,-50%) scale(1.05)}}
 .plb-sync[data-state="done"] .plb-sync-node{border-color:color-mix(in srgb,var(--plb-good) 45%,var(--plb-rule))}
 .plb-sync-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--plb-muted)}
 .plb-ms{display:flex;flex-direction:column;gap:14px;flex:1;justify-content:flex-end}
@@ -2290,7 +2287,7 @@ const PLB_CSS = `
 .plb-story-nav{display:flex;align-items:center;gap:14px;justify-self:end}
 .plb-story-count{font-size:14px;color:var(--plb-muted);font-variant-numeric:tabular-nums}
 .plb-round{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;border:1px solid var(--plb-rule);transition:border-color .2s,background-color .2s}
-.plb-round:hover{border-color:var(--plb-ink);background:var(--plb-soft)}
+@media (hover:hover) and (pointer:fine){.plb-round:hover{border-color:var(--plb-ink);background:var(--plb-soft)}}
 .plb-story{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);border:1px solid var(--plb-rule);min-height:420px}
 .plb-story-art{position:relative;background:var(--plb-panel);overflow:hidden;display:flex;align-items:flex-end;padding:clamp(20px,2.6vw,36px);isolation:isolate}
 .plb-story-art .plb-art{inset:0;width:100%;height:100%}
@@ -2301,7 +2298,7 @@ const PLB_CSS = `
 .plb-metric-v svg{color:var(--plb-muted)}
 .plb-story-copy{display:flex;flex-direction:column;justify-content:space-between;gap:36px;padding:clamp(28px,3.6vw,56px);animation:plb-up .6s cubic-bezier(.2,.8,.2,1)}
 .plb-story-copy blockquote{font-size:clamp(21px,2vw,30px);line-height:1.35;letter-spacing:-.025em;font-weight:450}
-.plb-story-copy figcaption{display:flex;align-items:center;gap:14px;font-size:14.5px;color:var(--plb-muted)}
+.plb-story-copy figcaption{display:flex;align-items:center;gap:14px;font-size:14px;color:var(--plb-muted)}
 .plb-story-copy figcaption span:last-child{display:flex;flex-direction:column}
 .plb-story-copy figcaption b{color:var(--plb-ink);font-weight:500}
 .plb-avatar{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;color:#fff;font-weight:600;font-size:15px;letter-spacing:.02em;flex:none;box-shadow:inset 0 0 0 3px rgba(255,255,255,.18)}
@@ -2310,7 +2307,7 @@ const PLB_CSS = `
 .plb-calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid var(--plb-rule)}
 .plb-calc-in{display:flex;flex-direction:column;gap:34px;padding:clamp(24px,3.4vw,52px)}
 .plb-range{display:flex;flex-direction:column;gap:14px}
-.plb-range-k{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15.5px;color:var(--plb-muted)}
+.plb-range-k{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;color:var(--plb-muted)}
 .plb-range-k b{color:var(--plb-ink);font-weight:500;font-size:20px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .plb-range input{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;margin:0;background:linear-gradient(90deg,var(--plb-ink) var(--plb-fill),var(--plb-rule) var(--plb-fill));cursor:pointer}
 .plb-range input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--plb-page);border:2px solid var(--plb-ink);box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .15s}
@@ -2329,7 +2326,7 @@ const PLB_CSS = `
 .plb-faq{border-top:1px solid var(--plb-rule)}
 .plb-faq li{border-bottom:1px solid var(--plb-rule)}
 .plb-faq button{display:flex;justify-content:space-between;align-items:center;gap:20px;width:100%;padding:24px 0;font-size:clamp(17px,1.4vw,20px);font-weight:500;letter-spacing:-.015em;transition:color .2s}
-.plb-faq button:hover{color:color-mix(in srgb,var(--plb-ink) 70%,var(--plb-accent))}
+@media (hover:hover) and (pointer:fine){.plb-faq button:hover{color:color-mix(in srgb,var(--plb-ink) 70%,var(--plb-accent))}}
 .plb-plus{position:relative;width:14px;height:14px;flex:none}
 .plb-plus::before,.plb-plus::after{content:"";position:absolute;left:0;right:0;top:50%;height:1.5px;margin-top:-.75px;background:currentColor;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .plb-plus::after{transform:rotate(90deg)}
@@ -2341,43 +2338,49 @@ const PLB_CSS = `
 .plb-cta .plb-art{inset:0;width:100%;height:100%}
 .plb-cta-in{position:relative;z-index:1;display:flex;flex-direction:column;gap:20px}
 .plb-cta-in p{font-size:clamp(16px,1.3vw,19px);line-height:1.6;color:rgba(255,255,255,.82);max-width:30em}
-.plb-form{position:relative;z-index:1;display:flex;flex-direction:column;gap:16px;padding:clamp(22px,2.6vw,32px);border-radius:6px;background:var(--plb-page);color:var(--plb-ink);box-shadow:0 30px 60px -30px rgba(0,0,0,.5)}
-.plb-field{display:flex;flex-direction:column;gap:8px;font-size:13.5px;color:var(--plb-muted)}
+.plb-form{position:relative;z-index:1;display:grid;padding:clamp(22px,2.6vw,32px);border-radius:6px;background:var(--plb-page);color:var(--plb-ink);box-shadow:0 30px 60px -30px rgba(0,0,0,.5)}
+.plb-field{display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--plb-muted)}
 .plb-field input{height:46px;padding:0 14px;border-radius:3px;border:1px solid var(--plb-rule);background:var(--plb-page);font-size:16px;color:var(--plb-ink);outline:none;transition:border-color .2s,box-shadow .2s}
 .plb-field input:focus{border-color:var(--plb-ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--plb-accent) 18%,transparent)}
 .plb-field input[aria-invalid="true"]{border-color:#b4341f}
 .plb-crew{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.plb-crew button{text-align:center;height:40px;border-radius:3px;border:1px solid var(--plb-rule);font-size:13.5px;color:var(--plb-ink);transition:border-color .2s,background-color .2s,color .2s}
-.plb-crew button:hover{border-color:var(--plb-ink)}
+.plb-crew button{text-align:center;height:40px;border-radius:3px;border:1px solid var(--plb-rule);font-size:13px;color:var(--plb-ink);transition:border-color .2s,background-color .2s,color .2s}
+@media (hover:hover) and (pointer:fine){.plb-crew button:hover{border-color:var(--plb-ink)}}
 .plb-crew button[aria-checked="true"]{background:var(--plb-ink);color:var(--plb-page);border-color:var(--plb-ink)}
 .plb-err{min-height:18px;font-size:13px;color:#b4341f;margin-top:-6px}
-.plb-sent{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px 0;font-size:15px;color:var(--plb-muted);animation:plb-up .4s ease-out}
+.plb-form>*{grid-area:1/1;min-width:0}
+.plb-form-fields{display:flex;flex-direction:column;gap:16px}
+.plb-form[data-sent] .plb-form-fields{visibility:hidden}
+.plb-sent{align-self:center;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px 0;font-size:15px;color:var(--plb-muted);animation:plb-up .4s ease-out}
 .plb-sent b{font-size:22px;font-weight:500;letter-spacing:-.025em;color:var(--plb-ink)}
-.plb-sent-ico{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--plb-good);color:#fff;margin-bottom:6px;animation:plb-pop .4s cubic-bezier(.2,1.6,.4,1)}
+.plb-sent-ico{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--plb-good);color:#fff;margin-bottom:6px;animation:plb-pop .4s cubic-bezier(.23,1,.32,1)}
 .plb-sent .plb-banner-act{color:var(--plb-ink);margin-top:8px}
 
 /* ---- footer ---- */
 .plb-foot-in{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(4,minmax(0,1fr));gap:32px;padding:clamp(56px,6vw,88px) 0 48px}
 .plb-foot-brand{display:flex;flex-direction:column;gap:14px}
 .plb-foot-brand p{font-size:15px;color:var(--plb-muted);max-width:18em}
-.plb-foot-col{display:flex;flex-direction:column;gap:14px;font-size:14.5px}
+.plb-foot-col{display:flex;flex-direction:column;gap:14px;font-size:14px}
 .plb-foot-col > span{color:var(--plb-ink);font-weight:500}
 .plb-foot-col ul{display:flex;flex-direction:column;gap:10px}
 .plb-foot-col a{color:var(--plb-muted);transition:color .2s}
-.plb-foot-col a:hover{color:var(--plb-ink)}
+@media (hover:hover) and (pointer:fine){.plb-foot-col a:hover{color:var(--plb-ink)}}
 .plb-foot-note{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:24px 0 36px;border-top:1px solid var(--plb-rule);font-size:13px;color:var(--plb-muted)}
 .plb-hatch{position:relative;height:clamp(48px,6vw,80px);background:repeating-linear-gradient(-45deg,transparent 0 9px,var(--plb-rule) 9px 10px);border-top:1px dashed var(--plb-guide)}
 .plb-hatch .plb-frame{height:100%}
 
 /* ---- narrow ---- */
 @media (max-width:1100px){
+  .plb-tile--wide{grid-template-columns:minmax(0,1fr)}
+  .plb-tile--rev .plb-tile-copy{order:0}
   .plb-logos{grid-template-columns:repeat(3,minmax(0,1fr))}
   .plb-logos li{border-bottom:1px solid var(--plb-rule)}
   .plb-logos{border-bottom:0}
   .plb-numbers{grid-template-columns:repeat(2,minmax(0,1fr))}
   .plb-number:nth-child(2){border-right:0}
   .plb-number:nth-child(-n+2){border-bottom:1px solid var(--plb-rule)}
-  .plb-card{left:6%;right:6%;top:9%}
+  .plb-panel{height:620px}
+  .plb-card{left:6%;right:6%;top:40px}
   .plb-foot-in{grid-template-columns:repeat(4,minmax(0,1fr))}
   .plb-foot-brand{grid-column:1 / -1}
 }
@@ -2392,9 +2395,8 @@ const PLB_CSS = `
   .plb-bento{grid-template-columns:minmax(0,1fr)}
   .plb-tile--wide{grid-column:auto;grid-template-columns:minmax(0,1fr)}
   .plb-tile--rev .plb-tile-copy{order:0}
-  .plb-tabs{display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory}
-  .plb-tabs::-webkit-scrollbar{display:none}
-  .plb-tab{flex:1 0 auto;height:54px;font-size:15px;scroll-snap-align:start}
+  .plb-tabs{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  .plb-tab{height:48px;font-size:15px}
   .plb-gap{height:28px}
   .plb-panel{height:600px}
   .plb-card{left:16px;right:16px;top:24px}
@@ -2417,7 +2419,7 @@ const PLB_CSS = `
   .plb-mock{padding:16px}
   .plb-alert{gap:10px}
   .plb-stat{padding:12px}
-  .plb-stat b{font-size:15.5px}
+  .plb-stat b{font-size:15px}
   .plb-stats--3{grid-template-columns:minmax(0,1fr)}
   .plb-logos{grid-template-columns:repeat(2,minmax(0,1fr))}
   .plb-numbers{grid-template-columns:minmax(0,1fr)}
@@ -2430,7 +2432,6 @@ const PLB_CSS = `
 
 @media (prefers-reduced-motion:reduce){
   .plb-root *,.plb-root *::before,.plb-root *::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
-  .plb-root [data-reveal]{opacity:1;transform:none}
   .plb-art-drift{transform:none}
 }
 `

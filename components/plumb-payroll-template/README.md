@@ -15,7 +15,7 @@ by diagonal lines and speckled strips, holding a live mock of the product:
   or year to date.
 - **Compliance**: certified payroll and tax filings you can submit in one go.
 
-Around it: a hero, customers, numbers that count up, a platform bento (a phone
+Around it: a hero, customers, an optional band of your own numbers that count up, a platform bento (a phone
 you can clock in on, an ERP sync, multi-state withholding, pay options),
 customer stories, a savings calculator, questions, a demo form and a footer.
 
@@ -62,14 +62,14 @@ person and number in the defaults is made up.
 | `brand` | `"Plumb"` | Wordmark in the nav and footer, and in the default copy. |
 | `logo` | drawn plumb bob | Replaces the mark beside the wordmark. |
 | `nav` | 5 links, *Log in*, *Book a demo* | `{ links?, login?, cta? }` of `{ label, href? }`. An `href` of `#showcase`, `#customers`, `#platform`, `#stories`, `#calculator`, `#faq` or `#demo` scrolls within the page. `null` hides it. |
-| `hero` | *Blazing-fast construction payroll.* | `{ title?, text?, link? }`. `\n` in `title` breaks the line; pass it in braces. `null` hides it. |
+| `hero` | *Construction payroll that runs in minutes.* | `{ title?, text?, link? }`. `\n` in `title` breaks the line; pass it in braces. `null` hides it. |
 | `tabs` | 4 tabs | `{ kind: "run" \| "rates" \| "costs" \| "compliance", label, title, text }[]`. `kind` picks the mock; `title` and `text` are the caption under the panel. Any order, any subset. |
 | `payrun` | Mar 30 – Apr 5 | `{ period, meta, alerts, stats, left, right }`. Figures are `{ label, value }`; a numeric value counts up. Each alert is `{ id, title, text, fixed, delta? }`, where `delta` maps a figure's label to the amount resolving it adds. |
 | `rates` | 3 jobs × 5 classifications | `{ classes: string[], jobs: { name, kind, rates: [base, fringe][] }[] }`. |
 | `costs` | 4 jobs | `{ name, code, wages, taxes, fringe, comp, budget }[]`, weekly amounts. |
 | `filings` | 6 filings | `{ name, agency, scope }[]`. |
 | `customers` | 6 made-up contractors | `{ title?, names?: { name, trade }[] }`. `null` hides it. |
-| `stats` | 4 numbers | `{ value, label, prefix?, suffix?, decimals? }[]`. `null` hides them. |
+| `stats` | none | `{ value, label, prefix?, suffix?, decimals? }[]`. Pass your own real figures to show a band of numbers that count up; there is no default, so the page never ships made-up metrics. |
 | `platform` | — | `{ title?, text? }` for the bento's heading. `null` hides the bento. |
 | `stories` | 3 quotes | `{ title?, quotes?: { quote, name, role, company, metric?: { before, after, label } }[] }`. `null` hides it. |
 | `calculator` | — | `{ title?, text? }`. `null` hides it. |

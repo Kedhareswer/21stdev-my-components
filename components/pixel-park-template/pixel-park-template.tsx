@@ -1622,48 +1622,55 @@ const PPK_CSS = `
 .ppk-navwrap{position:sticky;top:0;z-index:50;height:0}
 .ppk-nav{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:4px;border-radius:9px;background:rgba(14,22,46,.42);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 10px 30px -14px rgba(0,0,0,.6);color:#f4f6fb;transition:background-color .4s,box-shadow .4s;white-space:nowrap}
 .ppk-nav[data-scrolled="true"]{background:rgba(12,18,36,.78)}
-.ppk-mark{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;background:rgba(255,255,255,.12);color:#fff;transition:background-color .3s}
-.ppk-mark:hover{background:rgba(255,255,255,.22)}
-.ppk-mark .ppk-svg{transition:transform .8s cubic-bezier(.3,1.5,.5,1)}
-.ppk-mark:hover .ppk-svg{transform:translateY(-1px) rotate(-8deg)}
+.ppk-mark{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;background:rgba(255,255,255,.12);color:#fff;transition:background-color .3s,transform .16s cubic-bezier(.23,1,.32,1)}
+@media (hover:hover) and (pointer:fine){.ppk-mark:hover{background:rgba(255,255,255,.22)}}
+.ppk-mark .ppk-svg{transition:transform .4s cubic-bezier(.23,1,.32,1)}
+@media (hover:hover) and (pointer:fine){.ppk-mark:hover .ppk-svg{transform:translateY(-1px) rotate(-8deg)}}
 .ppk-navlinks{display:flex;align-items:center}
 .ppk-navlink{position:relative;padding:6px 11px;font-size:12px;border-radius:6px;color:rgba(244,246,251,.82);transition:color .2s,background-color .2s}
-.ppk-navlink:hover{color:#fff;background:rgba(255,255,255,.08)}
+@media (hover:hover) and (pointer:fine){.ppk-navlink:hover{color:#fff;background:rgba(255,255,255,.08)}}
 .ppk-navlink[aria-current="true"]{color:#fff}
 .ppk-navlink[aria-current="true"]::after{content:"";position:absolute;left:50%;bottom:1px;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;background:#bcd3ff}
 .ppk-cta{display:inline-flex;align-items:center;gap:7px;margin-left:4px;padding:6px 7px 6px 11px;border-radius:6px;background:#0b1020;border:1px solid rgba(255,255,255,.1);color:#fff;font-size:12px;transition:background-color .25s,transform .25s}
-.ppk-cta:hover{background:#1a2340;transform:translateY(-1px)}
+@media (hover:hover) and (pointer:fine){.ppk-cta:hover{background:#1a2340;transform:translateY(-1px)}}
 .ppk-chip{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:rgba(255,255,255,.16);transition:transform .3s}
-.ppk-cta:hover .ppk-chip,.ppk-arrowlink:hover .ppk-chip{transform:translateX(2px)}
-.ppk-menu{display:none;width:28px;height:28px;border-radius:6px;align-items:center;justify-content:center;color:#fff}
+@media (hover:hover) and (pointer:fine){.ppk-cta:hover .ppk-chip,.ppk-arrowlink:hover .ppk-chip{transform:translateX(2px)}}
+.ppk-menu{display:none;width:28px;height:28px;border-radius:6px;align-items:center;justify-content:center;color:#fff;transition:transform .16s cubic-bezier(.23,1,.32,1)}
 .ppk-menu span{display:block;width:12px;height:1.5px;background:currentColor;box-shadow:0 -4px 0 currentColor,0 4px 0 currentColor;transition:box-shadow .3s,transform .3s}
 .ppk-menu[aria-expanded="true"] span{box-shadow:none;transform:rotate(45deg)}
 .ppk-sheet{position:absolute;left:50%;top:58px;transform:translateX(-50%);width:min(280px,calc(100vw - 32px));padding:6px;border-radius:10px;background:rgba(12,18,36,.9);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:grid;gap:2px}
 .ppk-sheet a{padding:10px 12px;border-radius:7px;color:#f4f6fb;font-size:14px}
-.ppk-sheet a:hover{background:rgba(255,255,255,.08)}
+@media (hover:hover) and (pointer:fine){.ppk-sheet a:hover{background:rgba(255,255,255,.08)}}
+
+.ppk-cta:active,.ppk-clock:active,.ppk-mark:active,.ppk-menu:active,.ppk-copy:active,.ppk-sub button:active,.ppk-social:active{transform:scale(.97)}
+.ppk-sheet{transform-origin:50% 0;animation:ppk-sheet .2s cubic-bezier(.23,1,.32,1)}
+@keyframes ppk-sheet{from{opacity:0;transform:translateX(-50%) translateY(-4px) scale(.97)}}
 
 /* hero */
 .ppk-hero{position:relative;overflow:hidden;background:#040a1a;color:#fff;display:flex;flex-direction:column}
 .ppk-hero[data-scene="day"]{background:#2a5a2e}
 .ppk-veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(2,6,20,.5) 0%,rgba(2,6,20,.1) 26%,transparent 46%,transparent 80%,rgba(2,6,20,.22) 100%)}
 .ppk-hero[data-scene="day"] .ppk-veil{background:linear-gradient(180deg,rgba(10,30,70,.5) 0%,rgba(10,30,70,.16) 30%,transparent 50%)}
-.ppk-clock{position:absolute;top:18px;right:clamp(16px,2.4vw,32px);z-index:3;display:inline-flex;align-items:center;gap:7px;padding:5px 8px;border-radius:6px;font-size:11px;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.92);transition:background-color .25s}
-.ppk-clock:hover{background:rgba(255,255,255,.1)}
+.ppk-clock{position:absolute;top:18px;right:clamp(16px,2.4vw,32px);z-index:3;display:inline-flex;align-items:center;gap:7px;padding:5px 8px;border-radius:6px;font-size:11px;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.92);transition:background-color .25s,transform .16s cubic-bezier(.23,1,.32,1)}
+@media (hover:hover) and (pointer:fine){.ppk-clock:hover{background:rgba(255,255,255,.1)}}
+.ppk-time{display:inline-grid;justify-items:end}
+.ppk-time>*{grid-area:1/1}
+.ppk-time>i{visibility:hidden;font-style:normal}
 .ppk-clock small{font-size:11px;color:rgba(255,255,255,.55);letter-spacing:.04em}
-.ppk-clock .ppk-svg{transition:transform .6s cubic-bezier(.3,1.5,.5,1)}
-.ppk-clock:hover .ppk-svg{transform:rotate(-20deg)}
+.ppk-clock .ppk-svg{transition:transform .4s cubic-bezier(.23,1,.32,1)}
+@media (hover:hover) and (pointer:fine){.ppk-clock:hover .ppk-svg{transform:rotate(-20deg)}}
 .ppk-herobody{position:relative;z-index:2;width:100%;max-width:1240px;margin:0 auto;padding:clamp(86px,11vh,120px) clamp(16px,3vw,40px) 40px;box-sizing:border-box;pointer-events:none}
 .ppk-herobody a,.ppk-herobody button{pointer-events:auto}
 .ppk-h1{text-align:center;font-family:var(--ppk-serif);font-weight:400;font-size:clamp(30px,3.7vw,52px);line-height:1.08;letter-spacing:-.025em;color:#fff;text-shadow:0 2px 24px rgba(0,8,30,.55);text-wrap:balance;max-width:13em;margin:0 auto}
 .ppk-mission{margin-top:clamp(40px,8vh,84px);margin-left:clamp(0px,10%,140px);width:min(380px,100%);padding:20px 22px 18px;border-radius:7px;background:rgba(150,180,235,.1);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);box-shadow:0 20px 50px -24px rgba(0,0,0,.7);box-sizing:border-box;pointer-events:auto;transition:background-color .35s,border-color .35s,transform .5s cubic-bezier(.2,.7,.2,1)}
-.ppk-mission:hover{background:rgba(150,180,235,.16);border-color:rgba(255,255,255,.26);transform:translateY(-2px)}
+@media (hover:hover) and (pointer:fine){.ppk-mission:hover{background:rgba(150,180,235,.16);border-color:rgba(255,255,255,.26);transform:translateY(-2px)}}
 .ppk-mission h2{font-family:var(--ppk-serif);font-weight:400;font-size:clamp(20px,1.85vw,26px);line-height:1.22;letter-spacing:-.02em;color:#fff;text-wrap:balance}
-.ppk-mission p{margin-top:14px;font-size:11.5px;line-height:1.6;color:rgba(255,255,255,.86)}
+.ppk-mission p{margin-top:14px;font-size:12px;line-height:1.6;color:rgba(255,255,255,.86)}
 .ppk-mission b{font-weight:600;color:#fff}
 .ppk-mission .ppk-founder{color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255,255,.45);text-underline-offset:3px;transition:text-decoration-color .2s}
-.ppk-mission .ppk-founder:hover{text-decoration-color:#fff}
-.ppk-mission small{display:block;margin-top:14px;font-size:10.5px;color:rgba(255,255,255,.5)}
-.ppk-hint{position:absolute;left:50%;bottom:22px;z-index:2;transform:translateX(-50%);font-size:10.5px;letter-spacing:.06em;color:rgba(255,255,255,.55);pointer-events:none;white-space:nowrap;transition:opacity .6s}
+@media (hover:hover) and (pointer:fine){.ppk-mission .ppk-founder:hover{text-decoration-color:#fff}}
+.ppk-mission small{display:block;margin-top:14px;font-size:11px;color:rgba(255,255,255,.5)}
+.ppk-hint{position:absolute;left:50%;bottom:22px;z-index:2;transform:translateX(-50%);font-size:11px;letter-spacing:.06em;color:rgba(255,255,255,.55);pointer-events:none;white-space:nowrap;text-shadow:0 1px 8px rgba(0,8,30,.9);transition:opacity .6s}
 .ppk-hero[data-touched="true"] .ppk-hint{opacity:0}
 .ppk-hero[data-intro="play"] .ppk-h1{animation:ppk-rise 1.2s cubic-bezier(.2,.7,.2,1) .15s both}
 .ppk-hero[data-intro="play"] .ppk-mission{animation:ppk-rise 1.2s cubic-bezier(.2,.7,.2,1) .45s both}
@@ -1683,10 +1690,10 @@ const PPK_CSS = `
 .ppk-sec{position:relative;scroll-margin-top:72px}
 .ppk-wrap{width:100%;max-width:1040px;margin:0 auto;padding:0 clamp(16px,3vw,40px);box-sizing:border-box}
 .ppk-about{padding:clamp(80px,12vw,150px) 0 clamp(60px,8vw,90px);text-align:center}
-.ppk-kicker{max-width:34em;margin:0 auto;font-size:11.5px;line-height:1.6;color:var(--ppk-soft);text-wrap:balance}
+.ppk-kicker{max-width:34em;margin:0 auto;font-size:12px;line-height:1.6;color:var(--ppk-soft);text-wrap:balance}
 .ppk-h2{margin:18px auto 0;max-width:15em;font-family:var(--ppk-serif);font-weight:400;font-size:clamp(28px,3.1vw,42px);line-height:1.16;letter-spacing:-.025em;color:var(--ppk-text);text-wrap:balance}
 .ppk-letterwrap{position:relative;width:min(400px,100%);margin:clamp(48px,7vw,80px) auto 0;text-align:left}
-.ppk-letter{position:relative;padding:28px 30px 26px;border-radius:5px;background:var(--ppk-card);box-shadow:var(--ppk-shadow);border:1px solid var(--ppk-line);font-size:11.5px;line-height:1.62;color:var(--ppk-text);transition:transform .6s cubic-bezier(.2,.7,.2,1),box-shadow .6s;transform:rotate(var(--ppk-tilt,0deg))}
+.ppk-letter{position:relative;padding:28px 30px 26px;border-radius:5px;background:var(--ppk-card);box-shadow:var(--ppk-shadow);border:1px solid var(--ppk-line);font-size:12px;line-height:1.62;color:var(--ppk-text);transition:transform .6s cubic-bezier(.2,.7,.2,1),box-shadow .6s;transform:rotate(var(--ppk-tilt,0deg))}
 .ppk-letter p+p{margin-top:12px}
 .ppk-signoff{margin-top:32px}
 .ppk-signers{color:var(--ppk-faint)}
@@ -1695,8 +1702,8 @@ const PPK_CSS = `
 .ppk-sig[data-play="true"] path{animation:ppk-sign 1.8s cubic-bezier(.5,.1,.3,1) both}
 .ppk-sig[data-play="true"]+.ppk-sig path{animation-delay:1.3s}
 @keyframes ppk-sign{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-.ppk-stamp{position:absolute;right:-132px;bottom:-40px;z-index:2;width:176px;padding:8px;box-sizing:border-box;background:#fbfaf6;filter:drop-shadow(0 8px 14px rgba(20,28,48,.25));transform:rotate(7deg);transition:transform .5s cubic-bezier(.3,1.4,.5,1);cursor:pointer;--ppk-perf:radial-gradient(circle at 50% 50%,transparent 3.2px,#000 3.6px);-webkit-mask:var(--ppk-perf) -5px -5px/10px 10px,linear-gradient(#000,#000) 5px 5px/calc(100% - 10px) calc(100% - 10px) no-repeat;mask:var(--ppk-perf) -5px -5px/10px 10px,linear-gradient(#000,#000) 5px 5px/calc(100% - 10px) calc(100% - 10px) no-repeat}
-.ppk-stamp:hover{transform:rotate(3deg) translateY(-4px) scale(1.04)}
+.ppk-stamp{position:absolute;right:-132px;bottom:-40px;z-index:2;width:176px;padding:8px;box-sizing:border-box;background:#fbfaf6;filter:drop-shadow(0 8px 14px rgba(20,28,48,.25));transform:rotate(7deg);transition:transform .45s cubic-bezier(.23,1,.32,1);cursor:pointer;--ppk-perf:radial-gradient(circle at 50% 50%,transparent 3.2px,#000 3.6px);-webkit-mask:var(--ppk-perf) -5px -5px/10px 10px,linear-gradient(#000,#000) 5px 5px/calc(100% - 10px) calc(100% - 10px) no-repeat;mask:var(--ppk-perf) -5px -5px/10px 10px,linear-gradient(#000,#000) 5px 5px/calc(100% - 10px) calc(100% - 10px) no-repeat}
+@media (hover:hover) and (pointer:fine){.ppk-stamp:hover{transform:rotate(3deg) translateY(-4px) scale(1.04)}}
 .ppk-stamp:active{transform:rotate(3deg) scale(.98)}
 .ppk-stampart{position:relative;aspect-ratio:64/46;overflow:hidden;outline:1px solid rgba(0,0,0,.08)}
 .ppk-stampart .ppk-scene{position:absolute;inset:0}
@@ -1709,22 +1716,25 @@ const PPK_CSS = `
 /* careers */
 .ppk-careers{padding:clamp(80px,11vw,140px) 0 0}
 .ppk-card{position:relative;width:100%;max-width:780px;margin:0 auto;aspect-ratio:1.66;min-height:360px;border-radius:9px;overflow:hidden;background:#5d90d6;box-shadow:var(--ppk-shadow);isolation:isolate;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
-.ppk-card:hover{transform:translateY(-3px)}
+@media (hover:hover) and (pointer:fine){.ppk-card:hover{transform:translateY(-3px)}}
 .ppk-card .ppk-scene{cursor:crosshair}
 .ppk-glass{position:absolute;left:clamp(12px,2.2%,20px);top:clamp(12px,3.4%,22px);z-index:2;width:min(300px,calc(100% - 24px));padding:20px 20px 18px;border-radius:7px;box-sizing:border-box;color:#fff;background:rgba(110,150,215,.24);border:1px solid rgba(255,255,255,.28);-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);background-image:radial-gradient(240px circle at var(--ppk-gx,30%) var(--ppk-gy,0%),rgba(255,255,255,.2),transparent 70%)}
 .ppk-glass h2{font-family:var(--ppk-serif);font-weight:400;font-size:clamp(22px,2.2vw,30px);line-height:1.12;letter-spacing:-.02em;text-wrap:balance}
-.ppk-glass p{margin-top:16px;font-size:11.5px;line-height:1.6;color:rgba(255,255,255,.9)}
-.ppk-arrowlink{display:inline-flex;align-items:center;gap:6px;margin-top:20px;font-size:11.5px;text-decoration:underline;text-decoration-color:rgba(255,255,255,.5);text-underline-offset:3px}
+.ppk-glass p{margin-top:16px;font-size:12px;line-height:1.6;color:rgba(255,255,255,.9)}
+.ppk-arrowlink{display:inline-flex;align-items:center;gap:6px;margin-top:20px;font-size:12px;text-decoration:underline;text-decoration-color:rgba(255,255,255,.5);text-underline-offset:3px}
 .ppk-arrowlink .ppk-chip{background:rgba(255,255,255,.22)}
-.ppk-tip{position:absolute;right:12px;bottom:10px;z-index:2;font-size:10px;letter-spacing:.04em;color:rgba(255,255,255,.75);pointer-events:none;text-shadow:0 1px 4px rgba(0,20,60,.6)}
+.ppk-tip{position:absolute;right:12px;bottom:10px;z-index:2;font-size:11px;letter-spacing:.04em;color:rgba(255,255,255,.75);pointer-events:none;text-shadow:0 1px 4px rgba(0,20,60,.6)}
 .ppk-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px;width:100%;max-width:620px;margin:34px auto 0;padding:0 8px;box-sizing:border-box}
-.ppk-details dt{font-size:10.5px;color:var(--ppk-faint)}
-.ppk-details dd{margin-top:6px;font-size:11.5px;line-height:1.55;white-space:pre-line;color:var(--ppk-text)}
+.ppk-details dt{font-size:11px;color:var(--ppk-faint)}
+.ppk-details dd{margin-top:6px;font-size:12px;line-height:1.55;white-space:pre-line;color:var(--ppk-text)}
 .ppk-details a{display:inline-flex;align-items:center;gap:6px;text-decoration:underline;text-decoration-color:var(--ppk-line);text-underline-offset:3px;transition:text-decoration-color .2s}
-.ppk-details a:hover{text-decoration-color:currentColor}
+@media (hover:hover) and (pointer:fine){.ppk-details a:hover{text-decoration-color:currentColor}}
 .ppk-details .ppk-chip{width:14px;height:14px;background:transparent;border:1px solid var(--ppk-line)}
-.ppk-copy{margin-left:8px;padding:2px 7px;border-radius:999px;border:1px solid var(--ppk-line)!important;font-size:10px;color:var(--ppk-soft);transition:color .2s,border-color .2s}
-.ppk-copy:hover{color:var(--ppk-text)}
+.ppk-swap{display:inline-grid;justify-items:center}
+.ppk-swap>*{grid-area:1/1}
+.ppk-swap>:not([data-on]){visibility:hidden}
+.ppk-copy{margin-left:8px;padding:2px 7px;border-radius:999px;border:1px solid var(--ppk-line)!important;font-size:11px;color:var(--ppk-soft);transition:color .2s,border-color .2s,transform .16s cubic-bezier(.23,1,.32,1)}
+@media (hover:hover) and (pointer:fine){.ppk-copy:hover{color:var(--ppk-text)}}
 
 /* closing + footer */
 .ppk-closing{padding:clamp(90px,12vw,150px) 0 clamp(70px,9vw,110px);text-align:center}
@@ -1734,32 +1744,34 @@ const PPK_CSS = `
 .ppk-closing p a{display:inline-flex;align-items:center;gap:5px;color:var(--ppk-text);text-decoration:underline;text-decoration-color:var(--ppk-line);text-underline-offset:3px}
 .ppk-closing .ppk-chip{width:13px;height:13px;background:transparent;border:1px solid var(--ppk-line)}
 .ppk-foot{display:flex;align-items:center;justify-content:space-between;gap:20px 28px;flex-wrap:wrap;width:100%;max-width:880px;margin:0 auto;padding:0 clamp(16px,3vw,40px) 26px;box-sizing:border-box}
-.ppk-footlinks{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:10.5px;color:var(--ppk-soft)}
+.ppk-footlinks{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;color:var(--ppk-soft)}
 .ppk-footlinks a{transition:color .2s}
-.ppk-footlinks a:hover{color:var(--ppk-text)}
+@media (hover:hover) and (pointer:fine){.ppk-footlinks a:hover{color:var(--ppk-text)}}
 .ppk-footend{display:flex;align-items:center;gap:8px}
 .ppk-sub{position:relative;display:flex;align-items:center;height:30px;width:min(230px,58vw);padding:0 3px 0 11px;border-radius:7px;border:1px solid var(--ppk-line);background:var(--ppk-card);box-sizing:border-box;transition:border-color .2s,box-shadow .2s}
 .ppk-sub:focus-within{border-color:color-mix(in oklab,var(--ppk-text) 35%,transparent)}
+.ppk-sub[data-state="sending"] button{opacity:.45}
 .ppk-sub[data-state="error"]{border-color:#d4545e;animation:ppk-shake .4s}
 .ppk-sub input{flex:1;min-width:0;height:100%;font-size:11px;outline:none}
 .ppk-sub input::placeholder{color:var(--ppk-faint)}
 .ppk-sub button{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:5px;color:var(--ppk-soft);transition:background-color .2s,color .2s}
-.ppk-sub button:hover{background:color-mix(in oklab,var(--ppk-text) 7%,transparent);color:var(--ppk-text)}
+@media (hover:hover) and (pointer:fine){.ppk-sub button:hover{background:color-mix(in oklab,var(--ppk-text) 7%,transparent);color:var(--ppk-text)}}
 .ppk-sub .ppk-chip{width:14px;height:14px;background:transparent;border:1px solid var(--ppk-line)}
-.ppk-note{position:absolute;left:0;top:calc(100% + 6px);font-size:10.5px;white-space:nowrap;color:var(--ppk-soft)}
+.ppk-note{position:absolute;left:0;top:calc(100% + 6px);font-size:11px;white-space:nowrap;color:var(--ppk-soft)}
 .ppk-sub[data-state="error"] .ppk-note{color:#d4545e}
 .ppk-social{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:7px;border:1px solid var(--ppk-line);background:var(--ppk-card);color:var(--ppk-text);transition:transform .25s,border-color .2s}
-.ppk-social:hover{transform:translateY(-2px);border-color:color-mix(in oklab,var(--ppk-text) 30%,transparent)}
+@media (hover:hover) and (pointer:fine){.ppk-social:hover{transform:translateY(-2px);border-color:color-mix(in oklab,var(--ppk-text) 30%,transparent)}}
 @keyframes ppk-shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
 .ppk-winter{position:relative;height:clamp(190px,27vw,400px);overflow:hidden;background:#0e1f4a}
 .ppk-winter .ppk-scene{cursor:crosshair}
-.ppk-credits{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;justify-content:space-between;gap:16px;padding:26px clamp(16px,3vw,40px) 10px;background:linear-gradient(180deg,transparent,rgba(12,24,60,.55));font-size:10px;color:rgba(255,255,255,.88);text-shadow:0 1px 6px rgba(0,10,40,.6);pointer-events:none}
+.ppk-credits{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;justify-content:space-between;gap:16px;padding:26px clamp(16px,3vw,40px) 10px;background:linear-gradient(180deg,transparent,rgba(12,24,60,.55));font-size:11px;color:rgba(255,255,255,.88);text-shadow:0 1px 6px rgba(0,10,40,.6);pointer-events:none}
 
 @media (max-width:760px){
   .ppk-navlinks{display:none}
   .ppk-menu{display:inline-flex}
   .ppk-mission{margin-left:auto;margin-right:auto}
   .ppk-clock{top:58px;right:50%;transform:translateX(50%)}
+  .ppk-clock:active{transform:translateX(50%) scale(.97)}
   .ppk-herobody{padding-top:104px}
   .ppk-stamp{right:-6px;bottom:-78px;width:124px}
   .ppk-postmark{right:62px;bottom:-62px;width:120px;height:64px}
@@ -1879,6 +1891,7 @@ export default function PixelParkTemplate({
   const [swap, setSwap] = React.useState(false)
   const [scrolled, setScrolled] = React.useState(false)
   const [menu, setMenu] = React.useState(false)
+  const menuBtn = React.useRef(null as HTMLButtonElement | null)
   const [active, setActive] = React.useState(null as string | null)
   const [introPlay, setIntroPlay] = React.useState(false)
   const [touched, setTouched] = React.useState(false)
@@ -1892,6 +1905,18 @@ export default function PixelParkTemplate({
   useIsoLayoutEffect(() => {
     if (animateIn && !reduced) setIntroPlay(true)
   }, [animateIn, reduced])
+
+  // the menu closes on Escape and hands focus back to its button
+  React.useEffect(() => {
+    if (!menu) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return
+      setMenu(false)
+      menuBtn.current?.focus()
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [menu])
 
   // the clock, and the park following it when scene="auto"
   React.useEffect(() => {
@@ -2116,7 +2141,7 @@ export default function PixelParkTemplate({
             <span className="ppk-ctalabel">{cta.label}</span>
             <ArrowChip />
           </a>
-          <button type="button" className="ppk-menu" aria-expanded={menu} aria-label={menu ? "Close menu" : "Open menu"} onClick={() => setMenu((v) => !v)}>
+          <button ref={menuBtn} type="button" className="ppk-menu" aria-expanded={menu} aria-label={menu ? "Close menu" : "Open menu"} onClick={() => setMenu((v) => !v)}>
             <span />
           </button>
         </header>
@@ -2149,7 +2174,11 @@ export default function PixelParkTemplate({
         <div className="ppk-veil" aria-hidden="true" />
         <button type="button" className="ppk-clock" onClick={cycleScene} aria-label={"Local time in " + city + ". Change the park to " + SCENE_LABEL[nextScene(sceneNow)].toLowerCase()} title="Change the time of day">
           <SceneIcon scene={sceneNow} />
-          <span suppressHydrationWarning>{now ? formatClock(now, timeZone) : "--:--"}</span>
+          {/* the widest time sits invisibly under the live one, so the clock never changes width */}
+          <span className="ppk-time">
+            <i aria-hidden="true">12:00 PM</i>
+            <span suppressHydrationWarning>{now ? formatClock(now, timeZone) : "--:--"}</span>
+          </span>
           <small>{cityCode}</small>
         </button>
         <div className="ppk-herobody">
@@ -2162,7 +2191,7 @@ export default function PixelParkTemplate({
             {m.backedBy ? <small>{m.backedBy}</small> : null}
           </div>
         </div>
-        <p className="ppk-hint" aria-hidden="true">{animate ? (sceneNow === "day" ? "move through the meadow" : "point to gather the fireflies · click to free more") : ""}</p>
+        <p className="ppk-hint" aria-hidden="true">{animate ? (sceneNow === "day" ? "move through the meadow" : "point to gather the fireflies, click to free more") : ""}</p>
       </section>
       <div className="ppk-stripes" aria-hidden="true"><i /><i /><i /><i /></div>
 
@@ -2232,7 +2261,10 @@ export default function PixelParkTemplate({
                   )}
                   {d.kind === "email" ? (
                     <button type="button" className="ppk-copy" onClick={() => copyEmail(d.value)} aria-live="polite">
-                      {copied ? "Copied" : "Copy"}
+                      <span className="ppk-swap">
+                        <span data-on={copied ? undefined : ""} aria-hidden={copied ? true : undefined}>Copy</span>
+                        <span data-on={copied ? "" : undefined} aria-hidden={copied ? undefined : true}>Copied</span>
+                      </span>
                     </button>
                   ) : null}
                 </dd>
