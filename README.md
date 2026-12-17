@@ -10,7 +10,7 @@
 [![Live previews](https://img.shields.io/badge/Live_previews-kedhar--components.pages.dev-f97316?style=for-the-badge)](https://kedhar-components.pages.dev/)
 [![Portfolio](https://img.shields.io/badge/Portfolio-kedhar.pages.dev-4f46e5?style=for-the-badge)](https://kedhar.pages.dev/?ref=21st.dev)
 
-![Components](https://img.shields.io/badge/components-356-111?style=flat-square)
+![Components](https://img.shields.io/badge/components-351-111?style=flat-square)
 ![Templates](https://img.shields.io/badge/full--page_templates-80-111?style=flat-square)
 ![React](https://img.shields.io/badge/React_18-TypeScript-3178c6?style=flat-square&logo=react&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind_CSS-v4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
@@ -24,7 +24,7 @@
 
 The authoring repo behind my [21st.dev profile](https://21st.dev/@kedhareswer). If a piece is live there, its source is here. If it isn't here, it isn't public.
 
-**356 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 75 full-page templates. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
+**351 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 70 full-page templates. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
 
 This repo is the source and 21st.dev is the distribution channel. Every publish is a commit, so nothing gets hand-edited downstream and any version is one `git log` away.
 
@@ -45,7 +45,7 @@ This repo is the source and 21st.dev is the distribution channel. Every publish 
 
 | Category | Count |
 |---|---|
-| Templates & landing pages | 82 |
+| Templates & landing pages | 77 |
 | Preloaders & loaders | 34 |
 | Hero sections | 34 |
 | Navigation & headers | 9 |
@@ -56,7 +56,7 @@ This repo is the source and 21st.dev is the distribution channel. Every publish 
 | Buttons, forms & micro-interactions | 28 |
 | Cards, lists & content sections | 34 |
 | Backgrounds, shaders & visual effects | 41 |
-| **Total** | **356** |
+| **Total** | **351** |
 
 The full list, with a one-line description and links for every piece, is in [the catalog](#catalog) below.
 
@@ -179,20 +179,16 @@ Full pages: studio and agency sites, SaaS and AI-agent landings, portfolios, ré
 | **Cobalt Toile Landing** | A complete landing-page template drawn as a copperplate engraving: cobalt ink on cream paper. | [Demo](https://kedhar-components.pages.dev/#cobalt-toile-landing) · [Source](components/cobalt-toile-landing) · [Code](https://kedhar-components.pages.dev/source/cobalt-toile-landing.zip) |
 | **Coquette Desktop Portfolio** | A complete portfolio template styled as a quiet, pale-grey desktop. | [Demo](https://kedhar-components.pages.dev/#coquette-desktop-portfolio) · [Source](components/coquette-desktop-portfolio) · [Code](https://kedhar-components.pages.dev/source/coquette-desktop-portfolio.zip) |
 | **Craft Beer Product Template** | A full product landing page for one beer from one brewery. | [Demo](https://kedhar-components.pages.dev/#craft-beer-product-template) · [Source](components/craft-beer-product-template) · [Code](https://kedhar-components.pages.dev/source/craft-beer-product-template.zip) |
-| **Crimson Reach Template** | A dark, red-lit one-page studio site for Kedhareswer. | [Demo](https://kedhar-components.pages.dev/#crimson-reach-template) · [Source](components/crimson-reach-template) · [Code](https://kedhar-components.pages.dev/source/crimson-reach-template.zip) |
 | **Design Process Template** | A case-study page that walks through how a product was made, one phase at a time. | [Demo](https://kedhar-components.pages.dev/#design-process-template) · [Source](components/design-process-template) · [Code](https://kedhar-components.pages.dev/source/design-process-template.zip) |
 | **Drape Studio Template** | A one-page site for Kedhareswer's design and front-end practice, dressed in deep red leather, soft window light and big type. | [Demo](https://kedhar-components.pages.dev/#drape-studio-template) · [Source](components/drape-studio-template) · [Code](https://kedhar-components.pages.dev/source/drape-studio-template.zip) |
 | **Earth Limb Landing** | A complete home page for an Earth-imaging satellite company, shown the way its own fleet sees the planet. | [Demo](https://kedhar-components.pages.dev/#earth-limb-landing) · [Source](components/earth-limb-landing) · [Code](https://kedhar-components.pages.dev/source/earth-limb-landing.zip) |
-| **Easel Showcase Template** | A one-page portfolio for Kedhareswer, laid out like a gallery that sells art. | [Demo](https://kedhar-components.pages.dev/#easel-showcase-template) · [Source](components/easel-showcase-template) · [Code](https://kedhar-components.pages.dev/source/easel-showcase-template.zip) |
 | **Exploded Assembly Scroll** | An engineering-services page whose drawing builds itself as you scroll. | [Demo](https://kedhar-components.pages.dev/#exploded-assembly-scroll) · [Source](components/exploded-assembly-scroll) · [Code](https://kedhar-components.pages.dev/source/exploded-assembly-scroll.zip) |
 | **Florilegium Template** | A full landing page for a botanical journal and atelier, built around **one flower that never cuts**. | [Demo](https://kedhar-components.pages.dev/#florilegium-template) · [Source](components/florilegium-template) · [Code](https://kedhar-components.pages.dev/source/florilegium-template.zip) |
 | **Folder Tab Portfolio Template** | A complete designer portfolio built from file folders: saturated blue, green, orange and pale-yellow tabs, frosted glass bodies, a wide monoline… | [Demo](https://kedhar-components.pages.dev/#folder-tab-portfolio-template) · [Source](components/folder-tab-portfolio-template) · [Code](https://kedhar-components.pages.dev/source/folder-tab-portfolio-template.zip) |
 | **Fresco Interview Template** | A long-read interview set inside a painted Baroque ceiling: an editorial series page for founder stories, creator spotlights, artist profiles or… | [Demo](https://kedhar-components.pages.dev/#fresco-interview-template) · [Source](components/fresco-interview-template) · [Code](https://kedhar-components.pages.dev/source/fresco-interview-template.zip) |
 | **Fuelplate Recipes Template** | A full landing page for a meal-planning app for athletes. | [Demo](https://kedhar-components.pages.dev/#fuelplate-recipes-template) · [Source](components/fuelplate-recipes-template) · [Code](https://kedhar-components.pages.dev/source/fuelplate-recipes-template.zip) |
-| **Glyph Fan Motion Template** | A scroll story for Kedhareswer in six scenes. | [Demo](https://kedhar-components.pages.dev/#glyph-fan-motion-template) · [Source](components/glyph-fan-motion-template) · [Code](https://kedhar-components.pages.dev/source/glyph-fan-motion-template.zip) |
 | **Hairline Bento Portfolio** | A whole link-in-bio portfolio on one sheet. | [Demo](https://kedhar-components.pages.dev/#hairline-bento-portfolio) · [Source](components/hairline-bento-portfolio) |
 | **Halyard Copilot Landing** | A complete landing page for an AI sales copilot, in one component. | [Demo](https://kedhar-components.pages.dev/#halyard-copilot-landing) · [Source](components/halyard-copilot-landing) · [Code](https://kedhar-components.pages.dev/source/halyard-copilot-landing.zip) |
-| **Himal Journeys Template** | A one-page site for Himalayan tours that Kedhareswer designs and leads. | [Demo](https://kedhar-components.pages.dev/#himal-journeys-template) · [Source](components/himal-journeys-template) · [Code](https://kedhar-components.pages.dev/source/himal-journeys-template.zip) |
 | **Hitch Cargo Landing** | A complete landing page for a modular electric cargo bike, laid out like a parts catalogue on charcoal sheets. | [Demo](https://kedhar-components.pages.dev/#hitch-cargo-landing) · [Source](components/hitch-cargo-landing) · [Code](https://kedhar-components.pages.dev/source/hitch-cargo-landing.zip) |
 | **Huggo Tape Template** | A loud, playful, scroll-told landing page for a tape brand, where the tape tells the story and physically connects the sections. | [Demo](https://kedhar-components.pages.dev/#huggo-tape-template) · [Source](components/huggo-tape-template) · [Code](https://kedhar-components.pages.dev/source/huggo-tape-template.zip) |
 | **Ink Orbit SaaS Template** | A complete monochrome landing page for an AI product. | [Demo](https://kedhar-components.pages.dev/#ink-orbit-saas-template) · [Source](components/ink-orbit-saas-template) · [Code](https://kedhar-components.pages.dev/source/ink-orbit-saas-template.zip) |
@@ -204,7 +200,6 @@ Full pages: studio and agency sites, SaaS and AI-agent landings, portfolios, ré
 | **Lilac Meadow Landing** | A complete landing-page template for a yield-bearing stablecoin, in a soft "money grows" art direction: chrome coins half buried in a meadow of… | [Demo](https://kedhar-components.pages.dev/#lilac-meadow-landing) · [Source](components/lilac-meadow-landing) · [Code](https://kedhar-components.pages.dev/source/lilac-meadow-landing.zip) |
 | **Long Exposure Agency Template** | A complete automation-agency site in one component, full screen and edge to edge: a pale page with a quiet serif, ink buttons and soft grey cards. | [Demo](https://kedhar-components.pages.dev/#long-exposure-agency-template) · [Source](components/long-exposure-agency-template) · [Code](https://kedhar-components.pages.dev/source/long-exposure-agency-template.zip) |
 | **Longhand Notes Landing** | A complete landing page for a handwritten-notes service, where robots write your cards with real pens. | [Demo](https://kedhar-components.pages.dev/#longhand-notes-landing) · [Source](components/longhand-notes-landing) · [Code](https://kedhar-components.pages.dev/source/longhand-notes-landing.zip) |
-| **Loupe Curator Landing** | A scroll-driven landing page template for a curated-recommendations product, told in six scenes. | [Demo](https://kedhar-components.pages.dev/#loupe-curator-landing) · [Source](components/loupe-curator-landing) · [Code](https://kedhar-components.pages.dev/source/loupe-curator-landing.zip) |
 | **Löyly Sauna Landing** | A complete landing page for a public sauna and cold plunge, printed in two inks. | [Demo](https://kedhar-components.pages.dev/#loyly-sauna-landing) · [Source](components/loyly-sauna-landing) · [Code](https://kedhar-components.pages.dev/source/loyly-sauna-landing.zip) |
 | **Mallow Support Template** | A complete landing page for an AI support copilot, in one component. | [Demo](https://kedhar-components.pages.dev/#mallow-support-template) · [Source](components/mallow-support-template) · [Code](https://kedhar-components.pages.dev/source/mallow-support-template.zip) |
 | **Marginalia Portfolio Template** | A junior designer's CV laid out like a printed portfolio that someone went over with a periwinkle pen. | [Demo](https://kedhar-components.pages.dev/#marginalia-portfolio-template) · [Source](components/marginalia-portfolio-template) · [Code](https://kedhar-components.pages.dev/source/marginalia-portfolio-template.zip) |
