@@ -215,6 +215,7 @@
       "@/components/ui/velvet-haze": ["./components/velvet-haze/velvet-haze.tsx"],
       "@/components/ui/dappled-canopy": ["./components/dappled-canopy/dappled-canopy.tsx"],
       "@/components/ui/pixel-park-template": ["./components/pixel-park-template/pixel-park-template.tsx"],
+      "@/components/ui/pixel-park-footer": ["./components/pixel-park-footer/pixel-park-footer.tsx"],
       "@/components/ui/lilac-dusk-canopy": ["./components/lilac-dusk-canopy/lilac-dusk-canopy.tsx"],
       "@/components/ui/onward-summit-template": ["./components/onward-summit-template/onward-summit-template.tsx"],
       "@/components/ui/constellation-turntable": ["./components/constellation-turntable/constellation-turntable.tsx"],
