@@ -898,7 +898,7 @@ function paintStamp(W: number, H: number, seed: number) {
 }
 
 /** The footer: a snowy avenue of trees at night, lamps lit, everyone out. */
-function paintWinter(W: number, H: number, seed: number) {
+function paintWinter(W: number, H: number, seed: number, still: boolean) {
   const rand = mulberry32(seed)
   const r = makeRaster(W, H)
   const k = Math.max(0.6, W / 360)
@@ -964,6 +964,7 @@ function paintWinter(W: number, H: number, seed: number) {
   // lamps and everyone out in the snow
   const lamps = [[0.07, 0], [0.86, 0], [0.36, 1], [0.62, 1]]
   const lampAt: number[][] = []
+  const lampFeet: number[][] = []
   for (const l of lamps) {
     const x = Math.round(W * l[0])
     const s = l[1] ? 0.7 : 1
@@ -971,13 +972,15 @@ function paintWinter(W: number, H: number, seed: number) {
     const y = ground + Math.round((l[1] ? 0.08 : 0.42) * (H - ground)) - rows.length
     drawSprite(r, rows, { m: "#0b1124", L: "#ffe7a3" }, x, y)
     lampAt.push([x + 2, y + 2, s])
+    lampFeet.push([x, y + rows.length])
   }
   for (const l of lampAt) addGlow(r, l[0], l[1], 14 * k * l[2], [255, 214, 140], 0.85)
 
   const coats = ["#c8383a", "#2f5fb3", "#e8b93a", "#3f8a5a", "#e7e2d8", "#7a3f8a", "#d86b2c"]
   const hats = ["#e7e2d8", "#c8383a", "#1d2a4a", "#2f5fb3", "#e8b93a"]
   const cast = ["walker", "kid", "snowman", "sled", "walker", "kid", "walker", "dog", "walker", "sled", "snowman", "kid", "walker", "walker", "kid"]
-  const crowd = cast.map((kind, i) => ({ kind, u: 0.06 + (i / cast.length) * 0.9 + (rand() - 0.5) * 0.04, v: 0.3 + rand() * 0.62, i }))
+  // under reduced motion the crowd stays painted in, one calm still frame; otherwise the overlay plays them
+  const crowd = (still ? cast : []).map((kind, i) => ({ kind, u: 0.06 + (i / cast.length) * 0.9 + (rand() - 0.5) * 0.04, v: 0.3 + rand() * 0.62, i }))
   crowd.sort((a, b) => a.v - b.v)
   for (const p of crowd) {
     const rows = (SPRITES as { [k: string]: string[] })[p.kind]
@@ -988,7 +991,7 @@ function paintWinter(W: number, H: number, seed: number) {
     for (let i = 0; i < rows[0].length; i++) setPx(r, x + i, y + rows.length, [70, 95, 150], 0.35)
     drawSprite(r, rows, map, x, y, hash2(p.i, 3, seed) > 0.5)
   }
-  return { bg: r, lamps: lampAt, ground }
+  return { bg: r, lamps: lampAt, feet: lampFeet, ground }
 }
 
 function sceneForHour(h: number): ParkScene {
@@ -1393,8 +1396,373 @@ function skylineLife(W: number, H: number, seed: number, shore: number): Overlay
   }
 }
 
+/* ------------------------------------------------------------------ the footer's cast */
+
+// Everyone in the snow keeps their own clock. Sprites change pose on whole
+// frames (the canvas twin of steps()) and move in whole pixels, and each loop
+// has its own length and phase, so the park never pulses as one.
+type Ctx2 = CanvasRenderingContext2D
+type Actor = { fy: number; draw: (ctx: Ctx2, t: number) => void }
+
+const COATS = ["#c8383a", "#2f5fb3", "#e8b93a", "#3f8a5a", "#e7e2d8", "#7a3f8a", "#d86b2c"]
+const HATS = ["#e7e2d8", "#c8383a", "#1d2a4a", "#2f5fb3", "#e8b93a"]
+function dress(i: number): SpriteMap {
+  const coat = COATS[(i * 3 + 2) % COATS.length]
+  return { h: HATS[(i + 1) % HATS.length], s: "#f0c7a6", k: COATS[(i + 3) % COATS.length], c: coat, C: rgbToHex(mixRgb(hexToRgb(coat), [10, 20, 50], 0.35)), p: "#1d2540", b: "#0d1222", w: "#f6f9ff", W: "#b9c9e6", e: "#1d2540", o: "#ff8a2a", K: "#1d2540", t: "#c8383a", r: "#8a3a22", d: "#6a4630" }
+}
+const DUCK: SpriteMap = { h: "#3f8a5a", o: "#ff9f2e", b: "#b9a68a" }
+
+const mod = (rows: string[], over: { [row: number]: string }) => rows.map((r, i) => over[i] ?? r)
+const WK_TOP = SPRITES.walker.slice(0, 7)
+const WK_LEGS = { stand: SPRITES.walker.slice(7), apart: [".ppp.", "pp.pp", "p...p", "bb.bb"], together: [".ppp.", "..pp.", "..pp.", "..bb."] }
+const wk = (legs: string[], over: { [row: number]: string } = {}) => mod(WK_TOP.concat(legs), over)
+const WK_UP = { 1: "ssss.", 2: "skkk.", 3: "scccC", 6: "..cC." }
+const WK_CHEER = { 1: "sssss", 2: "skkks", 3: "sccCs", 6: "..cC." }
+const WK_LOOK = { 0: "..hhh", 1: "..sss", 2: ".kkk." }
+const WK_POINT = { 0: "..hhh", 1: "s.sss", 2: "skkk.", 3: "scccC", 6: "..cC." }
+const KD_TOP = SPRITES.kid.slice(0, 6)
+const KD_LEGS = { stand: SPRITES.kid.slice(6), apart: [".pp.", "p..p", "b..b"], together: [".pp.", "..p.", "..b."] }
+const kd = (legs: string[], over: { [row: number]: string } = {}) => mod(KD_TOP.concat(legs), over)
+const KD_UP = { 1: "shhh", 2: "sss.", 3: "skkk" }
+const KD_CHEER = { 1: "shhs", 2: "ssss", 3: "skks" }
+const KD_LOOK = { 0: "..hh", 1: ".hhh", 2: ".sss" }
+const DOG_A = SPRITES.dog
+const DOG_B = mod(SPRITES.dog, { 4: "..d.d.d." })
+const DOG_WAG = mod(SPRITES.dog, { 0: "d.....dd", 1: ".....ddd" })
+const DOG_SNIFF = ["........", "d.......", ".ddddddd", ".ddddd.d", ".d.d.d.d"]
+
+function blit(ctx: Ctx2, rows: string[], map: SpriteMap, x: number, y: number, flip = false, keep: ((i: number, j: number) => boolean) | null = null) {
+  const w = rows[0].length
+  x = Math.round(x)
+  y = Math.round(y)
+  for (let j = 0; j < rows.length; j++) {
+    for (let i = 0; i < w; i++) {
+      const ch = rows[j][flip ? w - 1 - i : i]
+      if (ch === "." || !(ch in map)) continue
+      if (keep && !keep(i, j)) continue
+      ctx.fillStyle = map[ch]
+      ctx.fillRect(x + i, y + j, 1, 1)
+    }
+  }
+}
+function stand(ctx: Ctx2, rows: string[], map: SpriteMap, x: number, fy: number, flip = false, dy = 0) {
+  x = Math.round(x)
+  ctx.fillStyle = "rgba(70,95,150,.35)"
+  ctx.fillRect(x, fy, rows[0].length, 1)
+  blit(ctx, rows, map, x, fy - rows.length + dy, flip)
+}
+// snow thrown or kicked up: a white fleck with a blue shadow so it reads against the white ground
+function fleck(ctx: Ctx2, x: number, y: number) {
+  dot(ctx, x + 1, y + 1, "#7f9ad0", 2, 2)
+  dot(ctx, x, y, "#ffffff", 2, 2)
+}
+function dot(ctx: Ctx2, x: number, y: number, c: string, w = 1, h = 1) {
+  ctx.fillStyle = c
+  ctx.fillRect(Math.round(x), Math.round(y), w, h)
+}
+const nfr = (t: number, fps: number, ph: number) => Math.floor((t + ph) * fps)
+const tri = (s: number, d: number): [number, boolean] => {
+  const L = Math.max(1, 2 * d)
+  const m = ((s % L) + L) % L
+  return m < d ? [m, false] : [L - m, true]
+}
+const lerp = (a: number, b: number, u: number) => a + (b - a) * u
+
+function winterCast(W: number, H: number, seed: number, ground: number, lamps: number[][], feet: number[][]): (ctx: Ctx2, t: number) => void {
+  const rand = mulberry32(seed + 11)
+  const X = (u: number) => Math.round(W * u)
+  const Y = (v: number) => Math.round(ground + v * (H - ground))
+  const ph = () => rand() * 30
+  const actors: Actor[] = []
+  let who = 0
+
+  // a shooting star every so often; everyone looking up sees it
+  const PERIOD = 13
+  const starAt = (t: number) => {
+    const k = Math.floor(t / PERIOD)
+    const local = t - k * PERIOD - (3 + 7 * hash2(k, 1, seed))
+    if (local < 0 || local > 0.9) return null
+    const f = Math.floor(local * 18) / 16
+    return { x: W * (0.22 + 0.5 * hash2(k, 2, seed)) + W * 0.18 * f, y: ground * 0.08 + W * 0.09 * f, f }
+  }
+  const twinkle: number[][] = []
+  for (let i = 0; i < 14; i++) twinkle.push([Math.round(rand() * W), Math.round(rand() * ground * 0.55), rand() * 9])
+
+  // walkers pacing their lanes
+  const pacer = (u0: number, u1: number, v: number, fps: number, kid: boolean) => {
+    const m = dress(who++)
+    const x0 = X(u0)
+    const D = Math.abs(X(u1) - x0)
+    const sx = u1 < u0 ? -1 : 1
+    const p = ph()
+    actors.push({ fy: Y(v), draw(ctx, t) {
+      const n = nfr(t, fps, p)
+      const [s, back] = tri(n, D)
+      const legs = n % 2 ? (kid ? KD_LEGS.together : WK_LEGS.together) : (kid ? KD_LEGS.apart : WK_LEGS.apart)
+      const rows = kid ? kd(legs) : wk(legs, n % 4 < 2 ? {} : { 6: ".scC." })
+      stand(ctx, rows, m, x0 + sx * s, Y(v), back !== (sx < 0))
+    } })
+  }
+  pacer(0.44, 0.58, 0.33, 8, false)
+  pacer(0.8, 0.62, 0.46, 7, false)
+  pacer(0.31, 0.2, 0.5, 9, true)
+
+  // two stargazers, heads back, one pointing when the star falls
+  {
+    const a = dress(who++)
+    const b = dress(who++)
+    const p = ph()
+    actors.push({ fy: Y(0.42), draw(ctx, t) {
+      const s = starAt(t)
+      const bob = nfr(t, 1.2, p) % 5 === 4
+      stand(ctx, s ? wk(WK_LEGS.stand, WK_POINT) : wk(WK_LEGS.stand, bob ? {} : WK_LOOK), a, X(0.15), Y(0.42))
+      stand(ctx, kd(KD_LEGS.stand, s ? KD_UP : bob ? {} : KD_LOOK), b, X(0.15) + 7, Y(0.42))
+    } })
+  }
+
+  // a snowball fight, each throw answered
+  {
+    const a = dress(who++)
+    const b = dress(who++)
+    const xa = X(0.26)
+    const xb = X(0.4)
+    const fy = Y(0.8)
+    const p = ph()
+    actors.push({ fy, draw(ctx, t) {
+      const n = nfr(t, 10, p) % 40
+      const hitA = n >= 38
+      const hitB = n >= 17 && n < 21
+      stand(ctx, kd(KD_LEGS.stand, n < 6 ? KD_UP : {}), a, xa, fy, false, hitA && n % 2 ? -1 : 0)
+      stand(ctx, kd(KD_LEGS.stand, n >= 21 && n < 27 ? KD_UP : {}), b, xb, fy, true, hitB && n % 2 ? -1 : 0)
+      let bx = -1
+      let by = 0
+      if (n >= 6 && n < 17) { const u = (n - 6) / 11; bx = lerp(xa + 4, xb + 1, u); by = fy - 9 - 7 * Math.sin(Math.PI * u) }
+      if (n >= 27 && n < 38) { const u = (n - 27) / 11; bx = lerp(xb, xa + 3, u); by = fy - 9 - 7 * Math.sin(Math.PI * u) }
+      if (bx >= 0) fleck(ctx, bx, by)
+      const hit = hitB ? n - 17 : n >= 38 ? n - 38 : -1
+      if (hit >= 0) {
+        const hx = hitB ? xb + 2 : xa + 2
+        for (let i = 0; i < 4; i++) fleck(ctx, hx + (i % 2 ? 1 : -1) * (1 + hit + i), fy - 7 - (i > 1 ? hit : -hit * 0.5))
+      }
+    } })
+  }
+
+  // dancers on one beat (one a beat behind), a little one spinning
+  for (let i = 0; i < 3; i++) {
+    const m = dress(who++)
+    const x = X(0.64 + i * 0.045)
+    const lag = i === 2 ? 0.25 : 0
+    actors.push({ fy: Y(0.66), draw(ctx, t) {
+      const n = nfr(t, 4, lag) % 4
+      const hop = n % 2 === 0
+      const over = n === 1 ? WK_UP : n === 3 ? WK_UP : WK_CHEER
+      stand(ctx, wk(hop ? WK_LEGS.apart : WK_LEGS.stand, over), m, x, Y(0.66), n === 3, hop ? -1 : 0)
+    } })
+  }
+  {
+    const m = dress(who++)
+    actors.push({ fy: Y(0.68), draw(ctx, t) {
+      const n = nfr(t, 4, 0.1)
+      stand(ctx, kd(n % 2 ? KD_LEGS.apart : KD_LEGS.stand, KD_CHEER), m, X(0.795), Y(0.68), n % 2 === 1, n % 2 ? -1 : 0)
+    } })
+  }
+
+  // tag along the right-hand lane
+  {
+    const a = dress(who++)
+    const b = dress(who++)
+    const x0 = X(0.82)
+    const D = X(0.95) - x0
+    const p = ph()
+    const fy = Y(0.8)
+    actors.push({ fy, draw(ctx, t) {
+      const n = nfr(t, 12, p)
+      const [s, back] = tri(n * 2, D)
+      const [s2, back2] = tri(n * 2 - 13, D)
+      stand(ctx, kd(n % 2 ? KD_LEGS.apart : KD_LEGS.together, KD_UP), b, x0 + s2, fy + 1, back2)
+      stand(ctx, kd(n % 2 ? KD_LEGS.apart : KD_LEGS.together), a, x0 + s, fy, back)
+    } })
+  }
+
+  // a sled down the slope, then the long walk back with it in tow
+  {
+    const m = dress(who++)
+    const x0 = X(0.08)
+    const x1 = X(0.3)
+    const fy = Y(0.66)
+    const p = ph()
+    const empty = SPRITES.sled.slice(5)
+    actors.push({ fy, draw(ctx, t) {
+      const n = nfr(t, 10, p) % 110
+      if (n < 55) {
+        const u = clamp((n - 10) / 45, 0, 1)
+        const x = x0 + Math.round((x1 - x0) * u * u * (3 - 2 * u)) + (n === 4 || n === 5 ? 1 : 0)
+        stand(ctx, SPRITES.sled, m, x, fy)
+        if (u > 0.12 && u < 0.92) for (let i = 0; i < 3; i++) fleck(ctx, x - 3 - ((n + i * 2) % 4), fy - 2 - ((n + i) % 3))
+      } else if (n < 70) {
+        stand(ctx, empty, m, x1 + 2, fy)
+        stand(ctx, kd(KD_LEGS.stand, n % 4 < 2 ? KD_UP : {}), m, x1 + 12, fy, true)
+      } else {
+        const u = (n - 70) / 40
+        const kx = x1 + 12 - Math.round((x1 - x0) * u)
+        dot(ctx, kx + 4, fy - 2, "#8a3a22", 5, 1)
+        stand(ctx, empty, m, kx + 8, fy)
+        stand(ctx, kd(n % 2 ? KD_LEGS.apart : KD_LEGS.together), m, kx, fy, true)
+      }
+    } })
+  }
+
+  // a skater tracing long curves
+  {
+    const m = dress(who++)
+    const x0 = X(0.07)
+    const A = X(0.1)
+    const fy = Y(0.82)
+    const p = ph()
+    actors.push({ fy, draw(ctx, t) {
+      const n = nfr(t, 10, p)
+      const px = (k: number) => x0 + A + Math.round(A * Math.sin((k * Math.PI * 2) / 48))
+      const x = px(n)
+      const dir = px(n + 1) >= x
+      for (let k = 1; k <= 6; k++) dot(ctx, px(n - k * 2) + 2, fy, "rgba(246,249,255," + (0.5 - k * 0.07).toFixed(2) + ")")
+      stand(ctx, wk(["..ppp", "..pp.", "..pp.", "..bbb"], { 6: "s.cCs", 3: n % 12 < 6 ? "ccccC" : "cccCC" }), m, x, fy, !dir)
+    } })
+  }
+
+  // a snowman rolled, stacked, waved at, and gone with the thaw
+  {
+    const m = dress(who++)
+    const xa = X(0.45)
+    const xb = X(0.56)
+    const fy = Y(0.62)
+    const p = ph()
+    actors.push({ fy, draw(ctx, t) {
+      const n = nfr(t, 8, p) % 120
+      const ball = (cx: number, r: number, cy: number) => {
+        for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
+          if (i * i + j * j > r * r + r * 0.6) continue
+          dot(ctx, cx + i, cy + j, i + j > r * 0.7 ? "#8fa8d8" : "#f6f9ff")
+        }
+      }
+      if (n < 72) {
+        const bx = xa + Math.round(((xb - xa) * n) / 72)
+        const r = 1 + Math.floor(n / 20)
+        ball(bx, r, fy - r)
+        stand(ctx, kd(n % 2 ? KD_LEGS.apart : KD_LEGS.together), m, bx - r - 5, fy)
+      } else if (n < 100) {
+        ball(xb, 3, fy - 3)
+        if (n >= 84) ball(xb, 2, fy - 9)
+        stand(ctx, kd(KD_LEGS.stand, n % 4 < 2 ? KD_UP : {}), m, xb - 9, fy)
+      } else {
+        const fade = n >= 108 ? (n - 108) / 12 : -1
+        const rows = SPRITES.snowman
+        blit(ctx, rows, dress(1), xb - 3, fy - rows.length, false, fade < 0 ? null : (i, j) => hash2(i, j, seed) > fade)
+        stand(ctx, kd(KD_LEGS.stand, n % 4 < 2 ? KD_CHEER : {}), m, xb - 9, fy)
+      }
+    } })
+  }
+
+  // crumbs for the ducks
+  {
+    const m = dress(who++)
+    const kx = X(0.86)
+    const fy = Y(0.55)
+    const p = ph()
+    actors.push({ fy, draw(ctx, t) {
+      const n = nfr(t, 6, p) % 36
+      stand(ctx, kd(KD_LEGS.stand, n < 3 ? KD_UP : {}), m, kx, fy)
+      if (n >= 3 && n < 11) {
+        const u = (n - 3) / 8
+        dot(ctx, lerp(kx + 4, kx + 11, u), fy - 8 + 9 * u * u, "#e8b93a")
+        dot(ctx, lerp(kx + 5, kx + 13, u), fy - 8 + 9 * u * u, "#e8b93a")
+      }
+    } })
+    for (let i = 0; i < 3; i++) {
+      const dp = ph()
+      const dfy = fy + 3 + i
+      actors.push({ fy: dfy, draw(ctx, t) {
+        const n = nfr(t, 6, dp)
+        const peck = n % 8 >= 5
+        const hop = n % 40 >= 36
+        stand(ctx, peck ? ["....." , ".hh..", "hhho.", "bbbbb"] : SPRITES.duck, DUCK, X(0.9) + i * 6 - (hop ? 1 : 0), dfy, i === 1, hop ? -1 : 0)
+      } })
+    }
+  }
+
+  // the lamplighter walks the avenue, lifting a pole to each lamp in turn
+  if (feet.length > 3) {
+    const m = dress(who++)
+    const ly = feet[2][1] + 2
+    const xl = feet[2][0] + 4
+    const xr = feet[3][0] - 5
+    const D = Math.max(4, xr - xl)
+    const p = ph()
+    actors.push({ fy: ly, draw(ctx, t) {
+      const cyc = 2 * (D + 18)
+      const n = nfr(t, 6, p) % cyc
+      const leg = n < D + 18 ? 0 : 1
+      const k = n - leg * (D + 18)
+      const at = k >= D
+      const x = leg === 0 ? xl + Math.min(k, D) : xr - Math.min(k, D)
+      const lamp = leg === 0 ? 3 : 2
+      const m2 = k - D
+      const raised = at && m2 >= 3 && m2 < 15
+      const hand = x + (leg === 0 ? 4 : 0)
+      dot(ctx, hand, ly - (raised ? 22 : 14), "#3a2a1c", 1, raised ? 22 : 14)
+      const legs = at ? WK_LEGS.stand : k % 2 ? WK_LEGS.together : WK_LEGS.apart
+      stand(ctx, wk(legs, raised ? WK_UP : {}), m, x, ly, leg === 1)
+      if (at && m2 >= 7 && m2 < 13) {
+        const f = 1 - Math.abs(m2 - 10) / 3
+        const l = lamps[lamp]
+        dot(ctx, l[0] - 8, l[1] - 1, "rgba(255,225,160," + (0.22 * f).toFixed(2) + ")", 17, 3)
+        dot(ctx, l[0] - 1, l[1] - 8, "rgba(255,225,160," + (0.22 * f).toFixed(2) + ")", 3, 17)
+      }
+    } })
+  }
+
+  // the dog trots, sniffs, trots back, wags
+  {
+    const m = dress(2)
+    const x0 = X(0.58)
+    const x1 = X(0.74)
+    const fy = Y(0.58)
+    const p = ph()
+    actors.push({ fy, draw(ctx, t) {
+      const n = nfr(t, 8, p) % 80
+      if (n < 24) stand(ctx, n % 2 ? DOG_B : DOG_A, m, x0 + Math.round(((x1 - x0) * n) / 24), fy)
+      else if (n < 40) stand(ctx, n % 2 ? DOG_SNIFF : mod(DOG_SNIFF, { 1: ".d......" }), m, x1, fy)
+      else if (n < 64) stand(ctx, n % 2 ? DOG_B : DOG_A, m, x1 - Math.round(((x1 - x0) * (n - 40)) / 24), fy, true)
+      else stand(ctx, n % 2 ? DOG_WAG : DOG_A, m, x0, fy)
+    } })
+  }
+
+  // snowmen, scarves flapping, a hat tipped now and then
+  for (const [u, v, q] of [[0.035, 0.72, 0], [0.94, 0.38, 1]]) {
+    const m = dress(q)
+    const sp = ph()
+    actors.push({ fy: Y(v), draw(ctx, t) {
+      const n = nfr(t, 3, sp)
+      const tip = n % 14 === 13
+      let rows = n % 2 ? SPRITES.snowman : mod(SPRITES.snowman, { 7: "wwwwwt." })
+      if (tip) rows = mod(rows, { 0: "...kkk.", 1: "...kkk." })
+      stand(ctx, rows, m, X(u), Y(v))
+    } })
+  }
+
+  actors.sort((a, b) => a.fy - b.fy)
+  return (ctx, t) => {
+    for (const s of twinkle) {
+      const on = Math.floor(t * 2 + s[2]) % 4
+      if (on) dot(ctx, s[0], s[1], on === 3 ? "rgba(255,255,255,.95)" : "rgba(255,255,255,.55)")
+    }
+    const st = starAt(t)
+    if (st) for (let k = 0; k < 7; k++) dot(ctx, st.x - k * 2, st.y - k, "rgba(255,255,255," + (0.95 - k * 0.13).toFixed(2) + ")", k === 0 ? 2 : 1)
+    for (const a of actors) a.draw(ctx, t)
+  }
+}
+
 /** Snow falling past the lamps; the pointer is a breeze, a click a snowball's puff. */
-function snowfall(W: number, H: number, seed: number, lamps: number[][]): Overlay {
+function snowfall(W: number, H: number, seed: number, lamps: number[][], life: ((ctx: CanvasRenderingContext2D, t: number) => void) | null = null): Overlay {
   const rand = mulberry32(seed + 3)
   type Flake = { x: number; y: number; vy: number; ph: number; s: number; life: number; vx: number }
   const flakes: Flake[] = []
@@ -1415,6 +1783,7 @@ function snowfall(W: number, H: number, seed: number, lamps: number[][]): Overla
       }
     },
     frame(ctx, t) {
+      if (life) life(ctx, t)
       for (const l of lamps) {
         const f = 0.12 + 0.05 * Math.sin(t * 7 + l[0]) * Math.sin(t * 3.1 + l[1])
         ctx.fillStyle = "rgba(255,220,150," + f.toFixed(3) + ")"
@@ -2014,9 +2383,9 @@ export default function PixelParkTemplate({
   }, [seed])
   const paintPostage = React.useCallback((W: number, H: number): Painted => ({ layers: [paintStamp(W, H, seed + 2)] }), [seed])
   const paintFooter = React.useCallback((W: number, H: number): Painted => {
-    const p = paintWinter(W, H, seed + 3)
-    return { layers: [p.bg], overlay: snowfall(W, H, seed, p.lamps) }
-  }, [seed])
+    const p = paintWinter(W, H, seed + 3, !animate)
+    return { layers: [p.bg], overlay: snowfall(W, H, seed, p.lamps, animate ? winterCast(W, H, seed, p.ground, p.lamps, p.feet) : null) }
+  }, [seed, animate])
 
   const onHeroMove = (e: React.PointerEvent) => {
     if (!touched) setTouched(true)
@@ -2329,7 +2698,7 @@ export default function PixelParkTemplate({
         </div>
         <div className="ppk-stripes" aria-hidden="true"><i /><i /><i /><i /></div>
         <div className="ppk-winter">
-          <PixelScene paint={paintFooter} sig={"winter" + seed} pixel={winterPixel} layers={1} animate={animate} />
+          <PixelScene paint={paintFooter} sig={"winter" + seed + (animate ? "a" : "s")} pixel={winterPixel} layers={1} animate={animate} />
           <div className="ppk-credits">
             <span>{copy}</span>
             <span>{credit}</span>

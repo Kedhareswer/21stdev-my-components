@@ -47,6 +47,7 @@ sandbox.
 | Click *Copy* next to the email | The address goes to the clipboard |
 | Send the subscribe form | A bad address shakes the field; a good one gets a confirmation |
 | Move over the snowy park, or click it | The snow drifts away from the pointer; a click throws a puff of snow |
+| Watch the snowy park | The people live on their own loops, frame by frame: stargazers who point at the shooting stars, a snowball fight, dancers, tag, a sled ride and the walk back, a skater, a snowman being rolled and stacked, a kid feeding ducks, a lamplighter, a dog, and snowmen with flapping scarves. Under reduced motion the park stays one still frame |
 
 The nav links scroll smoothly to their sections, the current section is marked
 with a dot, and the CTA focuses the subscribe field. On small screens the links
