@@ -133,7 +133,7 @@ function buildRibbon() {
       firstStroke = false
       const start = L
       const first = meta.length
-      const pts = (st.smooth ? catmull(st.p, 4) : st.p).map((q) => place(q, l))
+      const pts = (st.smooth ? catmull(st.p, 6) : st.p).map((q) => place(q, l))
       for (let i = 0; i < pts.length - 1; i++) {
         const [ax, ay] = pts[i], [bx, by] = pts[i + 1]
         const len = Math.hypot(bx - ax, by - ay)
@@ -207,9 +207,8 @@ float vnoise(vec2 p){
 }
 float fbm(vec2 p){
   float a = 0.5, s = 0.0;
-  for (int i = 0; i < 2; i++){ s += a * vnoise(p); p = p * 2.03 + 17.1; a *= 0.5; }
-  // two octaves, scaled to the range three used to cover
-  return s * 1.1667;
+  for (int i = 0; i < 3; i++){ s += a * vnoise(p); p = p * 2.03 + 17.1; a *= 0.5; }
+  return s;
 }
 
 // height of the cloth at (along, across): long soft folds, a few transverse creases and a
@@ -304,8 +303,8 @@ void main(){
   if (edgeNear < aa * 2.0){
     // pass 2: the surface is the nearest segment of the top piece; later pieces cast a shadow
     float best = 1e9, bL = 0.0, br = 0.0, bS = 0.0, bE = 0.0, bTh = 0.0;
-    vec2 bq = vec2(0.0), bt = vec2(1.0, 0.0);
-    float upper = 1e9;
+    vec2 bq = vec2(0.0), bt = vec2(1.0, 0.0), bt2 = vec2(1.0, 0.0);
+    float upper = 1e9, second = 1e9;
     for (int j = 0; j < 6; j++){
       vec4 bb = uBox[j];
       if (pw.x < bb.x || pw.y < bb.y || pw.x > bb.z || pw.y > bb.w) continue;
@@ -328,12 +327,17 @@ void main(){
       bool same = abs(m.y - topS) < 1e-4;
       if (!same || Lp > topL + LAYER){ if (Lp > topL) upper = min(upper, sd); continue; }
       if (Lp < topL - LAYER) continue;
-      if (sd < best){ best = sd; bL = Lp; br = r; bq = q; bt = ba / m.z; bS = m.y; bE = m.w; bTh = th; }
+      if (sd < best){ second = best; bt2 = bt; best = sd; bL = Lp; br = r; bq = q; bt = ba / m.z; bS = m.y; bE = m.w; bTh = th; }
+      else if (sd < second){ second = sd; bt2 = ba / m.z; }
       }
     }
 
     float cover = 1.0 - smoothstep(-aa, aa, best + (vnoise(pw * 90.0) - 0.5) * 0.005);
+    // near a join, light by the average of both segments' directions, so a curve shades smoothly
+    // instead of in steps (the cross-strip coordinate still uses the nearest segment)
+    vec2 btL = normalize(mix(bt, bt2, 0.5 * (1.0 - smoothstep(0.0, 0.03, second - best)) * step(0.0, dot(bt, bt2))));
     vec2 nrm = vec2(-bt.y, bt.x);
+    vec2 nrmL = vec2(-btL.y, btL.x);
     // signed distance across the strip: continuous through the joins of a curve; a twist squeezes
     // the hems and stitches into the pinch with it
     float cs = sign(dot(pw - bq, nrm) + 1e-6) * length(pw - bq);
@@ -356,18 +360,19 @@ void main(){
     float hl = height(l + e, cn);
     float hc = height(l, clamp(cn + e / max(br, 1e-4), -1.0, 1.0));
     vec2 grad = vec2((hl - h0) / e, (hc - h0) / e) * 0.07;
-    vec3 face = sign(ct + 1e-4) * vec3(nrm * st, ct);
-    vec3 n = normalize(face + vec3(-bt * grad.x - nrm * grad.y + nrm * cn * 0.12, 0.0));
+    vec3 face = sign(ct + 1e-4) * vec3(nrmL * st, ct);
+    vec3 n = normalize(face + vec3(-btL * grad.x - nrmL * grad.y + nrmL * cn * 0.03, 0.0));
 
     // the rolled ends: where the strip is still wound up, it curves over like a bolt of cloth
     // measured from the straight cut line where there is one, so the roll is one clean cylinder
     // across a curve instead of a fan of facets
     float xh = (uHead - l) / ROLL;
     float xt = (l - uTail) / ROLL;
-    if (dot(uHeadPT.zw, uHeadPT.zw) > 0.5 && dot(bt, uHeadPT.zw) > 0.6 && abs(uHead - l) < 0.4)
-      xh = dot(uHeadPT.xy - pw, uHeadPT.zw) / ROLL;
-    if (dot(uTailPT.zw, uTailPT.zw) > 0.5 && dot(bt, uTailPT.zw) > 0.6 && abs(l - uTail) < 0.4)
-      xt = dot(pw - uTailPT.xy, uTailPT.zw) / ROLL;
+    // blended in near each end (never switched), so there is no seam where it hands over
+    float wH = step(0.5, dot(uHeadPT.zw, uHeadPT.zw)) * step(0.0, dot(btL, uHeadPT.zw)) * (1.0 - smoothstep(0.2, 0.4, abs(uHead - l)));
+    float wT = step(0.5, dot(uTailPT.zw, uTailPT.zw)) * step(0.0, dot(btL, uTailPT.zw)) * (1.0 - smoothstep(0.2, 0.4, abs(l - uTail)));
+    xh = mix(xh, dot(uHeadPT.xy - pw, uHeadPT.zw) / ROLL, wH);
+    xt = mix(xt, dot(pw - uTailPT.xy, uTailPT.zw) / ROLL, wT);
     float rh = 1.0 - smoothstep(0.85, 1.0, xh);
     float rt = 1.0 - smoothstep(0.85, 1.0, xt);
     float cylH = sin(clamp(xh, 0.0, 1.0) * 3.14159);
@@ -606,8 +611,8 @@ export default function StitchedRibbonPreloader({
     const resize = () => {
       const cssW = Math.max(1, root.clientWidth)
       const cssH = Math.max(1, root.clientHeight)
-      let dpr = Math.min(window.devicePixelRatio || 1, 2)
-      while (cssW * cssH * dpr * dpr > 2.0e6 && dpr > 1) dpr -= 0.25
+      // as sharp as the screen allows, up to 2 megapixels, so the weave and stitches stay crisp
+      const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.0e6 / (cssW * cssH))))
       canvas.width = Math.round(cssW * dpr)
       canvas.height = Math.round(cssH * dpr)
       gl.viewport(0, 0, canvas.width, canvas.height)
