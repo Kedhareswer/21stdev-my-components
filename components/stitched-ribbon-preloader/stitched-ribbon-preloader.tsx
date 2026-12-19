@@ -5,13 +5,14 @@ import { useEffect, useRef, useState } from "react"
 /**
  * Stitched Ribbon Preloader
  *
- * "Kedhar" is laid down by one strip of cream cloth that unrolls across a black field, stroke
- * by stroke, in writing order. The whole piece is one WebGL2 fragment shader: every pixel finds
- * the strip under it (later strokes lie on top of earlier ones and shade them), then builds a
- * woven surface (warp and weft threads, slubs, soft folds and creases), hemmed sides and square
- * ends with a running stitch that is sewn in just behind the travelling roll, and film grain.
- * The strip breathes and drifts the whole time. At 100 it holds, then rolls back up from where
- * it started. No images, no external hosts. Reduced motion shows the finished word, still.
+ * "Kedhar" is laid down in strips of cream cloth on a black field, stroke by stroke, in writing
+ * order, while a needle draws a loose white thread along under the word. The whole piece is one
+ * WebGL2 fragment shader: every pixel finds the strip under it. Strips fold over at sharp
+ * corners (the next piece lies on top and shades the one below) and twist through the bowls, so
+ * the underside turns up. Each strip carries a woven surface with slubs and broad soft folds, a
+ * faint pearly sheen, hemmed sides and square ends with a fine running stitch that is sewn in
+ * just behind the travelling roll. At 100 it holds, then rolls back up from where it started.
+ * No images, no external hosts. Reduced motion shows the finished word, still.
  */
 
 export interface StitchedRibbonPreloaderProps {
@@ -49,35 +50,45 @@ function frameAt(t: number, loop: boolean) {
 // #endregion timeline
 
 type Pt = [number, number]
-type Stroke = { p: Pt[]; smooth: boolean }
+/** smooth: a curve through the points. fold: this piece is folded over the end of the one before
+ * (it starts on top of it, a hair later). twist: a full twist, centre and span as fractions. */
+type Stroke = { p: Pt[]; smooth?: boolean; fold?: boolean; twist?: [number, number] }
 
-// Hand-set centre lines for K e d h a r, one ribbon width apart, in letter units (cap height = 1).
-const BOWL: Pt[] = [[0.54, 0.46], [0.3, 0.6], [0.07, 0.42], [0.1, 0.14], [0.31, 0.01], [0.54, 0.1]]
+// Hand-set centre lines for K e d h a r in letter units (cap height = 1): condensed, tall stems,
+// straight strips that fold at sharp corners, bowls that twist.
+const BOWL: Pt[] = [[0.45, 0.5], [0.27, 0.61], [0.08, 0.5], [0.02, 0.28], [0.12, 0.07], [0.31, 0.0], [0.47, 0.1]]
 const LETTERS: { x: number; rot: number; dy: number; strokes: Stroke[] }[] = [
-  { x: 0, rot: -0.05, dy: 0, strokes: [
-    { p: [[0, 1], [0, 0]], smooth: false },
-    { p: [[0.66, 1], [0.05, 0.4], [0.74, 0]], smooth: false },
+  { x: 0, rot: 0.025, dy: 0, strokes: [
+    { p: [[0, 1], [0, 0]] },
+    { p: [[0.5, 0.97], [0.06, 0.44]] },
+    { p: [[0.09, 0.53], [0.55, 0]], fold: true },
   ] },
-  { x: 1.02, rot: 0.04, dy: 0.02, strokes: [
-    { p: [[0.04, 0.3], [0.5, 0.33], [0.5, 0.5], [0.28, 0.6], [0.05, 0.47], [0.03, 0.2], [0.24, 0.02], [0.52, 0.09]], smooth: true },
+  { x: 0.7, rot: -0.05, dy: 0.015, strokes: [
+    { p: [[0.02, 0.3], [0.47, 0.3]] },
+    { p: [[0.48, 0.22], [0.46, 0.46], [0.28, 0.61], [0.08, 0.53], [0.01, 0.3], [0.1, 0.08], [0.3, 0.0], [0.5, 0.08]], smooth: true, fold: true },
   ] },
-  { x: 1.92, rot: -0.03, dy: -0.02, strokes: [
-    { p: BOWL, smooth: true },
-    { p: [[0.54, 1.02], [0.54, 0]], smooth: false },
+  { x: 1.38, rot: 0.035, dy: -0.01, strokes: [
+    { p: BOWL, smooth: true, twist: [0.42, 0.5] },
+    { p: [[0.48, 1.04], [0.48, 0]] },
   ] },
-  { x: 2.86, rot: 0.05, dy: 0.01, strokes: [
-    { p: [[0, 1.02], [0, 0]], smooth: false },
-    { p: [[0.0, 0.3], [0.2, 0.58], [0.44, 0.52], [0.5, 0.26], [0.5, 0]], smooth: true },
+  { x: 2.06, rot: -0.03, dy: 0.01, strokes: [
+    { p: [[0, 1.05], [0, 0]] },
+    { p: [[0.02, 0.36], [0.1, 0.53], [0.27, 0.61], [0.43, 0.53], [0.48, 0.32], [0.48, 0]], smooth: true },
   ] },
-  { x: 3.76, rot: -0.04, dy: -0.02, strokes: [
-    { p: BOWL, smooth: true },
-    { p: [[0.54, 0.6], [0.54, 0]], smooth: false },
+  { x: 2.74, rot: 0.05, dy: 0.02, strokes: [
+    { p: BOWL, smooth: true, twist: [0.6, 0.46] },
+    { p: [[0.48, 0.63], [0.48, 0]] },
   ] },
-  { x: 4.7, rot: 0.03, dy: 0.015, strokes: [
-    { p: [[0, 0.6], [0, 0]], smooth: false },
-    { p: [[0.0, 0.3], [0.14, 0.55], [0.42, 0.6]], smooth: true },
+  { x: 3.4, rot: -0.04, dy: -0.005, strokes: [
+    { p: [[0, 0.63], [0, 0]] },
+    { p: [[0.02, 0.34], [0.1, 0.52], [0.25, 0.61], [0.4, 0.62]], smooth: true },
+    { p: [[0.36, 0.67], [0.47, 0.47]], fold: true },
   ] },
 ]
+
+// A loose white thread under the word, in word units, drawn along by a needle as the strip is sewn.
+const THREAD: Pt[] = [[-0.26, -0.2], [0.0, -0.13], [0.36, -0.02], [0.7, 0.1], [0.98, -0.02], [1.4, -0.14], [1.86, -0.06], [2.2, 0.22], [2.6, 0.1], [3.0, -0.13], [3.46, -0.12], [3.84, 0.02], [4.06, 0.1]]
+const NEEDLE = 0.17
 
 function catmull(p: Pt[], per: number): Pt[] {
   const out: Pt[] = []
@@ -95,25 +106,31 @@ function catmull(p: Pt[], per: number): Pt[] {
   return out
 }
 
-const STROKE_GAP = 0.6
-const HALF_W = 0.096
+const STROKE_GAP = 0.4
+const FOLD_GAP = 0.05
+const HALF_W = 0.088
 
 function buildRibbon() {
   const segs: number[] = []
   const meta: number[] = []
+  const twists: number[] = []
   let L = 0
   let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9
   const place = (pt: Pt, l: (typeof LETTERS)[number]): Pt => {
     const c = Math.cos(l.rot), s = Math.sin(l.rot)
-    const x = pt[0] * c - pt[1] * s, y = pt[0] * s + pt[1] * c + l.dy
-    return [(l.x + x) * 1.32 + y * 0.12, y]
+    return [l.x + pt[0] * c - pt[1] * s, pt[0] * s + pt[1] * c + l.dy]
   }
   const boxes: number[] = []
   const ranges: number[] = []
+  let firstStroke = true
   for (const l of LETTERS) {
     const firstSeg = segs.length / 4
     let bx0 = 1e9, bx1 = -1e9, by0 = 1e9, by1 = -1e9
     for (const st of l.strokes) {
+      // a stretch of empty length before each stroke, so the travelling end lifts off one stroke
+      // before it lays down the next; a fold is the same strip turned over, so its gap is tiny
+      if (!firstStroke) L += st.fold ? FOLD_GAP : STROKE_GAP
+      firstStroke = false
       const start = L
       const first = meta.length
       const pts = (st.smooth ? catmull(st.p, 4) : st.p).map((q) => place(q, l))
@@ -131,23 +148,32 @@ function buildRibbon() {
         minX = Math.min(minX, ax - ex, bx - ex); maxX = Math.max(maxX, ax + ex, bx + ex)
         minY = Math.min(minY, ay - ey, by - ey); maxY = Math.max(maxY, ay + ey, by + ey)
       }
+      const S = L - start
       for (let k = first + 3; k < meta.length; k += 4) meta[k] = L
-      // a stretch of empty length between strokes, so the travelling end lifts off one stroke
-      // before it lays down the next, instead of spanning both
-      L += STROKE_GAP
+      for (let k = first; k < meta.length; k += 4)
+        twists.push(st.twist ? start + st.twist[0] * S : 0, st.twist ? st.twist[1] * S : 0, 0, 0)
     }
-    // each letter's box, padded by the strip's half-width, its rolled ends and the drift
-    const pad = 0.2
+    // each letter's box, padded by the strip's widest (breathing, rolled) half-width and the drift
+    const pad = HALF_W * 1.4 + 0.03
     boxes.push(bx0 - pad, by0 - pad, bx1 + pad, by1 + pad)
     ranges.push(firstSeg, segs.length / 4)
   }
+  // the thread and needle count toward the ink too: they hang below and run past the last letter
+  for (const [x, y] of THREAD) {
+    minX = Math.min(minX, x - 0.02); maxX = Math.max(maxX, x + 0.02)
+    minY = Math.min(minY, y - 0.03); maxY = Math.max(maxY, y + 0.03)
+  }
+  const [ex0, ey0] = THREAD[THREAD.length - 2], [ex1, ey1] = THREAD[THREAD.length - 1]
+  const el = Math.hypot(ex1 - ex0, ey1 - ey0)
+  maxX = Math.max(maxX, ex1 + ((ex1 - ex0) / el) * NEEDLE)
+  // measured: the needle's taper, the drift and the cloth's soft edges put the finished ink 0.26% of
+  // the word's width further right than these bounds say, so the centre is nudged to match
   const n = segs.length / 4
-  const data = new Float32Array(n * 8)
+  const data = new Float32Array(n * 12)
   data.set(segs, 0)
   data.set(meta, n * 4)
-  // measured: the breathing width and the joins carry the ink 0.22% of the word's width further
-  // right than the centre-line bounds say, so the optical centre is nudged to match
-  return { data, n, boxes: new Float32Array(boxes), ranges: new Int32Array(ranges), total: L - STROKE_GAP, cx: (minX + maxX) / 2 + (maxX - minX) * 0.0022, cy: (minY + maxY) / 2, w: maxX - minX, h: maxY - minY }
+  data.set(twists, n * 8)
+  return { data, n, boxes: new Float32Array(boxes), ranges: new Int32Array(ranges), total: L, cx: (minX + maxX) / 2 + (maxX - minX) * 0.0026, cy: (minY + maxY) / 2, w: maxX - minX, h: maxY - minY }
 }
 
 const VERT = `#version 300 es
@@ -164,6 +190,13 @@ uniform float uScale, uTime, uHead, uTail, uW;
 uniform vec4 uHeadPT, uTailPT; // where each travelling end is, and which way the strip runs there
 uniform vec4 uBox[6];
 uniform ivec2 uRange[6];
+uniform vec4 uThr[96];      // thread segments, a.xy b.xy, evenly spaced along it
+uniform int uThrN;
+uniform vec4 uThrBox;
+uniform vec4 uThrChunk[12]; // a box around each run of 8 thread segments, padded for the shadow
+uniform vec3 uThrRange;     // shown from x to y; z = the thread's length
+uniform vec4 uNeedle;       // eye end xy, direction zw
+uniform float uNeedleA;
 out vec4 outColor;
 
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -174,27 +207,39 @@ float vnoise(vec2 p){
 }
 float fbm(vec2 p){
   float a = 0.5, s = 0.0;
-  for (int i = 0; i < 3; i++){ s += a * vnoise(p); p = p * 2.03 + 17.1; a *= 0.5; }
-  return s;
+  for (int i = 0; i < 2; i++){ s += a * vnoise(p); p = p * 2.03 + 17.1; a *= 0.5; }
+  // two octaves, scaled to the range three used to cover
+  return s * 1.1667;
 }
 
-// height of the cloth at (along, across): a flat strip with long soft folds, a few
-// transverse creases and a lifted, turned-under rim
+// height of the cloth at (along, across): long soft folds, a few transverse creases and a
+// turned-under rim. Broad and low: the cloth gets its body from folds along it, not a dome.
 float height(float l, float cn){
   float rim = pow(abs(cn), 6.0) * -0.10;
-  float swell = (fbm(vec2(l * 2.0, cn * 0.5 + 1.0)) - 0.5) * 1.1;
-  float wave = sin(l * 4.2 + 2.6 * fbm(vec2(l * 1.3, 4.0))) * 0.16 * cn;
-  float cmask = smoothstep(0.52, 0.7, fbm(vec2(l * 1.7, 8.0)));
-  float crease = pow(abs(sin(l * 8.0 + fbm(vec2(l * 3.0, 2.0)) * 4.0)), 10.0) * 0.16 * cmask;
+  float swell = (fbm(vec2(l * 1.6, cn * 0.5 + 1.0)) - 0.5) * 1.3;
+  float wave = sin(l * 3.4 + 2.6 * fbm(vec2(l * 1.1, 4.0))) * 0.2 * cn;
+  float cmask = smoothstep(0.5, 0.7, fbm(vec2(l * 1.5, 8.0)));
+  float crease = pow(abs(sin(l * 6.5 + fbm(vec2(l * 2.6, 2.0)) * 4.0)), 10.0) * 0.18 * cmask;
   return rim + swell + wave - crease;
 }
 
+// a full twist over the span: the strip narrows to an edge, shows its back, and turns back again.
+// It is laid flat and settles into the twist once the roll has passed, and lies flat again
+// before the roll-up reaches it, so a travelling end never has to cut through a pinch.
+float twistAt(float L, vec4 tw){
+  if (tw.y <= 0.0) return 0.0;
+  float a = tw.x - 0.5 * tw.y, b = tw.x + 0.5 * tw.y;
+  float amt = smoothstep(b + 0.05, b + 0.55, uHead) * (1.0 - smoothstep(a - 0.6, a - 0.1, uTail));
+  return 6.28318 * amt * smoothstep(a, b, L);
+}
+
 // how far past the travelling ends a point of a segment lies (> 0 is cut away). Near an end the
-// cut is one straight line across the strip, so a curve's short segments all agree on it.
-float endCut(vec2 pw, vec4 m, float Lr, float Lp){
+// cut is one straight line across the strip, so a curve's short segments all agree on it; a
+// segment that runs another way (the leg before a sharp turn) is cut by length instead.
+float endCut(vec2 pw, vec4 m, float Lr, float Lp, vec2 dir){
   float sEnd = m.x + m.z;
-  // an end that sits in a gap between strokes has no direction (zw = 0): cut by length there
-  bool hOn = dot(uHeadPT.zw, uHeadPT.zw) > 0.5, tOn = dot(uTailPT.zw, uTailPT.zw) > 0.5;
+  bool hOn = dot(uHeadPT.zw, uHeadPT.zw) > 0.5 && dot(dir, uHeadPT.zw) > 0.85;
+  bool tOn = dot(uTailPT.zw, uTailPT.zw) > 0.5 && dot(dir, uTailPT.zw) > 0.85;
   float ch = m.x >= uHead ? Lp - uHead
     : (hOn && sEnd > uHead - 0.3 ? dot(pw - uHeadPT.xy, uHeadPT.zw) : max(Lr, Lp) - uHead);
   float ct = sEnd <= uTail ? uTail - Lp
@@ -202,52 +247,63 @@ float endCut(vec2 pw, vec4 m, float Lr, float Lp){
   return max(ch, ct);
 }
 
+float sdNeedle(vec2 p, out float across, out float along){
+  vec2 d = uNeedle.zw;
+  vec2 q = p - uNeedle.xy;
+  along = dot(q, d) / ${NEEDLE.toFixed(3)};
+  float t = clamp(along, 0.0, 1.0);
+  float r = mix(0.0105, 0.0016, t * t);
+  vec2 perp = q - d * t * ${NEEDLE.toFixed(3)};
+  across = dot(perp, vec2(-d.y, d.x)) / r;
+  return length(perp) - r;
+}
+
 void main(){
   vec2 frag = gl_FragCoord.xy;
   vec2 p = (frag - 0.5 * uRes) / uScale + uCen;
   vec2 pw = p;
   // slow cloth drift: a domain warp that never repeats exactly
-  pw += 0.016 * vec2(
+  pw += 0.012 * vec2(
     sin(p.y * 2.1 + uTime * 0.7 + 1.3 * sin(p.x * 1.3 + uTime * 0.4)),
     cos(p.x * 1.7 + uTime * 0.6 + 1.1 * sin(p.y * 1.9 - uTime * 0.3)));
 
-  float aa = 1.2 / uScale;
+  float aa = 1.1 / uScale;
   const float ROLL = 0.15;
   const float LAYER = 0.6;
 
-  // pass 1: the nearest edge anywhere, and the top layer under this pixel:
-  // the strip is laid down in writing order, so the largest length along it lies on top
-  float topL = -1e9, edgeNear = 1e9;
+  // pass 1: the top layer under this pixel. The strip is laid in writing order, so the largest
+  // length along it lies on top. Off the strip, the nearest piece owns the anti-aliased rim.
+  float topL = -1e9, topS = -1.0, edgeNear = 1e9, nearL = 0.0, nearS = -1.0;
   for (int j = 0; j < 6; j++){
     vec4 bb = uBox[j];
     if (pw.x < bb.x || pw.y < bb.y || pw.x > bb.z || pw.y > bb.w) continue;
     for (int i = uRange[j].x; i < uRange[j].y; i++){
     vec4 s = texelFetch(uT, ivec2(i, 0), 0);
     vec4 m = texelFetch(uT, ivec2(i, 1), 0);
+    vec4 tw = texelFetch(uT, ivec2(i, 2), 0);
     vec2 ba = s.zw - s.xy;
     float hr = dot(pw - s.xy, ba) / dot(ba, ba);
     float h = clamp(hr, 0.0, 1.0);
     float d = length(pw - s.xy - ba * h);
     float Lr = m.x + hr * m.z;
     float Lp = m.x + h * m.z;
-    float breath = 1.0 + 0.07 * sin(Lp * 5.5 - uTime * 1.3) + 0.04 * sin(Lp * 11.0 + uTime * 0.8);
+    float breath = 1.0 + 0.05 * sin(Lp * 5.5 - uTime * 1.3) + 0.03 * sin(Lp * 11.0 + uTime * 0.8);
     float roll = 1.0 + 0.12 * (1.0 - smoothstep(0.0, ROLL, uHead - Lp)) + 0.12 * (1.0 - smoothstep(0.0, ROLL, Lp - uTail));
-    // stroke ends are cut square; the travelling ends are cut where the strip is, using the
-    // extrapolated length only past a segment's far end so neighbours agree on a curve
-    float cut = max(max(m.y - Lr, Lr - m.w), endCut(pw, m, Lr, Lp));
-    float sd = max(d - uW * breath * roll, cut);
-    if (sd < 0.0) topL = max(topL, Lp);
-    edgeNear = min(edgeNear, sd);
+    float tws = max(abs(cos(twistAt(clamp(Lr, m.y, m.w), tw))), 0.14);
+    float cut = max(max(m.y - Lr, Lr - m.w), endCut(pw, m, Lr, Lp, ba / m.z));
+    float sd = max(d - uW * breath * roll * tws, cut);
+    if (sd < 0.0 && Lp > topL){ topL = Lp; topS = m.y; }
+    if (sd < edgeNear){ edgeNear = sd; nearL = Lp; nearS = m.y; }
     }
   }
+  if (topS < -0.5){ topL = nearL; topS = nearS; }
 
-  vec3 col = vec3(0.036, 0.033, 0.031);
-  float vig = length((frag - 0.5 * uRes) / uRes.y);
-  col += vec3(0.030, 0.026, 0.021) * (1.0 - smoothstep(0.0, 0.9, vig));
+  vec3 col = vec3(0.0);
+  vec3 cloth = vec3(0.965, 0.94, 0.885);
 
   if (edgeNear < aa * 2.0){
-    // pass 2: the surface is the nearest segment within the top layer; layers above cast a shadow
-    float best = 1e9, bL = 0.0, br = 0.0, bS = 0.0, bE = 0.0;
+    // pass 2: the surface is the nearest segment of the top piece; later pieces cast a shadow
+    float best = 1e9, bL = 0.0, br = 0.0, bS = 0.0, bE = 0.0, bTh = 0.0;
     vec2 bq = vec2(0.0), bt = vec2(1.0, 0.0);
     float upper = 1e9;
     for (int j = 0; j < 6; j++){
@@ -256,6 +312,7 @@ void main(){
       for (int i = uRange[j].x; i < uRange[j].y; i++){
       vec4 s = texelFetch(uT, ivec2(i, 0), 0);
       vec4 m = texelFetch(uT, ivec2(i, 1), 0);
+      vec4 tw = texelFetch(uT, ivec2(i, 2), 0);
       vec2 ba = s.zw - s.xy;
       float hr = dot(pw - s.xy, ba) / dot(ba, ba);
       float h = clamp(hr, 0.0, 1.0);
@@ -263,22 +320,27 @@ void main(){
       float d = length(pw - q);
       float Lr = m.x + hr * m.z;
       float Lp = m.x + h * m.z;
-      float breath = 1.0 + 0.07 * sin(Lp * 5.5 - uTime * 1.3) + 0.04 * sin(Lp * 11.0 + uTime * 0.8);
+      float breath = 1.0 + 0.05 * sin(Lp * 5.5 - uTime * 1.3) + 0.03 * sin(Lp * 11.0 + uTime * 0.8);
       float roll = 1.0 + 0.12 * (1.0 - smoothstep(0.0, ROLL, uHead - Lp)) + 0.12 * (1.0 - smoothstep(0.0, ROLL, Lp - uTail));
-      float r = uW * breath * roll;
-      float sd = max(d - r, max(max(m.y - Lr, Lr - m.w), endCut(pw, m, Lr, Lp)));
-      if (Lp > topL + LAYER) { upper = min(upper, sd); continue; }
+      float th = twistAt(clamp(Lr, m.y, m.w), tw);
+      float r = uW * breath * roll * max(abs(cos(th)), 0.14);
+      float sd = max(d - r, max(max(m.y - Lr, Lr - m.w), endCut(pw, m, Lr, Lp, ba / m.z)));
+      bool same = abs(m.y - topS) < 1e-4;
+      if (!same || Lp > topL + LAYER){ if (Lp > topL) upper = min(upper, sd); continue; }
       if (Lp < topL - LAYER) continue;
-      if (sd < best){ best = sd; bL = Lp; br = r; bq = q; bt = normalize(ba); bS = m.y; bE = m.w; }
+      if (sd < best){ best = sd; bL = Lp; br = r; bq = q; bt = ba / m.z; bS = m.y; bE = m.w; bTh = th; }
       }
     }
 
-    float cover = 1.0 - smoothstep(-aa, aa, best + (vnoise(pw * 90.0) - 0.5) * 0.006);
+    float cover = 1.0 - smoothstep(-aa, aa, best + (vnoise(pw * 90.0) - 0.5) * 0.005);
     vec2 nrm = vec2(-bt.y, bt.x);
-    // signed distance across the strip: continuous through the joins of a curve
+    // signed distance across the strip: continuous through the joins of a curve; a twist squeezes
+    // the hems and stitches into the pinch with it
     float cs = sign(dot(pw - bq, nrm) + 1e-6) * length(pw - bq);
     float cn = clamp(cs / max(br, 1e-4), -1.0, 1.0);
     float l = bL;
+    float ct = cos(bTh), st = sin(bTh);
+    float front = step(0.0, ct);
 
     // threads: ~4 px apart, or 1/22 of the strip, whichever is larger, faded before they alias
     float period = max(4.0 / uScale, 2.0 * uW / 22.0);
@@ -288,68 +350,180 @@ void main(){
     float slub = vnoise(vec2(l * 38.0, cs * 520.0)) * 0.6 + vnoise(vec2(l * 520.0, cs * 36.0)) * 0.4;
     float mott = fbm(vec2(l * 3.0, cn * 0.8) + 7.0);
 
-    // the flat strip's folds and creases, lit from the upper left
+    // the strip's folds and creases, its gentle bow across, and the tilt of a twist
     float e = 0.004;
     float h0 = height(l, cn);
     float hl = height(l + e, cn);
     float hc = height(l, clamp(cn + e / max(br, 1e-4), -1.0, 1.0));
     vec2 grad = vec2((hl - h0) / e, (hc - h0) / e) * 0.07;
-    vec3 n = normalize(vec3(-bt * grad.x - nrm * grad.y, 1.0));
+    vec3 face = sign(ct + 1e-4) * vec3(nrm * st, ct);
+    vec3 n = normalize(face + vec3(-bt * grad.x - nrm * grad.y + nrm * cn * 0.12, 0.0));
 
     // the rolled ends: where the strip is still wound up, it curves over like a bolt of cloth
+    // measured from the straight cut line where there is one, so the roll is one clean cylinder
+    // across a curve instead of a fan of facets
     float xh = (uHead - l) / ROLL;
     float xt = (l - uTail) / ROLL;
+    if (dot(uHeadPT.zw, uHeadPT.zw) > 0.5 && dot(bt, uHeadPT.zw) > 0.6 && abs(uHead - l) < 0.4)
+      xh = dot(uHeadPT.xy - pw, uHeadPT.zw) / ROLL;
+    if (dot(uTailPT.zw, uTailPT.zw) > 0.5 && dot(bt, uTailPT.zw) > 0.6 && abs(l - uTail) < 0.4)
+      xt = dot(pw - uTailPT.xy, uTailPT.zw) / ROLL;
     float rh = 1.0 - smoothstep(0.85, 1.0, xh);
     float rt = 1.0 - smoothstep(0.85, 1.0, xt);
-    // shaded as a cylinder lying across the strip: a dark lip where it meets the cloth, a lit crown
     float cylH = sin(clamp(xh, 0.0, 1.0) * 3.14159);
     float cylT = sin(clamp(xt, 0.0, 1.0) * 3.14159);
-    float rollLum = mix(1.0, 0.66 + 0.44 * pow(cylH, 0.6), rh * step(xh, 1.0));
-    rollLum *= mix(1.0, 0.66 + 0.44 * pow(cylT, 0.6), rt * step(xt, 1.0) * step(-0.1, uTail));
+    float rollLum = mix(1.0, 0.7 + 0.4 * pow(cylH, 0.6), rh * step(xh, 1.0));
+    rollLum *= mix(1.0, 0.7 + 0.4 * pow(cylT, 0.6), rt * step(xt, 1.0) * step(-0.1, uTail));
 
-    vec3 Ld = normalize(vec3(-0.45, 0.62, 0.64));
+    vec3 Ld = normalize(vec3(-0.42, 0.58, 0.7));
     float diff = clamp(dot(n, Ld), 0.0, 1.0);
-    float sheen = pow(clamp(dot(n, normalize(Ld + vec3(0.0, 0.0, 1.0))), 0.0, 1.0), 14.0);
+    float spec = pow(clamp(dot(n, normalize(Ld + vec3(0.0, 0.0, 1.0))), 0.0, 1.0), 10.0);
 
-    vec3 cloth = vec3(0.94, 0.90, 0.81);
-    vec3 stain = vec3(0.80, 0.74, 0.63);
-    vec3 base = mix(cloth, stain, smoothstep(0.35, 0.8, mott) * 0.45);
-    base *= 0.955 + 0.045 * weave + 0.07 * (slub - 0.5);
+    vec3 stain = vec3(0.84, 0.79, 0.7);
+    vec3 base = mix(cloth, stain, smoothstep(0.4, 0.85, mott) * 0.4);
+    base *= 0.96 + 0.04 * weave + 0.06 * (slub - 0.5);
+    // the back of the cloth, where a twist turns it up: a little greyer and cooler
+    base *= mix(vec3(0.9, 0.91, 0.94), vec3(1.0), front);
+    // broad shadows of the folds along the strip
+    base *= mix(0.87, 1.04, smoothstep(0.25, 0.75, fbm(vec2(l * 1.7 + 3.0, cn * 0.7))));
 
-    // hems: turned-under sides and square ends, each with a dashed running stitch
+    // hems: the turned-under fold just inside each side and end, and a fine running stitch
     float ae = min(l - bS, bE - l);
     float endN = clamp(1.0 - ae / max(br, 1e-4), 0.0, 1.0);
-    float edge = max(smoothstep(0.78, 1.0, abs(cn)), smoothstep(0.8, 1.0, endN));
-    base *= 1.0 - 0.14 * edge;
-    float seamSide = (1.0 - smoothstep(0.025, 0.075, abs(abs(cn) - 0.8))) * step(endN, 0.84);
-    float dashSide = smoothstep(0.0, 0.12, fract(l / 0.07)) * (1.0 - smoothstep(0.52, 0.64, fract(l / 0.07)));
-    float seamEnd = (1.0 - smoothstep(0.03, 0.08, abs(endN - 0.8))) * step(abs(cn), 0.8);
-    float dashEnd = smoothstep(0.0, 0.12, fract(cs / 0.07)) * (1.0 - smoothstep(0.52, 0.64, fract(cs / 0.07)));
+    float hemW = max(0.045, 0.9 * aa / max(br, 1e-4));
+    base *= 1.0 - 0.12 * (1.0 - smoothstep(0.0, hemW, abs(abs(cn) - 0.94))) * step(endN, 0.94);
+    base *= 1.0 - 0.12 * (1.0 - smoothstep(0.0, hemW, abs(endN - 0.94))) * step(abs(cn), 0.94);
+    float stW = max(0.032, 0.7 * aa / max(br, 1e-4));
+    float dashP = 0.038;
+    float dashFade = smoothstep(3.0, 6.0, dashP * uScale);
+    float dSide = smoothstep(0.0, 0.1, fract(l / dashP)) * (1.0 - smoothstep(0.55, 0.65, fract(l / dashP)));
+    float dEnd = smoothstep(0.0, 0.1, fract(cs / dashP)) * (1.0 - smoothstep(0.55, 0.65, fract(cs / dashP)));
+    float seamSide = (1.0 - smoothstep(0.0, stW, abs(abs(cn) - 0.8))) * step(endN, 0.82);
+    float seamEnd = (1.0 - smoothstep(0.0, stW, abs(endN - 0.8))) * step(abs(cn), 0.8);
+    float stitch = max(seamSide * mix(0.45, dSide, dashFade), seamEnd * mix(0.45, dEnd, dashFade));
     // stitches are sewn in just behind the travelling end
     float sewn = 1.0 - smoothstep(uHead - 0.9, uHead - 0.25, l);
-    vec3 thread = vec3(0.56, 0.48, 0.38) * (0.92 + 0.16 * weave);
-    base = mix(base, thread, max(seamSide * dashSide, seamEnd * dashEnd) * 0.92 * sewn);
+    vec3 thread = vec3(0.6, 0.58, 0.56) * (0.92 + 0.16 * weave);
+    base = mix(base, thread, stitch * 0.62 * sewn * mix(0.55, 1.0, front));
 
-    float light = (0.52 + 0.55 * diff) * rollLum;
-    vec3 lit = base * light + vec3(1.0, 0.95, 0.85) * sheen * 0.05;
-    lit *= 1.0 - 0.10 * pow(abs(cn), 4.0);
-    // the flat strip darkens where a roll is about to lie on it, and under any layer above it
+    // a faint pearly sheen: the highlights drift between warm pink and cool blue along the strip
+    vec3 pearl = mix(vec3(1.04, 0.97, 0.99), vec3(0.96, 0.99, 1.05), vnoise(vec2(l * 1.8 + cn * 0.6, 3.0)));
+    float light = (0.58 + 0.56 * diff) * rollLum;
+    vec3 lit = base * light * mix(vec3(1.0), pearl, smoothstep(0.55, 1.0, diff));
+    lit += vec3(1.0, 0.98, 0.96) * spec * 0.07;
+    lit *= 1.0 - 0.1 * pow(abs(cn), 6.0);
+    // the flat strip darkens where a roll is about to lie on it, and under any piece above it
     float tailOn = step(-0.1, uTail);
-    lit *= 1.0 - 0.22 * step(1.0, xh) * (1.0 - smoothstep(1.0, 1.7, xh));
-    lit *= 1.0 - 0.22 * step(1.0, xt) * (1.0 - smoothstep(1.0, 1.7, xt)) * tailOn;
-    float shadow = exp(-max(upper, 0.0) * 55.0) * step(upper, 1e8);
-    lit *= 1.0 - 0.45 * shadow;
+    lit *= 1.0 - 0.2 * smoothstep(0.9, 1.05, xh) * (1.0 - smoothstep(1.05, 1.7, xh));
+    lit *= 1.0 - 0.2 * smoothstep(0.9, 1.05, xt) * (1.0 - smoothstep(1.05, 1.7, xt)) * tailOn;
+    float shadow = exp(-max(upper, 0.0) * 42.0) * step(upper, 1e8);
+    lit *= 1.0 - 0.5 * shadow;
+    // fine grain on the cloth only; the field stays true black
+    lit += (hash(frag + fract(uTime) * 91.7) - 0.5) * 0.022;
     col = mix(col, lit, cover);
-    // the anti-aliased rim of a layer above
+    // the anti-aliased rim of a piece above
     float upperCover = 1.0 - smoothstep(-aa, aa, upper);
-    col = mix(col, cloth * 0.78, upperCover * cover);
+    col = mix(col, cloth * 0.8, upperCover * cover);
   }
 
-  // film grain, also dithers the dark field so it never bands
-  col += (hash(frag + fract(uTime) * 91.7) - 0.5) * 0.045;
-  col += (hash(frag * 1.7 + 3.1) - 0.5) * 0.012;
+  // the thread: a loose white strand that runs over the word, with a faint shadow on the cloth
+  if (uThrRange.y > uThrRange.x && pw.x > uThrBox.x && pw.y > uThrBox.y && pw.x < uThrBox.z && pw.y < uThrBox.w){
+    float tw = max(0.0034, 0.55 / uScale);
+    float td = 1e9, sh = 1e9, tc = 0.0;
+    vec2 so = vec2(0.009, -0.012);
+    for (int k = 0; k < 12; k++){
+      vec4 cb = uThrChunk[k];
+      if (pw.x < cb.x || pw.y < cb.y || pw.x > cb.z || pw.y > cb.w) continue;
+      for (int i = k * 8; i < k * 8 + 8; i++){
+      vec4 s = uThr[i];
+      vec2 ba = s.zw - s.xy;
+      float bb = dot(ba, ba);
+      float h = clamp(dot(pw - s.xy, ba) / bb, 0.0, 1.0);
+      vec2 q = s.xy + ba * h;
+      float sf = (float(i) + h) / float(uThrN);
+      float clip = max(uThrRange.x - sf, sf - uThrRange.y) * uThrRange.z;
+      float d = max(length(pw - q) - tw, clip);
+      if (d < td){ td = d; tc = dot(pw - q, vec2(-ba.y, ba.x)) / sqrt(bb) / tw; }
+      float h2 = clamp(dot(pw - so - s.xy, ba) / bb, 0.0, 1.0);
+      float sf2 = (float(i) + h2) / float(uThrN);
+      float clip2 = max(uThrRange.x - sf2, sf2 - uThrRange.y) * uThrRange.z;
+      sh = min(sh, max(length(pw - so - s.xy - ba * h2) - tw * 1.6, clip2));
+      }
+    }
+    float shA = (1.0 - smoothstep(-aa * 2.0, aa * 3.0, sh)) * 0.45;
+    col *= 1.0 - shA * step(0.02, col.r);
+    float tA = 1.0 - smoothstep(-aa * 0.7, aa * 0.7, td);
+    vec3 tCol = vec3(0.97, 0.96, 0.94) * (0.8 + 0.2 * sqrt(max(0.0, 1.0 - tc * tc)));
+    col = mix(col, tCol, tA);
+  }
+
+  // the needle at the thread's leading end: a tapered steel shaft with one sharp line of light
+  if (uNeedleA > 0.001){
+    float across, along;
+    float nd = sdNeedle(pw, across, along);
+    if (nd < aa * 2.0){
+      float nA = (1.0 - smoothstep(-aa * 0.7, aa * 0.7, nd)) * uNeedleA;
+      float c = clamp(across, -1.0, 1.0);
+      float lum = 0.34 + 0.42 * sqrt(1.0 - c * c) + 0.55 * exp(-pow((c + 0.38) / 0.16, 2.0));
+      // the eye: a slot near the blunt end
+      float eye = (1.0 - smoothstep(0.0, 0.05, abs(along - 0.1) - 0.04)) * (1.0 - smoothstep(0.25, 0.45, abs(c)));
+      vec3 steel = vec3(0.8, 0.82, 0.86) * lum;
+      // only drawn where the shaft is wide enough on screen to hold it
+      steel = mix(steel, col, eye * smoothstep(3.0, 6.0, 0.021 * uScale));
+      col = mix(col, steel, nA);
+    }
+  }
+
   outColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }`
+
+/** The thread, swayed a little by time, resampled into 96 evenly spaced segments. */
+const THREAD_SEGS = 96
+function threadAt(time: number) {
+  const ctrl = THREAD.map(([x, y], i): Pt => {
+    // the loose ends sway the most
+    const k = i === 0 || i === THREAD.length - 1 ? 1.6 : 1
+    return [x + 0.006 * k * Math.sin(time * 0.8 + i * 1.3), y + 0.014 * k * Math.sin(time * 0.9 + i * 0.7)]
+  })
+  const dense = catmull(ctrl, 16)
+  const cum = [0]
+  for (let i = 1; i < dense.length; i++)
+    cum.push(cum[i - 1] + Math.hypot(dense[i][0] - dense[i - 1][0], dense[i][1] - dense[i - 1][1]))
+  const total = cum[cum.length - 1]
+  // the point at fraction s of the thread's length
+  const point = (s: number): Pt => {
+    const target = Math.min(1, Math.max(0, s)) * total
+    let i = 1
+    while (i < dense.length - 1 && cum[i] < target) i++
+    const t = (target - cum[i - 1]) / Math.max(1e-9, cum[i] - cum[i - 1])
+    return [dense[i - 1][0] + (dense[i][0] - dense[i - 1][0]) * t, dense[i - 1][1] + (dense[i][1] - dense[i - 1][1]) * t]
+  }
+  const seg = new Float32Array(THREAD_SEGS * 4)
+  const chunks = new Float32Array(48).fill(0)
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9
+  let prev = point(0)
+  for (let i = 0; i < THREAD_SEGS; i++) {
+    const next = point((i + 1) / THREAD_SEGS)
+    seg.set([prev[0], prev[1], next[0], next[1]], i * 4)
+    const k = (i >> 3) * 4
+    if (i % 8 === 0) chunks.set([1e9, 1e9, -1e9, -1e9], k)
+    chunks[k] = Math.min(chunks[k], prev[0] - 0.03, next[0] - 0.03)
+    chunks[k + 1] = Math.min(chunks[k + 1], prev[1] - 0.03, next[1] - 0.03)
+    chunks[k + 2] = Math.max(chunks[k + 2], prev[0] + 0.03, next[0] + 0.03)
+    chunks[k + 3] = Math.max(chunks[k + 3], prev[1] + 0.03, next[1] + 0.03)
+    x0 = Math.min(x0, next[0]); x1 = Math.max(x1, next[0]); y0 = Math.min(y0, next[1]); y1 = Math.max(y1, next[1])
+    prev = next
+  }
+  // the point and direction at fraction s
+  const at = (s: number): [number, number, number, number] => {
+    const a = point(Math.min(s, 0.995)), b = point(Math.min(s, 0.995) + 0.005)
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
+    const q = point(s)
+    return [q[0], q[1], (b[0] - a[0]) / l, (b[1] - a[1]) / l]
+  }
+  return { seg, chunks, n: THREAD_SEGS, total, at, box: [x0 - 0.05, y0 - 0.05, x1 + 0.05, y1 + 0.05] }
+}
+
 export default function StitchedRibbonPreloader({
   label = "Loading Kedhar's portfolio",
   loop = true,
@@ -412,11 +586,13 @@ export default function StitchedRibbonPreloader({
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, ribbon.n, 2, 0, gl.RGBA, gl.FLOAT, ribbon.data)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, ribbon.n, 3, 0, gl.RGBA, gl.FLOAT, ribbon.data)
 
     const U = (n: string) => gl.getUniformLocation(prog, n)
     const uT = U("uT"), uRes = U("uRes"), uCen = U("uCen")
     const uScale = U("uScale"), uTime = U("uTime"), uHead = U("uHead"), uTail = U("uTail"), uW = U("uW")
+    const uThr = U("uThr"), uThrChunk = U("uThrChunk"), uThrN = U("uThrN"), uThrBox = U("uThrBox"), uThrRange = U("uThrRange")
+    const uNeedle = U("uNeedle"), uNeedleA = U("uNeedleA")
     gl.uniform1i(uT, 0)
     gl.uniform4fv(U("uBox"), ribbon.boxes)
     gl.uniform2iv(U("uRange"), ribbon.ranges)
@@ -431,15 +607,15 @@ export default function StitchedRibbonPreloader({
       const cssW = Math.max(1, root.clientWidth)
       const cssH = Math.max(1, root.clientHeight)
       let dpr = Math.min(window.devicePixelRatio || 1, 2)
-      while (cssW * cssH * dpr * dpr > 2.6e6 && dpr > 1) dpr -= 0.25
+      while (cssW * cssH * dpr * dpr > 2.0e6 && dpr > 1) dpr -= 0.25
       canvas.width = Math.round(cssW * dpr)
       canvas.height = Math.round(cssH * dpr)
       gl.viewport(0, 0, canvas.width, canvas.height)
-      // the word fills 80% of the width, never more than 44% of the height
-      scale = Math.min((canvas.width * 0.8) / ribbon.w, (canvas.height * 0.44) / ribbon.h)
+      // the word fills 80% of the width, never more than 46% of the height
+      scale = Math.min((canvas.width * 0.8) / ribbon.w, (canvas.height * 0.46) / ribbon.h)
     }
 
-    // the strip's centre point and direction at length L (far away when L lies in a gap)
+    // the strip's centre point and direction at length L (zeros when L lies in a gap)
     const pointAt = (L: number): [number, number, number, number] => {
       const d = ribbon.data, n = ribbon.n
       for (let i = 0; i < n; i++) {
@@ -454,7 +630,9 @@ export default function StitchedRibbonPreloader({
     }
     const uHeadPT = U("uHeadPT"), uTailPT = U("uTailPT")
 
-    const draw = (time: number, headL: number, tailL: number) => {
+    const draw = (time: number, head: number, tail: number) => {
+      const headL = -0.2 + (ribbon.total + 0.4) * head
+      const tailL = -0.2 + (ribbon.total + 0.4) * tail
       gl.uniform4fv(uHeadPT, pointAt(headL))
       gl.uniform4fv(uTailPT, pointAt(tailL))
       gl.uniform2f(uRes, canvas.width, canvas.height)
@@ -463,6 +641,18 @@ export default function StitchedRibbonPreloader({
       gl.uniform1f(uHead, headL)
       gl.uniform1f(uTail, tailL)
       gl.uniform1f(uW, HALF_W)
+      // the needle leads the thread a little ahead of the strip and waits at its end
+      const thr = threadAt(time)
+      const sH = clamp01(head * 1.04)
+      const sT = clamp01(tail * 1.04)
+      gl.uniform4fv(uThr, thr.seg)
+      gl.uniform1i(uThrN, thr.n)
+      gl.uniform4fv(uThrChunk, thr.chunks)
+      gl.uniform4fv(uThrBox, thr.box)
+      gl.uniform3f(uThrRange, sT, sH, thr.total)
+      const [nx, ny, dx, dy] = thr.at(sH)
+      gl.uniform4f(uNeedle, nx - dx * 0.012, ny - dy * 0.012, dx, dy)
+      gl.uniform1f(uNeedleA, smoother(clamp01((sH - sT) / 0.04)))
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     }
 
@@ -473,11 +663,6 @@ export default function StitchedRibbonPreloader({
       if (countRef.current) countRef.current.textContent = String(pct).padStart(3, "0")
       barRef.current?.setAttribute("aria-valuenow", String(pct))
     }
-
-    const toL = (head: number, tail: number): [number, number] => [
-      -0.2 + (ribbon.total + 0.4) * head,
-      -0.2 + (ribbon.total + 0.4) * tail,
-    ]
 
     let raf = 0
     let visible = true
@@ -490,8 +675,7 @@ export default function StitchedRibbonPreloader({
       if (!visible) return
       const t = (now - t0) / 1000 - shift
       const f = frameAt(t, loop)
-      const [hL, tL] = toL(f.head, f.tail)
-      draw(now / 1000, hL, tL)
+      draw(now / 1000, f.head, f.tail)
       setCount(f.pct, f.alpha)
       if (f.done && !completed) {
         completed = true
@@ -501,13 +685,11 @@ export default function StitchedRibbonPreloader({
 
     const still = () => {
       if (time === undefined) {
-        const [hL, tL] = toL(1, 0)
-        draw(2.0, hL, tL)
+        draw(2.0, 1, 0)
         setCount(100)
       } else {
         const f = frameAt(time, loop)
-        const [hL, tL] = toL(f.head, f.tail)
-        draw(time + 1.0, hL, tL)
+        draw(time + 1.0, f.head, f.tail)
         setCount(f.pct, f.alpha)
       }
     }
@@ -549,8 +731,8 @@ export default function StitchedRibbonPreloader({
         width: "100%",
         height,
         overflow: "hidden",
-        background: "#090807",
-        color: "#e9dfcf",
+        background: "#000",
+        color: "#efe7da",
         isolation: "isolate",
       }}
     >
@@ -570,7 +752,7 @@ export default function StitchedRibbonPreloader({
             fontFamily: "ui-rounded, 'Segoe Print', 'Bradley Hand', cursive",
             fontSize: "clamp(56px, 16vw, 200px)",
             letterSpacing: "0.02em",
-            color: "#e8dcc6",
+            color: "#efe7da",
           }}
         >
           Kedhar
@@ -592,7 +774,7 @@ export default function StitchedRibbonPreloader({
           fontSize: 13,
           letterSpacing: "0.28em",
           fontVariantNumeric: "tabular-nums",
-          color: "rgba(233,223,207,0.6)",
+          color: "rgba(239,231,218,0.6)",
           whiteSpace: "nowrap",
         }}
       >

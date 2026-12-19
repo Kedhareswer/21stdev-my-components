@@ -35,6 +35,10 @@ assert.ok(src.includes("setFallback(true)"), "falls back when WebGL2 or the shad
 assert.ok(src.includes("precision highp sampler2D"), "the segment texture is read at full precision")
 for (const part of ["weave", "seamSide", "seamEnd", "sewn", "rollLum", "height(", "hash(", "breath", "upper"])
   assert.ok(src.includes(part), `shader draws ${part}`)
+for (const part of ["twistAt(", "front", "pearl", "sdNeedle(", "uThr[", "uNeedleA", "fold: true"])
+  assert.ok(src.includes(part), `the cloth folds, twists and is sewn with a thread and needle: ${part}`)
+assert.ok(src.includes("vec3 col = vec3(0.0);") && src.includes('background: "#000"'), "the field is true black, like the cloth photographed on black")
+assert.ok(src.includes("dot(dir, uHeadPT.zw) > 0.85"), "the head's straight cut only applies to segments running its way (no wedge at sharp turns)")
 assert.ok(src.includes("ResizeObserver") && src.includes("IntersectionObserver"), "resizes and pauses off screen")
 
 // segment budget: every pixel walks the segments of the letters under it, twice
