@@ -220,6 +220,7 @@
       "@/components/ui/pixel-park-template": ["./components/pixel-park-template/pixel-park-template.tsx"],
       "@/components/ui/pixel-park-footer": ["./components/pixel-park-footer/pixel-park-footer.tsx"],
       "@/components/ui/jelly-glass-footer": ["./components/jelly-glass-footer/jelly-glass-footer.tsx"],
+      "@/components/ui/smoke-shard-footer": ["./components/smoke-shard-footer/smoke-shard-footer.tsx"],
       "@/components/ui/lilac-dusk-canopy": ["./components/lilac-dusk-canopy/lilac-dusk-canopy.tsx"],
       "@/components/ui/onward-summit-template": ["./components/onward-summit-template/onward-summit-template.tsx"],
       "@/components/ui/constellation-turntable": ["./components/constellation-turntable/constellation-turntable.tsx"],
