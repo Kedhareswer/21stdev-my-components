@@ -159,6 +159,7 @@
       "@/components/ui/onyx-glyph-preloader": ["./components/onyx-glyph-preloader/onyx-glyph-preloader.tsx"],
       "@/components/ui/airbrush-bleed-preloader": ["./components/airbrush-bleed-preloader/airbrush-bleed-preloader.tsx"],
       "@/components/ui/neon-smear-preloader": ["./components/neon-smear-preloader/neon-smear-preloader.tsx"],
+      "@/components/ui/event-horizon-hero": ["./components/event-horizon-hero/event-horizon-hero.tsx"],
       "@/components/ui/gilt-rune-preloader": ["./components/gilt-rune-preloader/gilt-rune-preloader.tsx"],
       "@/components/ui/neon-katakana-preloader": ["./components/neon-katakana-preloader/neon-katakana-preloader.tsx"],
       "@/components/ui/tilt-cascade-carousel": ["./components/tilt-cascade-carousel/tilt-cascade-carousel.tsx"],
