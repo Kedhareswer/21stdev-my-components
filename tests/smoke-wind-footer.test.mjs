@@ -44,4 +44,9 @@ assert.ok(/pointermove/.test(src) && /force/.test(src), "the pointer blows the s
 for (const pass of ["curl:", "vort:", "div:", "pres:", "grad:", "adv:"]) assert.ok(src.includes(pass), "fluid pass " + pass)
 assert.ok(!/facet|shard/i.test(src), "the letters are smoke, not shards")
 assert.ok(/useRef\(null as /.test(src) && !/useRef<HTML/.test(src), "refs written for the 21st tokenizer")
+
+// layout: the word comes last, under the copyright row; one filled button only
+const iLegal = src.indexOf('className="sm-legal"'), iStage = src.indexOf('className="sm-stage"')
+assert.ok(iLegal > 0 && iStage > iLegal, "the smoke word sits at the very bottom")
+assert.ok(/href=\{"mailto:" \+ email\}/.test(src), "the headline link writes to the address")
 console.log("smoke-wind-footer: ok")

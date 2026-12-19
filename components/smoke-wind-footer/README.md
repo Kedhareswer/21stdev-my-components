@@ -1,6 +1,6 @@
 # Smoke Wind Footer
 
-A black closing section whose one device is a giant KEDHAR wordmark written in smoke. The letters are the smoke itself: billowing, slowly curling upward and thinning at their tops. Move the pointer through them and it blows like wind: the smoke tears and drifts off in the direction you moved, then gathers back into the word. Above it sits one clean row (a line, the one filled CTA, the subscribe field). Below it are the link columns and the copyright.
+A black closing section whose one device is a giant KEDHAR wordmark written in smoke. The letters are the smoke itself: billowing, slowly curling upward and thinning at their tops. Move the pointer through them and it blows like wind: the smoke tears and drifts off in the direction you moved, then gathers back into the word. The footer reads top to bottom: a two-line headline whose second line is the call to action (a `mailto:` link), the subscribe pill with its button inside, and three short link columns beside them; then one hairline row with the copyright and Back to top; then the word, last, sitting on the bottom edge so its smoke rises up into the footer. Any extra height goes into that head room.
 
 **What the interaction is for:** the footer is the last thing a visitor sees, so the name is the thing they can touch. The first time the footer scrolls into view, the word gathers out of nothing.
 
@@ -20,8 +20,9 @@ It needs half-float render targets (WebGL 2, or WebGL 1 with `OES_texture_half_f
 | Prop | Default | |
 |---|---|---|
 | `height` | `760` | Minimum height (number = px, or any CSS length). Content that needs more grows. |
-| `heading` | `"Got a project? Let's make it."` | The line beside the CTA. |
-| `email` | his address | Address for the one CTA (`mailto:`). |
+| `heading` | `"Need an interface that moves?"` | First line of the headline. |
+| `cta` | `"Start a project with me."` | Second, tinted line: the call to action, a `mailto:` link. |
+| `email` | his address | Address the call to action writes to. |
 | `columns` | Work / Clients / Elsewhere placeholders | Link columns. Pass `[]` to hide them. |
 | `onSubscribe` | none | Called with the email once the field validates. |
 | `className` | none | Extra class on the root. |

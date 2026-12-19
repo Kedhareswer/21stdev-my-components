@@ -50,6 +50,7 @@ export type FooterColumn = { title: string; links: FooterLink[] }
 export type SmokeWindFooterProps = {
   height?: number | string
   heading?: string
+  cta?: string
   email?: string
   columns?: FooterColumn[]
   onSubscribe?: (email: string) => void
@@ -57,9 +58,9 @@ export type SmokeWindFooterProps = {
 }
 
 const DEFAULT_COLUMNS: FooterColumn[] = [
-  { title: "Work", links: [{ label: "Project 01" }, { label: "Project 02" }, { label: "Archive" }] },
+  { title: "Work", links: [{ label: "Project 01" }, { label: "Project 02" }, { label: "All components" }] },
   { title: "Clients", links: [{ label: "Client 1" }, { label: "Client 2" }, { label: "Client 3" }] },
-  { title: "Elsewhere", links: [{ label: "GitHub" }, { label: "LinkedIn" }, { label: "21st.dev" }] },
+  { title: "Find me", links: [{ label: "GitHub" }, { label: "LinkedIn" }, { label: "21st.dev" }] },
 ]
 
 const VERT =
@@ -138,7 +139,8 @@ const SH: Record<string, string> = {
 
 export default function SmokeWindFooter({
   height = 760,
-  heading = "Got a project? Let's make it.",
+  heading = "Need an interface that moves?",
+  cta = "Start a project with me.",
   email = "kedhareswer.12110626@gmail.com",
   columns = DEFAULT_COLUMNS,
   onSubscribe,
@@ -322,7 +324,9 @@ export default function SmokeWindFooter({
     function resize() {
       const rect = (stage as HTMLDivElement).getBoundingClientRect()
       W = Math.max(1, Math.round(rect.width))
-      H = stageHeight(W)
+      // never shorter than the stage height for this width; taller when the footer has slack
+      ;(stage as HTMLDivElement).style.minHeight = stageHeight(W) + "px"
+      H = Math.max(stageHeight(W), Math.round(rect.height))
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
       const cv = canvas as HTMLCanvasElement
       cv.width = Math.round(W * dpr)
@@ -512,56 +516,46 @@ export default function SmokeWindFooter({
     <footer className={"sm-root" + (className ? " " + className : "")} style={root} aria-label="Site footer">
       <style>{CSS}</style>
 
-      <div className="sm-top">
-        <div className="sm-cta">
-          <h2 className="sm-h">{heading}</h2>
-          <a className="sm-btn" href={"mailto:" + email}>
-            Write to Kedhareswer
-          </a>
+      <div className={"sm-band" + (columns.length ? "" : " is-solo")}>
+        <div className="sm-lead">
+          <h2 className="sm-h">
+            <span className="sm-h1">{heading}</span>
+            <a className="sm-h2" href={"mailto:" + email}>
+              {cta}
+            </a>
+          </h2>
+
+          <form className="sm-sub" onSubmit={submit} noValidate>
+            <label htmlFor="sm-email" className="sm-lab">
+              One email when a new component ships.
+            </label>
+            <div className={"sm-pill" + (error ? " is-err" : "")}>
+              <input
+                id="sm-email"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                placeholder="you@studio.com"
+                value={value}
+                onChange={(e) => {
+                  setValue(e.target.value)
+                  if (error) setError("")
+                  if (done) setDone(false)
+                }}
+                aria-invalid={error ? true : undefined}
+                aria-describedby="sm-msg"
+                className="sm-in"
+              />
+              <button type="submit" className="sm-go">
+                Subscribe
+              </button>
+            </div>
+            <p id="sm-msg" className={"sm-msg" + (error ? " is-err" : "")} role={error ? "alert" : "status"}>
+              {error || (done ? "You're on the list." : "")}
+            </p>
+          </form>
         </div>
 
-        <form className="sm-sub" onSubmit={submit} noValidate>
-          <label htmlFor="sm-email" className="sm-sr">
-            Email address, for a note when new work ships
-          </label>
-          <div className="sm-row">
-            <input
-              id="sm-email"
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              placeholder="Your email, for new work"
-              value={value}
-              onChange={(e) => {
-                setValue(e.target.value)
-                if (error) setError("")
-                if (done) setDone(false)
-              }}
-              aria-invalid={error ? true : undefined}
-              aria-describedby="sm-msg"
-              className="sm-in"
-            />
-            <button type="submit" className="sm-go">
-              Subscribe
-            </button>
-          </div>
-          <p id="sm-msg" className={"sm-msg" + (error ? " is-err" : "")} role={error ? "alert" : "status"}>
-            {error || (done ? "You're on the list." : "")}
-          </p>
-        </form>
-      </div>
-
-      <div className="sm-stage" ref={stageRef} role="img" aria-label="Kedhareswer, written in smoke">
-        <canvas ref={canvasRef} className="sm-cv" style={{ maxWidth: "none" }} />
-      </div>
-
-      <div className="sm-base">
-        <div className="sm-legal">
-          <span>© 2026 Kedhareswer</span>
-          <a className="sm-a" href="#top">
-            Back to top
-          </a>
-        </div>
         {columns.length > 0 && (
           <nav className="sm-cols" aria-label="Footer">
             {columns.map((c) => (
@@ -581,39 +575,52 @@ export default function SmokeWindFooter({
           </nav>
         )}
       </div>
+
+      <div className="sm-legal">
+        <span>© 2026 Kedhareswer</span>
+        <a className="sm-a" href="#top">
+          Back to top
+        </a>
+      </div>
+
+      <div className="sm-stage" ref={stageRef} role="img" aria-label="Kedhareswer, written in smoke">
+        <canvas ref={canvasRef} className="sm-cv" style={{ maxWidth: "none" }} />
+      </div>
     </footer>
   )
 }
 
+// The slack of a tall footer goes into the smoke's head room, so the word
+// always sits on the bottom edge and nothing floats in empty space.
 const CSS =
-  ".sm-root{box-sizing:border-box;position:relative;width:100%;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(28px,3.4vw,48px) clamp(20px,4.5vw,64px) 0;background:var(--sm-bg);color:var(--sm-ink);font-family:Inter,'Helvetica Neue',Arial,sans-serif;overflow:hidden;container-type:inline-size}" +
+  ".sm-root{box-sizing:border-box;position:relative;width:100%;display:flex;flex-direction:column;padding:clamp(32px,4.4vw,64px) clamp(20px,4.5vw,64px) 0;background:var(--sm-bg);color:var(--sm-ink);font-family:Inter,'Helvetica Neue',Arial,sans-serif;overflow:hidden;container-type:inline-size}" +
   ".sm-root *,.sm-root *::before,.sm-root *::after{box-sizing:border-box}" +
-  ".sm-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
-  ".sm-top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px 40px;flex-wrap:wrap}" +
-  ".sm-cta{display:flex;align-items:center;gap:24px;flex-wrap:wrap;min-height:48px}" +
-  ".sm-h{margin:0;font-size:24px;line-height:1.2;font-weight:600;letter-spacing:-.015em}" +
-  ".sm-btn{display:inline-flex;align-items:center;height:48px;padding:0 24px;border-radius:999px;background:var(--sm-ink);color:var(--sm-bg);font-size:15px;font-weight:600;text-decoration:none;white-space:nowrap;transition:background-color .35s ease,transform .35s ease}" +
-  ".sm-btn:hover{background:#ffffff;transform:translateY(-2px)}" +
-  ".sm-btn:focus-visible,.sm-in:focus-visible,.sm-go:focus-visible,.sm-a:focus-visible{outline:2px solid var(--sm-ink);outline-offset:3px}" +
-  ".sm-sub{display:flex;flex-direction:column;gap:6px;width:min(380px,100%)}" +
-  ".sm-row{display:flex;align-items:center;gap:8px;height:48px;border-bottom:1px solid var(--sm-line);transition:border-color .35s ease}" +
-  ".sm-row:focus-within{border-color:var(--sm-ink)}" +
+  ".sm-band{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:40px clamp(32px,5cqw,80px);align-items:start}" +
+  ".sm-lead{display:flex;flex-direction:column;gap:clamp(24px,2.6cqw,36px);min-width:0}" +
+  ".sm-h{margin:0;display:flex;flex-direction:column;font-size:clamp(30px,3.9cqw,56px);line-height:1.08;font-weight:600;letter-spacing:-.03em}" +
+  ".sm-h2{align-self:flex-start;color:var(--sm-mute);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.16em;text-decoration-color:var(--sm-line);transition:color .4s ease,text-decoration-color .4s ease}" +
+  ".sm-h2:hover{color:var(--sm-ink);text-decoration-color:var(--sm-ink)}" +
+  ".sm-h2:focus-visible,.sm-in:focus-visible,.sm-go:focus-visible,.sm-a:focus-visible{outline:2px solid var(--sm-ink);outline-offset:3px;border-radius:4px}" +
+  ".sm-sub{display:flex;flex-direction:column;gap:10px;width:min(440px,100%)}" +
+  ".sm-lab{font-size:15px;line-height:20px;color:var(--sm-mute)}" +
+  ".sm-pill{display:flex;align-items:center;gap:8px;height:52px;padding:0 5px 0 20px;border:1px solid var(--sm-line);border-radius:999px;transition:border-color .35s ease}" +
+  ".sm-pill:focus-within{border-color:#6b7079}" +
+  ".sm-pill.is-err{border-color:var(--sm-err)}" +
   ".sm-in{flex:1;min-width:0;height:44px;border:0;background:transparent;color:var(--sm-ink);font:inherit;font-size:15px;outline:none}" +
-  ".sm-in::placeholder{color:#7d828b}" +
-  ".sm-in[aria-invalid=true]{color:var(--sm-err)}" +
-  ".sm-go{height:44px;padding:0 2px;border:0;background:transparent;color:var(--sm-ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:opacity .3s ease}" +
-  ".sm-go:hover{opacity:.7}" +
-  ".sm-msg{margin:0;min-height:18px;font-size:13px;line-height:18px;color:var(--sm-mute)}" +
+  ".sm-in::placeholder{color:#6f747c}" +
+  ".sm-go{flex:none;height:40px;padding:0 20px;border:0;border-radius:999px;background:var(--sm-ink);color:var(--sm-bg);font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background-color .35s ease}" +
+  ".sm-go:hover{background:#ffffff}" +
+  ".sm-msg{margin:0;min-height:20px;padding-left:20px;font-size:13px;line-height:20px;color:var(--sm-mute)}" +
   ".sm-msg.is-err{color:var(--sm-err)}" +
-  ".sm-stage{position:relative;margin:0 calc(-1 * clamp(20px,4.5vw,64px));width:calc(100% + 2 * clamp(20px,4.5vw,64px));flex:none}" +
-  ".sm-cv{display:block;max-width:none}" +
-  ".sm-base{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,2fr);gap:24px clamp(20px,4vw,56px);padding:24px 0 32px;border-top:1px solid var(--sm-line)}" +
-  ".sm-legal{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:12px;font-size:14px;color:var(--sm-mute)}" +
-  ".sm-legal .sm-a{font-size:14px;color:var(--sm-mute)}" +
-  ".sm-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px clamp(16px,3vw,40px)}" +
-  ".sm-ct{margin:0 0 12px;font-size:14px;font-weight:500;color:var(--sm-mute)}" +
-  ".sm-ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}" +
-  ".sm-a{color:var(--sm-ink);text-decoration:none;font-size:15px;transition:opacity .3s ease}" +
+  ".sm-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px clamp(16px,3cqw,40px);padding-top:8px}" +
+  ".sm-ct{margin:0 0 14px;font-size:13px;line-height:20px;font-weight:500;color:var(--sm-mute)}" +
+  ".sm-ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}" +
+  ".sm-a{color:var(--sm-ink);text-decoration:none;font-size:15px;line-height:20px;transition:opacity .3s ease}" +
   ".sm-a:hover{opacity:.6}" +
-  "@container (max-width:720px){.sm-sub{width:100%}.sm-base{grid-template-columns:minmax(0,1fr)}.sm-legal{order:2;flex-direction:row;align-items:center}}" +
-  "@media (prefers-reduced-motion:reduce){.sm-btn,.sm-row,.sm-a,.sm-go{transition:none}.sm-btn:hover{transform:none}}"
+  ".sm-legal{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:clamp(28px,3.4cqw,48px);padding:18px 0;border-top:1px solid var(--sm-line);font-size:13px;line-height:20px;color:var(--sm-mute)}" +
+  ".sm-legal .sm-a{font-size:13px;color:var(--sm-mute)}" +
+  ".sm-legal .sm-a:hover{color:var(--sm-ink);opacity:1}" +
+  ".sm-stage{position:relative;flex:1 0 auto;margin:0 calc(-1 * clamp(20px,4.5vw,64px))}" +
+  ".sm-cv{position:absolute;left:0;bottom:0;display:block;max-width:none}" +
+  "@container (max-width:860px){.sm-band{grid-template-columns:minmax(0,1fr);row-gap:20px}.sm-cols{padding-top:0}}" +
+  "@media (prefers-reduced-motion:reduce){.sm-h2,.sm-pill,.sm-a,.sm-go{transition:none}}"
