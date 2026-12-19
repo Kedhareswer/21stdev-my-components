@@ -16,6 +16,7 @@ for (const f of readdirSync(dir).filter((f) => !f.startsWith("demo-scrub")))
 // 2. Install safety
 const imports = [...src.matchAll(/^import .*?from ["']([^"']+)["']/gm)].map((m) => m[1])
 assert.deepEqual(imports, ["react"], "react is the only import")
+assert.doesNotMatch(src, /Client [123]|Project 0[12]|data:image/, "no clients, projects or embedded art: the piece is just the counter")
 assert.doesNotMatch(src, /@import/, "no @import")
 const hosts = new Set((src.match(/https:\/\/[a-z0-9.-]+/gi) || []).map((u) => u.toLowerCase()))
 for (const h of hosts) assert.equal(h, "https://fonts.googleapis.com", `unexpected host ${h}`)
@@ -54,7 +55,7 @@ for (const bad of [/weeknd/i, /rockstar/i, /\bliar\b/i, /pinterest/i, /instrumen
 // 6. Timeline, lifted out and run
 const region = src.match(/\/\/ #region timeline([\s\S]*?)\/\/ #endregion/)
 assert.ok(region, "timeline region present")
-const js = region[1].replace(/: number\[\]/g, "").replace(/: number/g, "")
+const js = region[1].replace(/: number/g, "")
 const { BEATS, frameAt } = new Function(`${js}; return { BEATS, frameAt }`)()
 assert.equal(frameAt(0).pct, 0, "counter starts at 000")
 assert.equal(frameAt(BEATS.hold - 0.01).pct, 100, "counter reads 100 through the hold")
@@ -67,11 +68,9 @@ for (let s = 0; s <= BEATS.hold; s += 0.01) {
 assert.equal(frameAt(BEATS.focusStart).focus, 0, "the light is fully smeared before the focus pull")
 assert.equal(frameAt(BEATS.focusEnd).focus, 1, "the focus pull completes")
 assert.ok(frameAt(BEATS.focusEnd).pct >= 98, "the focus lands as the counter reaches 100")
-const f0 = frameAt(0), fEnd = frameAt(BEATS.total)
-assert.ok(f0.fog === 0 && f0.draw.every((d) => d === 0), "starts on empty fog")
-assert.ok(fEnd.fog < 0.01 && fEnd.ink < 0.01, "ends on empty fog so the loop restarts clean")
-assert.ok(frameAt(BEATS.hold - 0.01).draw.every((d) => d === 1), "everything is written before the hold")
-const order = frameAt(2.2).draw
-for (let i = 1; i < order.length; i++) assert.ok(order[i] <= order[i - 1], "strokes are written in sequence")
+assert.ok(frameAt(0).num === 0 && frameAt(BEATS.total).num < 0.01, "starts and ends on empty fog so the loop restarts clean")
+assert.ok(frameAt(BEATS.hold - 0.01).num === 1, "the number is fully lit through the hold")
+assert.ok(frameAt(5.02).flick > 0.5, "the tube flickers as it strikes")
+assert.ok(frameAt(3).flick === 0 && frameAt(5.6).flick === 0, "no flicker while smeared or while held")
 
 console.log("neon-smear-preloader: all checks passed")
