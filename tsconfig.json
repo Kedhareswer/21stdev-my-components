@@ -161,6 +161,7 @@
       "@/components/ui/stitched-ribbon-preloader": ["./components/stitched-ribbon-preloader/stitched-ribbon-preloader.tsx"],
       "@/components/ui/event-horizon-hero": ["./components/event-horizon-hero/event-horizon-hero.tsx"],
       "@/components/ui/gilt-rune-preloader": ["./components/gilt-rune-preloader/gilt-rune-preloader.tsx"],
+      "@/components/ui/gilt-rune-template": ["./components/gilt-rune-template/gilt-rune-template.tsx"],
       "@/components/ui/neon-katakana-preloader": ["./components/neon-katakana-preloader/neon-katakana-preloader.tsx"],
       "@/components/ui/tilt-cascade-carousel": ["./components/tilt-cascade-carousel/tilt-cascade-carousel.tsx"],
       "@/components/ui/isometric-lift-carousel": ["./components/isometric-lift-carousel/isometric-lift-carousel.tsx"],
