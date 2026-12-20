@@ -1,6 +1,7 @@
 // Install-safety, copy, timeline and rune checks for gilt-rune-template.
 // Run: node tests/gilt-rune-template.test.mjs
 
+import { existsSync } from "node:fs"
 import assert from "node:assert/strict"
 import { readFileSync, readdirSync } from "node:fs"
 
@@ -19,8 +20,18 @@ const imports = [...src.matchAll(/^import .*?from ["']([^"']+)["']/gm)].map((m) 
 assert.deepEqual(imports, ["react"], "react is the only import")
 assert.doesNotMatch(src, /@import/, "no @import")
 const hosts = [...src.matchAll(/https?:\/\/([^/"'\s]+)/g)].map((m) => m[1])
-assert.deepEqual([...new Set(hosts)].sort(), ["21st.dev", "github.com"], "only outbound links, no fetched assets")
-assert.doesNotMatch(src, /<img|url\(|fonts\.googleapis|new Image\(/, "no remote images or web fonts: 21st render must work offline")
+assert.deepEqual([...new Set(hosts)].sort(), ["21st.dev", "fonts.googleapis.com", "github.com", "kedhar-components.pages.dev"], "fetches only the serif and its own work loops")
+assert.doesNotMatch(src, /url\(|new Image\(/, "no stray remote images")
+assert.equal((src.match(/<img /g) || []).length, 1, "one image: the menu's still of each piece")
+assert.match(src, /<img src=\{p\.poster\} alt="" width=\{160\} height=\{90\}/, "menu stills come from the projects' posters, with a size")
+assert.match(src, /\.gr-mrow img\{[^}]*max-width:none/, "menu stills guard Preflight")
+// the work is shown, not framed: every default project plays a real loop with a still, both shipped in dev/public
+for (const n of ["01", "02", "03"]) {
+  assert.ok(src.includes(`video: MEDIA + "work-${n}.mp4", poster: MEDIA + "work-${n}.webp"`), `project ${n} plays its loop`)
+  for (const ext of ["mp4", "webp"]) assert.ok(existsSync(new URL(`../dev/public/gilt-rune-template/work-${n}.${ext}`, import.meta.url)), `work-${n}.${ext} is in dev/public`)
+}
+assert.match(src, /<video muted loop playsInline preload="none"/, "loops are muted, inline and lazy")
+assert.match(src, /p\.video\.pause\(\)/, "a loop pauses off screen")
 assert.ok(src.includes('height = "100svh"'), "hero height defaults to a definite length")
 assert.doesNotMatch(src, /className=["'`][^"'`]*\bh-full\b/, "no h-full")
 assert.ok(src.includes("prefers-reduced-motion"), "honours reduced motion")
@@ -67,7 +78,13 @@ for (const match of stripped.matchAll(/(?<=^|[{}])\s*([^{}@]+?)\s*\{/g)) {
 }
 
 // ---- 4. One filled CTA, copy about Kedhareswer with placeholders ---------------
-assert.equal((src.match(/className="gr-cta gr-nav-cta/g) || []).length, 1, "one filled CTA in the page")
+assert.doesNotMatch(src, /gr-cta|gr-solid|gr-close-h|gr-cols/, "no filled button, no opaque nav bar, no headline-and-columns footer")
+assert.match(src, /className="gr-big" href=\{mail\}/, "the closing inscription is itself the link to write to him")
+assert.match(src, /closing = "WRITE TO ME"/, "the closing inscription invites, it does not repeat the name")
+assert.match(src, /className="gr-pill"[^>]*aria-label="Menu"/, "past the hero the nav closes into the menu capsule")
+assert.match(src, /--gr-pw0/, "the capsule starts as wide as the row it replaces")
+assert.match(src, /if \(!footSeen && travel >= 1\) footSeen = true/, "the inscription is written by the spark that drew the rule")
+assert.match(src, /strokeDashoffset/, "the orb's ring shows how far you have read")
 for (const p of ["Client 1", "Client 2", "Client 3", "Project 01", "Project 02", "Project 03"]) assert.ok(src.includes(p), `placeholder ${p}`)
 assert.ok(src.includes('"mailto:" + email') || src.includes("mailto:"), "the CTA writes to his email")
 assert.ok(src.includes('wordmark = "KEDHAR"') && src.includes('name = "Kedhareswer Naidu"'), "wordmark and name are his")

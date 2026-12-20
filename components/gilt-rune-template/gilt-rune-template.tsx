@@ -5,7 +5,7 @@ import * as React from "react"
 /* ------------------------------------------------------------------ types */
 
 export type GiltRuneProject = {
-  /** Inscribed on the project's plate in rune letters (A to Z, 0 to 9 and spaces). */
+  /** Inscribed on the project's plate in rune letters (A to Z, 0 to 9 and spaces), before the ink burns open on the work. */
   title: string
   client: string
   kind: string
@@ -13,6 +13,10 @@ export type GiltRuneProject = {
   note?: string
   year: string
   href?: string
+  /** A short muted loop of the work (mp4). The ink burns open on it once the title is written. */
+  video?: string
+  /** A still of the work, shown until the loop plays and instead of it under reduced motion. */
+  poster?: string
 }
 
 export type GiltRuneTemplateProps = {
@@ -27,7 +31,11 @@ export type GiltRuneTemplateProps = {
   email?: string
   lede?: string
   statement?: string
+  /** The phrase in the statement that the spark underlines in gold. */
+  statementMark?: string
   projects?: GiltRuneProject[]
+  /** The closing inscription, which is the link to write to you: A to Z, 0 to 9 and spaces. */
+  closing?: string
   className?: string
 }
 
@@ -35,15 +43,16 @@ export type GiltRuneTemplateProps = {
 
 const EMAIL = "kedhareswer.12110626@gmail.com"
 const LEDE =
-  "I design and build interfaces that move: preloaders, heroes, footers and whole templates, each one drawn in code and published on 21st.dev."
-const STATEMENT =
-  "I start every piece from one idea and carry it all the way down the page: a preloader that becomes the hero, a footer that writes its own name. Clients bring me products that already work, and leave with ones people remember."
+  "I design and build the moments a site is remembered by: how it opens, how it greets you and how it says goodbye. Three of them are below."
+const STATEMENT = "Tell me which moment your site is missing."
+const STATEMENT_MARK = "which moment your site is missing"
+const FONT_HREF = "https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&display=swap"
+const MEDIA = "https://kedhar-components.pages.dev/gilt-rune-template/"
 const PROJECTS: GiltRuneProject[] = [
-  { title: "Project 01", client: "Client 1", kind: "Interface components", note: "A motion set for a product team's design system, each component one file that installs clean.", year: "2026", href: "#gr-work" },
-  { title: "Project 02", client: "Client 2", kind: "Landing page and preloader", note: "A launch page that opens on its own preloader and hands the logo straight into the hero.", year: "2026", href: "#gr-work" },
-  { title: "Project 03", client: "Client 3", kind: "Portfolio template", note: "A personal site where the name, the work and the footer share one drawn material.", year: "2025", href: "#gr-work" },
+  { title: "Project 01", client: "Client 1", kind: "Preloader", note: "The name is sprayed on in wet ink, drips, dries, and soaks away to start again.", year: "2026", video: MEDIA + "work-01.mp4", poster: MEDIA + "work-01.webp" },
+  { title: "Project 02", client: "Client 2", kind: "Landing hero", note: "The name sits under a ring of light that builds out of the dark, then holds and breathes.", year: "2026", video: MEDIA + "work-02.mp4", poster: MEDIA + "work-02.webp" },
+  { title: "Project 03", client: "Client 3", kind: "Footer", note: "The page ends in a pixel park at night: snow falling, lamps on, people out walking.", year: "2026", video: MEDIA + "work-03.mp4", poster: MEDIA + "work-03.webp" },
 ]
-
 /* --------------------------------------------------------------- timeline */
 
 // #region timeline
@@ -102,7 +111,7 @@ type Glyph = { w: number; s: Pt[][] }
 // Angular lettering on a unit grid: x across, y down (0 cap line, 1 baseline).
 // Stems overshoot the line the way carved runes do; arms lean instead of sitting square.
 const GAP = 0.3
-const SPACE = 0.34
+const SPACE = 0.14
 const RUNES: Record<string, Glyph> = {
   A: { w: 0.56, s: [[[0.02, 1.08], [0.28, -0.12], [0.54, 1.08]], [[0.1, 0.72], [0.46, 0.72]]] },
   B: { w: 0.56, s: [[[0.06, -0.1], [0.06, 1.1]], [[0.06, 0], [0.48, 0.14], [0.08, 0.48]], [[0.08, 0.48], [0.54, 0.68], [0.06, 1.0]]] },
@@ -211,7 +220,8 @@ const GOLD_DEEP = "#9a7842"
 const GOLD_MID = "#cfa96b"
 const GOLD_LIGHT = "#f0d9a4"
 const COUNT_COLOR = "#cdb58a"
-const ASH: [number, number, number] = [138, 130, 126]
+const RING = 2 * Math.PI * 21
+const FG: [number, number, number] = [227, 216, 211]
 const GILT: [number, number, number] = [240, 217, 164]
 
 const goldGradient = (ctx: CanvasRenderingContext2D, x0: number, x1: number, sheen: number) => {
@@ -480,7 +490,7 @@ const paintInk = (ink: Ink, f: InkFrame) => {
 /* -------------------------------------------------------------------- css */
 
 const CSS = `
-.gr-root{position:relative;width:100%;box-sizing:border-box;container:gr/inline-size;overflow:clip;background:var(--color-background);color:var(--color-foreground);font-family:"Palatino Linotype",Palatino,"Book Antiqua","URW Palladio L",P052,Georgia,serif;font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased;--g:clamp(20px,4.2cqw,60px);--gr-mono:ui-monospace,SFMono-Regular,"Cascadia Mono",Menlo,Consolas,monospace;--gr-ease:cubic-bezier(.22,.7,.18,1)}
+.gr-root{position:relative;width:100%;box-sizing:border-box;container:gr/inline-size;overflow:clip;background:var(--color-background);color:var(--color-foreground);font-family:Newsreader,"Palatino Linotype",Palatino,Georgia,serif;font-size:18px;line-height:1.55;font-optical-sizing:auto;-webkit-font-smoothing:antialiased;--g:clamp(20px,4.2cqw,60px);--gr-mono:ui-monospace,SFMono-Regular,"Cascadia Mono",Menlo,Consolas,monospace;--gr-ease:cubic-bezier(.22,.7,.18,1)}
 .gr-root :where(*,*::before,*::after){box-sizing:border-box}
 .gr-root :where(p,h1,h2,h3){margin:0;font-size:inherit;font-weight:inherit}
 .gr-root :where(a){color:inherit;text-decoration:none}
@@ -489,44 +499,73 @@ const CSS = `
 .gr-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .gr-inkwrap{position:sticky;top:0;height:100vh;margin-bottom:-100vh;z-index:0;pointer-events:none}
 .gr-root canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;max-width:none}
-.gr-label{font-family:var(--gr-mono);font-size:12px;line-height:1.4;letter-spacing:.28em;text-transform:uppercase;text-shadow:0 0 3px rgba(7,6,7,.9),0 0 10px rgba(7,6,7,.85),0 0 18px rgba(7,6,7,.6)}
+.gr-label{font-size:15px;line-height:1.4;letter-spacing:.01em;text-shadow:0 0 3px rgba(7,6,7,.9),0 0 10px rgba(7,6,7,.85),0 0 18px rgba(7,6,7,.6)}
 
 .gr-nav{position:sticky;top:0;z-index:30;height:64px;margin-bottom:-64px}
-.gr-nav-in{position:relative;height:100%;display:flex;align-items:center;gap:30px;padding:0 var(--g);border-bottom:1px solid transparent;transition:background-color .5s ease,border-color .5s ease}
+.gr-nav-in{position:relative;height:100%;display:flex;align-items:center;padding:0 var(--g)}
 .gr-nav-in::before{content:"";position:absolute;left:0;right:0;top:0;height:120px;background:linear-gradient(rgba(7,6,7,.9),rgba(7,6,7,.6) 50%,rgba(7,6,7,0));pointer-events:none;z-index:-1;transition:opacity .5s ease}
-.gr-solid .gr-nav-in::before{opacity:0}
-.gr-solid .gr-nav-in{background:#080708;border-color:var(--color-border)}
-.gr-logo{display:flex;align-items:center;gap:14px;color:var(--color-foreground);white-space:nowrap}
+.gr-docked .gr-nav-in::before{opacity:0}
+.gr-top{flex:1;display:flex;align-items:center;gap:30px;font-size:17px;letter-spacing:.01em;text-shadow:0 0 3px rgba(7,6,7,.9),0 0 10px rgba(7,6,7,.85),0 0 18px rgba(7,6,7,.6)}
+.gr-top>*{transition:opacity .4s ease .32s,transform .6s var(--gr-ease) .32s}
+.gr-top>.gr-top-r{transition-delay:.42s,.42s}
+.gr-docked .gr-top>*{opacity:0;transform:translateY(-8px);transition-delay:.06s,.06s}
+.gr-docked .gr-top>.gr-top-r{transition-delay:0s,0s}
+.gr-logo{display:flex;align-items:center;gap:13px;color:var(--color-foreground);white-space:nowrap;letter-spacing:.04em}
 .gr-logo svg{width:13px;height:20px;flex:none;overflow:visible}
 .gr-sp{flex:1}
-.gr-links{position:relative;display:flex;gap:30px}
-.gr-links a{padding:10px 0;color:var(--color-muted-foreground);transition:color .35s ease}
-.gr-links a:hover,.gr-links a[aria-current]{color:var(--color-foreground)}
-.gr-mark{position:absolute;left:0;bottom:2px;width:10px;height:1px;background:var(--color-primary);opacity:0;transform-origin:0 0;transition:transform .55s var(--gr-ease),width .55s var(--gr-ease),opacity .35s ease}
-.gr-cta{display:inline-flex;align-items:center;height:40px;padding:0 15px 0 18px;border-radius:2px;background:var(--color-primary);color:#140f0a;text-shadow:none;white-space:nowrap;transition:background-color .35s ease}
-.gr-cta:hover{background:#e3c78f}
-.gr-menu-btn{display:none;align-items:center;height:40px;padding:0 4px;color:var(--color-foreground)}
+.gr-top-r{display:flex;align-items:center;gap:30px}
+.gr-top-r a{padding:8px 0;color:var(--color-muted-foreground);transition:color .35s ease}
+.gr-top-r a:hover{color:var(--color-foreground)}
+.gr-top-r .gr-write,.gr-top-r .gr-write:hover{color:var(--color-primary)}
+.gr-write{color:var(--color-primary);white-space:nowrap;padding:6px 0;background-image:linear-gradient(currentColor,currentColor);background-repeat:no-repeat;background-position:0 100%;background-size:0% 1px;transition:background-size .6s var(--gr-ease)}
+.gr-write:hover,.gr-write:focus-visible{background-size:100% 1px}
+.gr-pill{position:absolute;right:var(--g);top:10px;height:44px;width:var(--gr-pw0,190px);display:flex;align-items:center;justify-content:flex-end;padding:0;border-radius:22px;background:rgba(11,9,10,0);color:var(--color-foreground);pointer-events:none;overflow:hidden;transition:width .55s var(--gr-ease) .06s,background-color .3s ease .3s,box-shadow .3s ease .3s}
+.gr-docked .gr-pill{width:var(--gr-pw1,190px);background:rgba(11,9,10,1);box-shadow:0 0 0 1px rgba(201,164,106,.16);pointer-events:auto;transition:width .6s var(--gr-ease) .12s,background-color .3s ease .04s,box-shadow .3s ease .04s}
+.gr-pill-c{display:flex;align-items:center;gap:12px;padding-left:18px;opacity:0;transition:opacity .2s ease}
+.gr-docked .gr-pill-c{opacity:1;transition:opacity .35s ease .5s}
+.gr-now{display:grid;justify-items:end;font-size:15px;line-height:1;white-space:nowrap}
+.gr-now-i{grid-area:1/1;opacity:0;transform:translateY(6px);transition:opacity .22s ease,transform .3s var(--gr-ease)}
+.gr-now-i.gr-on{opacity:1;transform:none;transition:opacity .3s ease .24s,transform .45s var(--gr-ease) .24s}
+.gr-now-n{margin-right:9px;color:var(--color-primary);font-variant-numeric:tabular-nums}
+.gr-orb{position:relative;flex:none;width:44px;height:44px;display:grid;place-items:center}
+.gr-orb>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.gr-orb .gr-ring{transition:stroke-opacity .35s ease}
+.gr-pill:hover .gr-ring{stroke-opacity:.85}
+.gr-orb .gr-k{display:block;width:11px;height:17px}
+.gr-orb .gr-k svg{display:block;width:100%;height:100%;overflow:visible}
 .gr-menu{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;padding:0 var(--g) 40px;background:#070607;opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s linear .4s}
 .gr-menu.gr-open{opacity:1;visibility:visible;transition:opacity .4s ease}
-.gr-menu-top{height:64px;display:flex;align-items:center;justify-content:space-between}
-.gr-menu nav{display:grid;gap:6px;margin-top:auto}
-.gr-menu nav a{font-size:clamp(26px,3.3cqw,46px);line-height:1.3;color:var(--color-foreground);border-bottom:1px solid var(--color-border);padding:10px 0}
-.gr-menu .gr-cta{margin-top:28px;align-self:flex-start}
+.gr-menu-top{height:64px;font-size:17px;display:flex;align-items:center;justify-content:space-between}
+.gr-menu nav{display:grid;margin-top:auto}
+.gr-mrow{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:clamp(14px,2.4cqw,28px);padding:14px 0;border-bottom:1px solid var(--color-border);color:var(--color-foreground)}
+.gr-mrow img{display:block;width:clamp(84px,11cqw,150px);aspect-ratio:16/9;height:auto;max-width:none;object-fit:cover;opacity:.85;transition:opacity .35s ease}
+.gr-mrow:hover img,.gr-mrow:focus-visible img{opacity:1}
+.gr-mrow-n{color:var(--color-primary);font-variant-numeric:tabular-nums;font-size:15px}
+.gr-mrow-l{font-size:clamp(26px,3.6cqw,48px);line-height:1.15}
+.gr-mrow,.gr-menu .gr-write{opacity:0;transform:translateY(14px);transition:opacity .2s ease,transform .3s var(--gr-ease)}
+.gr-open .gr-mrow,.gr-open .gr-write{opacity:1;transform:none;transition:opacity .45s ease calc(.14s + var(--i,0) * .07s),transform .7s var(--gr-ease) calc(.14s + var(--i,0) * .07s)}
+.gr-mrow[aria-current] .gr-mrow-l{color:var(--color-primary)}
+.gr-close{padding:10px 0;font-size:17px;color:var(--color-muted-foreground);transition:color .35s ease}
+.gr-close:hover,.gr-close:focus-visible{color:var(--color-foreground)}
+.gr-menu .gr-write{align-self:flex-start;margin-top:26px;font-size:clamp(26px,3.6cqw,48px);line-height:1.3}
 
 .gr-hero{position:relative;z-index:1;overflow:hidden}
 .gr-count{position:absolute;margin:0;font-family:var(--gr-mono);font-size:12px;line-height:1;letter-spacing:.32em;font-variant-numeric:tabular-nums;white-space:nowrap;color:#cdb58a;opacity:0}
 .gr-copy{position:absolute;left:var(--g);right:var(--g);bottom:clamp(36px,8vh,80px)}
 .gr-lede{margin-left:50%;max-width:30em;padding-left:20px;color:var(--color-foreground)}
 
-.gr-about,.gr-work,.gr-foot{position:relative;z-index:1;scroll-margin-top:64px}
-.gr-about{padding:clamp(120px,22vh,240px) var(--g) clamp(64px,12vh,140px)}
-.gr-say{max-width:24em;margin:0 auto;font-size:clamp(26px,3.3cqw,46px);line-height:1.56;color:rgb(138,130,126)}
+.gr-work,.gr-foot{position:relative;z-index:1;scroll-margin-top:64px}
+.gr-row{scroll-margin-top:96px}
+.gr-about{position:relative}
+.gr-about>canvas{pointer-events:none}
+.gr-say{max-width:15em;margin:0;text-wrap:balance;font-size:clamp(32px,5.2cqw,80px);line-height:1.22;letter-spacing:-.012em;color:var(--color-foreground)}
 
-.gr-work{display:grid;gap:clamp(80px,15vh,170px);padding:clamp(40px,8vh,96px) var(--g) clamp(48px,8vh,96px)}
+.gr-work{display:grid;gap:clamp(64px,11vh,128px);padding:clamp(40px,8vh,96px) var(--g) clamp(48px,8vh,96px)}
 .gr-row{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,4.4cqw,72px);align-items:end}
 .gr-row:nth-child(even){grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
 .gr-row:nth-child(even) .gr-plate{order:2}
-.gr-plate{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;background:#0b090a}
+.gr-plate{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:#0b090a}
+.gr-plate video{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;display:block}
 .gr-plate canvas.gr-plate-ink{top:-8%;height:116%}
 .gr-plate::after{content:"";position:absolute;inset:0;border:1px solid var(--color-border);pointer-events:none;transition:border-color .45s ease}
 .gr-row.gr-hot .gr-plate::after{border-color:rgba(240,217,164,.6)}
@@ -537,37 +576,38 @@ const CSS = `
 .gr-kind{font-size:clamp(26px,3.3cqw,46px);line-height:1.18;color:var(--color-foreground)}
 .gr-note{max-width:26em;color:var(--color-muted-foreground)}
 
-.gr-foot{padding:clamp(80px,12vh,140px) var(--g) 0}
-.gr-close{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px;align-items:end}
-.gr-close-h{font-size:clamp(26px,3.3cqw,46px);line-height:1.22;color:var(--color-foreground)}
-.gr-close-cta{color:var(--color-primary);background-image:linear-gradient(currentColor,currentColor);background-repeat:no-repeat;background-position:0 96%;background-size:0% 1px;transition:background-size .7s var(--gr-ease)}
-.gr-close-cta:hover,.gr-close-cta:focus-visible{background-size:100% 1px}
-.gr-cols{display:grid;grid-template-columns:repeat(3,auto);justify-content:end;gap:clamp(28px,4cqw,64px)}
-.gr-col{display:grid;gap:10px;align-content:start}
-.gr-col .gr-label{color:var(--color-muted-foreground);margin-bottom:4px}
-.gr-col a{color:var(--color-foreground);transition:color .35s ease}
-.gr-col a:hover{color:#f0d9a4}
-.gr-base{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-top:clamp(60px,11vh,120px);padding:18px 0;border-top:1px solid var(--color-border);color:var(--color-muted-foreground)}
-.gr-base button{color:var(--color-muted-foreground);transition:color .35s ease}
-.gr-base button:hover{color:var(--color-foreground)}
-.gr-big{position:relative;width:100%;margin-top:clamp(28px,6vh,60px);touch-action:pan-y}
+.gr-foot{padding:clamp(110px,18vh,200px) var(--g) clamp(14px,2.6vh,26px)}
+.gr-big{position:relative;display:block;width:100%;margin-top:clamp(44px,8vh,96px);touch-action:pan-y}
+.gr-cue{margin:18px 0 0;color:var(--color-muted-foreground);transition:color .35s ease}
+.gr-cue b{font-weight:inherit;color:var(--color-primary)}
+.gr-big:hover+.gr-cue,.gr-big:focus-visible+.gr-cue{color:var(--color-foreground)}
+.gr-base{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;margin-top:clamp(56px,10vh,110px);padding:16px 0 0;border-top:1px solid var(--color-border);color:var(--color-muted-foreground)}
+.gr-base a,.gr-base button{color:var(--color-muted-foreground);transition:color .35s ease}
+.gr-base a:hover,.gr-base button:hover{color:var(--color-foreground)}
+.gr-base .gr-mail{display:inline-grid;justify-items:start;color:var(--color-foreground)}
+.gr-mail>span{grid-area:1/1;transition:opacity .3s ease}
+.gr-mail>span+span{opacity:0;color:var(--color-primary)}
+.gr-copied>span{opacity:0}
+.gr-copied>span+span{opacity:1}
 
 @container gr (max-width:760px){
-  .gr-links,.gr-nav-cta{display:none}
-  .gr-menu-btn{display:inline-flex}
+  .gr-top .gr-top-r{display:none}
+  .gr-pill{width:var(--gr-pw1,190px);background:rgba(11,9,10,1);box-shadow:0 0 0 1px rgba(201,164,106,.16);pointer-events:auto}
+  .gr-pill-c{opacity:1}
   .gr-lede{margin-left:0;padding-left:0}
   .gr-row,.gr-row:nth-child(even){grid-template-columns:minmax(0,1fr);gap:24px}
   .gr-row:nth-child(even) .gr-plate{order:0}
-  .gr-close{grid-template-columns:minmax(0,1fr);gap:48px}
-  .gr-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);justify-content:stretch;row-gap:36px}
-  .gr-col-mail{grid-column:1/-1}
 }
 @container gr (max-width:420px){
-  .gr-base{flex-direction:column;align-items:flex-start}
+  .gr-base{gap:6px 22px}
+  .gr-base .gr-mail{flex-basis:100%}
 }
 @media (max-height:520px) and (min-width:560px){
-  .gr-sp{order:-1}
+  .gr-top .gr-sp{order:-1}
   .gr-copy{bottom:64px}
+  @container gr (max-width:760px){
+    .gr-top{padding-right:calc(var(--gr-pw1,190px) + 16px)}
+  }
 }
 @media (prefers-reduced-motion:reduce){
   .gr-root *{transition-duration:.01s!important}
@@ -600,33 +640,56 @@ export default function GiltRuneTemplate({
   email = EMAIL,
   lede = LEDE,
   statement = STATEMENT,
+  statementMark = STATEMENT_MARK,
   projects = PROJECTS,
+  closing = "WRITE TO ME",
   className,
 }: GiltRuneTemplateProps) {
   const rootRef = React.useRef(null as HTMLDivElement | null)
   const inkWrapRef = React.useRef(null as HTMLDivElement | null)
   const inkRef = React.useRef(null as HTMLCanvasElement | null)
   const navRef = React.useRef(null as HTMLElement | null)
-  const linksRef = React.useRef(null as HTMLDivElement | null)
-  const markRef = React.useRef(null as HTMLSpanElement | null)
+  const topRef = React.useRef(null as HTMLDivElement | null)
+  const orbRef = React.useRef(null as HTMLButtonElement | null)
+  const pillCRef = React.useRef(null as HTMLSpanElement | null)
+  const ringRef = React.useRef(null as SVGCircleElement | null)
   const heroRef = React.useRef(null as HTMLElement | null)
   const heroCvRef = React.useRef(null as HTMLCanvasElement | null)
   const copyRef = React.useRef(null as HTMLDivElement | null)
   const ledeRef = React.useRef(null as HTMLParagraphElement | null)
   const countRef = React.useRef(null as HTMLSpanElement | null)
   const afterRef = React.useRef(null as HTMLDivElement | null)
-  const sayRef = React.useRef(null as HTMLElement | null)
+  const sayRef = React.useRef(null as HTMLDivElement | null)
   const sayTextRef = React.useRef(null as HTMLParagraphElement | null)
   const sayCvRef = React.useRef(null as HTMLCanvasElement | null)
-  const bigRef = React.useRef(null as HTMLDivElement | null)
+  const bigRef = React.useRef(null as HTMLAnchorElement | null)
   const bigCvRef = React.useRef(null as HTMLCanvasElement | null)
-  const menuBtnRef = React.useRef(null as HTMLButtonElement | null)
   const menuRef = React.useRef(null as HTMLDivElement | null)
   const [menu, setMenu] = React.useState(false)
+  const [copied, setCopied] = React.useState(false)
+  React.useEffect(() => {
+    if (typeof document === "undefined") return
+    if (Array.from(document.querySelectorAll('link[rel="stylesheet"]')).some((l) => (l as HTMLLinkElement).href === FONT_HREF)) return
+    const link = document.createElement("link")
+    link.rel = "stylesheet"
+    link.href = FONT_HREF
+    document.head.appendChild(link)
+  }, [])
   const menuWasOpen = React.useRef(false)
 
   const word = wordmark.toUpperCase()
   const words = statement.split(/\s+/).filter(Boolean)
+  const closeWord = closing.toUpperCase()
+  // the words of the statement that carry the gold rule
+  const bare = (w: string) => w.toLowerCase().replace(/[^a-z0-9]/g, "")
+  const markWords = statementMark.split(/\s+/).map(bare).filter(Boolean)
+  let markAt = -1
+  for (let i = 0; markWords.length && i + markWords.length <= words.length; i++) {
+    if (markWords.every((m, k) => bare(words[i + k]) === m)) {
+      markAt = i
+      break
+    }
+  }
   const projectKey = projects.map((p) => p.title).join("|")
 
   // The menu dialog: Escape closes it, focus moves in, and returns to the button.
@@ -654,7 +717,7 @@ export default function GiltRuneTemplate({
     }
     if (menuWasOpen.current) {
       menuWasOpen.current = false
-      menuBtnRef.current?.focus({ preventScroll: true })
+      orbRef.current?.focus({ preventScroll: true })
     }
   }, [menu])
 
@@ -663,8 +726,10 @@ export default function GiltRuneTemplate({
     const inkWrap = inkWrapRef.current
     const inkCv = inkRef.current
     const nav = navRef.current
-    const links = linksRef.current
-    const mark = markRef.current
+    const top = topRef.current
+    const orb = orbRef.current
+    const pillC = pillCRef.current
+    const ring = ringRef.current
     const hero = heroRef.current
     const heroCv = heroCvRef.current
     const copy = copyRef.current
@@ -676,7 +741,7 @@ export default function GiltRuneTemplate({
     const sayCv = sayCvRef.current
     const big = bigRef.current
     const bigCv = bigCvRef.current
-    if (!root || !inkWrap || !inkCv || !nav || !links || !mark || !hero || !heroCv || !copy || !ledeEl || !count || !after || !say || !sayText || !sayCv || !big || !bigCv) return
+    if (!root || !inkWrap || !inkCv || !nav || !top || !orb || !pillC || !ring || !hero || !heroCv || !copy || !ledeEl || !count || !after || !say || !sayText || !sayCv || !big || !bigCv) return
     const hctx = heroCv.getContext("2d")
     const sctx = sayCv.getContext("2d")
     const bctx = bigCv.getContext("2d")
@@ -685,6 +750,14 @@ export default function GiltRuneTemplate({
     const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
     const wW = wordUnits(word)
     const wordMarks = buildSchedule(layoutWord(word, 1, 0, 0).map((s) => s.len))
+    let closeMarks = [] as number[][]
+    const nows = Array.from(root.querySelectorAll(".gr-now-i")) as HTMLElement[]
+    const mrows = Array.from(root.querySelectorAll(".gr-mrow")) as HTMLElement[]
+    let pillW = [] as number[]
+    let tx0 = 0
+    let ty0 = 0
+    let tx1 = 0
+    let ty1 = 0
     const ink = makeInk(inkCv)
     const flat = ink ? null : inkCv.getContext("2d")
 
@@ -709,6 +782,18 @@ export default function GiltRuneTemplate({
       pon: boolean
       glow: number
       sheen: number
+      shift: number
+      video: HTMLVideoElement | null
+      src: HTMLCanvasElement
+      hold: number
+      burn: number
+      done: boolean
+      loaded: boolean
+      field: Float32Array | null
+      mw: number
+      mh: number
+      mask: HTMLCanvasElement
+      edge: HTMLCanvasElement
     }
     const plates = [] as Plate[]
     ;(Array.from(root.querySelectorAll(".gr-plate")) as HTMLAnchorElement[]).forEach((a, i) => {
@@ -718,7 +803,8 @@ export default function GiltRuneTemplate({
       const row = a.closest(".gr-row") as HTMLElement | null
       if (!bake || !cv || !ctx || !row) return
       const text = (projects[i]?.title ?? "").toUpperCase()
-      plates.push({ a, row, bake, cv, ctx, text, marks: buildSchedule(layoutWord(text, 1, 0, 0).map((s) => s.len)), strokes: [], u: 0, w: 0, h: 0, bakedW: 0, write: 0, mode: 0, seen: false, hot: false, px: 0, pon: false, glow: 0, sheen: 0.3 })
+      const video = a.querySelector("video")
+      plates.push({ a, row, bake, cv, ctx, text, marks: buildSchedule(layoutWord(text, 1, 0, 0).map((s) => s.len)), strokes: [], u: 0, w: 0, h: 0, bakedW: 0, write: 0, mode: 0, seen: false, hot: false, px: 0, pon: false, glow: 0, sheen: 0.3, shift: 0, video, src: document.createElement("canvas"), hold: 0, burn: 0, done: false, loaded: false, field: null, mw: 0, mh: 0, mask: document.createElement("canvas"), edge: document.createElement("canvas") })
     })
 
     // ---- layout (offsets, not rects: the copy may still be rising)
@@ -737,7 +823,7 @@ export default function GiltRuneTemplate({
     let u1 = 1
     let cy1 = 0
     let heroBlockBottom = 0
-    type Line = { x0: number; x1: number; y: number; top: number; words: { el: HTMLElement; l: number; w: number; f: number }[] }
+    type Line = { x0: number; x1: number; y: number; top: number; words: { el: HTMLElement; l: number; w: number; f: number; m: boolean }[] }
     let lines = [] as Line[]
     let sayW = 0
     let sayH = 0
@@ -746,13 +832,122 @@ export default function GiltRuneTemplate({
     let bh = 0
     let bigStrokes = [] as Stroke[]
     let uB = 1
-    let linkBoxes = [] as { el: HTMLAnchorElement; x: number; w: number }[]
+    let narrow = false
+    const footA = [] as number[]
+    const footB = [] as number[]
 
     const sizeCanvas = (cv: HTMLCanvasElement, w: number, h: number, s: number) => {
       const cw = Math.max(1, Math.round(w * s))
       const ch = Math.max(1, Math.round(h * s))
       if (cv.width !== cw) cv.width = cw
       if (cv.height !== ch) cv.height = ch
+    }
+
+    // smooth value noise, so the burn front is ragged but never stepped
+    const vnoise = (x: number, y: number) => {
+      const ix = Math.floor(x)
+      const iy = Math.floor(y)
+      const fx = x - ix
+      const fy = y - iy
+      const sx = fx * fx * (3 - 2 * fx)
+      const sy = fy * fy * (3 - 2 * fy)
+      const a = hash(ix, iy)
+      const b = hash(ix + 1, iy)
+      const c = hash(ix, iy + 1)
+      const d = hash(ix + 1, iy + 1)
+      return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy
+    }
+    // ---- the burn: one field per plate, over the ink's whole (overscanned) canvas; it opens from the centre, ragged
+    const buildBurn = (p: Plate, i: number) => {
+      const mw = 240
+      const mh = Math.max(8, Math.round((mw * p.h * PLATE_OVER) / Math.max(1, p.w)))
+      const f = new Float32Array(mw * mh)
+      const oy = (0.08 + 0.5) / PLATE_OVER
+      const ar = (p.h * PLATE_OVER) / Math.max(1, p.w)
+      let lo = 9
+      let hi = -9
+      for (let y = 0; y < mh; y++) {
+        for (let x = 0; x < mw; x++) {
+          const u = x / mw
+          const v = y / mh
+          let n = 0
+          let a = 0.5
+          for (let o = 0; o < 5; o++) {
+            n += a * vnoise((u * 3.4 + i * 7.3) * 2 ** o, v * 3.4 * ar * 2 ** o + o * 31.7)
+            a *= 0.5
+          }
+          const dx = u - 0.5
+          const dy = (v - oy) * ar
+          const d = Math.sqrt(dx * dx + dy * dy) / 0.62
+          const val = d * 0.6 + n * 0.4
+          f[y * mw + x] = val
+          if (val < lo) lo = val
+          if (val > hi) hi = val
+        }
+      }
+      for (let k = 0; k < f.length; k++) f[k] = (f[k] - lo) / Math.max(1e-6, hi - lo)
+      // soften the hash's cells so the front reads as a burn, not a staircase
+      const g2 = new Float32Array(f.length)
+      for (let pass = 0; pass < 2; pass++) {
+        for (let y = 0; y < mh; y++) {
+          for (let x = 0; x < mw; x++) {
+            let sum = 0
+            let cnt = 0
+            for (let j = -1; j <= 1; j++) {
+              for (let k = -1; k <= 1; k++) {
+                const xx = x + k
+                const yy = y + j
+                if (xx < 0 || yy < 0 || xx >= mw || yy >= mh) continue
+                sum += f[yy * mw + xx]
+                cnt++
+              }
+            }
+            g2[y * mw + x] = sum / cnt
+          }
+        }
+        f.set(g2)
+      }
+      p.field = f
+      p.mw = mw
+      p.mh = mh
+      p.mask.width = mw
+      p.mask.height = mh
+      p.edge.width = mw
+      p.edge.height = mh
+    }
+    const paintBurn = (p: Plate) => {
+      const c = p.bake.getContext("2d")
+      if (!c) return
+      c.setTransform(1, 0, 0, 1, 0, 0)
+      c.globalCompositeOperation = "source-over"
+      c.clearRect(0, 0, p.bake.width, p.bake.height)
+      if (p.done) return
+      c.drawImage(p.src, 0, 0)
+      if (p.burn <= 0 || !p.field) return
+      const th = -0.05 + smooth(p.burn) * 1.12
+      const mc = p.mask.getContext("2d")
+      const ec = p.edge.getContext("2d")
+      if (!mc || !ec) return
+      const md = mc.createImageData(p.mw, p.mh)
+      const ed = ec.createImageData(p.mw, p.mh)
+      const f = p.field
+      for (let k = 0; k < f.length; k++) {
+        const d = th - f[k]
+        const a = clamp01(d / 0.045)
+        md.data[k * 4 + 3] = a * 255
+        // the gold rim runs just outside the hole, and a char just inside the ink
+        const e = Math.max(0, 1 - Math.abs(d + 0.008) / 0.018)
+        ed.data[k * 4] = 255
+        ed.data[k * 4 + 1] = 186 + 50 * e
+        ed.data[k * 4 + 2] = 110 + 70 * e
+        ed.data[k * 4 + 3] = e * e * 255
+      }
+      mc.putImageData(md, 0, 0)
+      ec.putImageData(ed, 0, 0)
+      c.imageSmoothingEnabled = true
+      c.globalCompositeOperation = "destination-out"
+      c.drawImage(p.mask, 0, 0, p.bake.width, p.bake.height)
+      c.globalCompositeOperation = "source-over"
     }
 
     const bakePlates = () => {
@@ -766,7 +961,9 @@ export default function GiltRuneTemplate({
         const h = Math.max(2, Math.round(p.h * PLATE_OVER * s))
         p.bake.width = w
         p.bake.height = h
-        const c = p.bake.getContext("2d")
+        p.src.width = w
+        p.src.height = h
+        const c = p.src.getContext("2d")
         if (!c) return
         const i = plates.indexOf(p)
         if (ink2) {
@@ -779,6 +976,8 @@ export default function GiltRuneTemplate({
           c.fillRect(0, 0, w, h)
         }
         p.bakedW = p.w
+        buildBurn(p, i)
+        paintBurn(p)
       })
       const lose = ink2?.gl.getExtension("WEBGL_lose_context")
       lose?.loseContext()
@@ -830,7 +1029,7 @@ export default function GiltRuneTemplate({
         }
         line.x0 = Math.min(line.x0, left)
         line.x1 = Math.max(line.x1, left + w)
-        line.words.push({ el, l: left, w, f: -1 })
+        line.words.push({ el, l: left, w, f: -1, m: el.classList.contains("gr-m") })
       }
 
       // plates
@@ -844,18 +1043,65 @@ export default function GiltRuneTemplate({
       }
       bakePlates()
 
-      // the closing wordmark, inset by half a stroke so its ink stays inside the gutters
+      // the closing inscription: one line, or two on a narrow page, each centred, ink inside the gutters
       bw = big.clientWidth
-      bh = big.clientHeight
-      sizeCanvas(bigCv, bw, bh, dpr)
-      uB = bw / (wW + 0.08)
-      bigStrokes = layoutWord(word, uB, 0.04 * uB, 0.66 * uB)
-
-      // nav marker metrics (mono caps carry trailing tracking: end on the last glyph)
-      linkBoxes = (Array.from(links.querySelectorAll("a")) as HTMLAnchorElement[]).map((el) => {
-        const ls = parseFloat(getComputedStyle(el).letterSpacing) || 0
-        return { el, x: el.offsetLeft, w: el.offsetWidth - ls }
+      narrow = root.clientWidth <= 760
+      const parts = closeWord.split(" ")
+      let rows = [closeWord]
+      if (bw < 600 && parts.length > 1) {
+        let best = 1
+        for (let k = 1; k < parts.length; k++) {
+          const d = Math.abs(wordUnits(parts.slice(0, k).join(" ")) - wordUnits(parts.slice(k).join(" ")))
+          if (d < Math.abs(wordUnits(parts.slice(0, best).join(" ")) - wordUnits(parts.slice(best).join(" ")))) best = k
+        }
+        rows = [parts.slice(0, best).join(" "), parts.slice(best).join(" ")]
+      }
+      // fit by the strokes' real ink bounds, so no stroke (or its worn edge) reaches the canvas edge
+      const bounds = rows.map((r) => {
+        const pts = layoutWord(r, 1, 0, 0).flatMap((st) => st.pts)
+        const xs = pts.map((q) => q[0])
+        const ys = pts.map((q) => q[1])
+        return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }
       })
+      const pad = 0.17 // room for the miter spike at a pointed foot (W, V, M)
+      uB = Math.min(...bounds.map((b) => bw / (b.x1 - b.x0 + pad * 2)), 220)
+      const rowH = Math.max(...bounds.map((b) => b.y1 - b.y0))
+      const gap = 0.5
+      bigStrokes = []
+      rows.forEach((r, i) => {
+        const b = bounds[i]
+        const left = (bw - (b.x1 - b.x0) * uB) / 2 - b.x0 * uB
+        const top = pad * uB + i * (rowH + gap) * uB - b.y0 * uB
+        bigStrokes.push(...layoutWord(r, uB, left, top))
+      })
+      const want = Math.round((rowH * rows.length + gap * (rows.length - 1) + pad * 2) * uB) + "px"
+      if (big.style.height !== want) big.style.height = want
+      bh = parseFloat(want)
+      sizeCanvas(bigCv, bw, bh, dpr)
+      closeMarks = buildSchedule(bigStrokes.map((s) => s.len))
+      // the statement and the inscription are one scene: its canvas covers both, so the spark can travel between them
+      sayW = say.clientWidth
+      sayH = say.clientHeight
+      sizeCanvas(sayCv, sayW, sayH, dpr)
+      drawn = -1
+      const ms = lines.flatMap((l) => l.words.filter((w) => w.m).map((w) => ({ x: w.l + w.w, y: l.y + 2 })))
+      const endW = ms[ms.length - 1]
+      tx0 = endW ? endW.x : sayW / 2
+      ty0 = endW ? endW.y : 0
+      const p0 = bigStrokes[0]?.pts[0] ?? [bw / 2, 0]
+      tx1 = big.offsetLeft + p0[0]
+      ty1 = big.offsetTop + p0[1]
+      // the nav capsule: as wide as the row it replaces, then as wide as its own label and ring
+      const navIn = top.parentElement as HTMLElement
+      navIn.style.setProperty("--gr-pw0", top.offsetWidth + "px")
+      const cw = pillC.offsetWidth - (pillC.firstElementChild as HTMLElement).offsetWidth
+      pillW = nows.map((el) => Math.ceil(cw + el.offsetWidth))
+      navIn.style.setProperty("--gr-pw1", (pillW[Math.max(0, active)] ?? 190) + "px")
+      if (footA.length !== bigStrokes.length) {
+        footA.length = 0
+        footB.length = 0
+      }
+
       drawn = -1
     }
 
@@ -868,23 +1114,26 @@ export default function GiltRuneTemplate({
     let busy = clock < BEATS.end
     let sheen = 0.3
     let sayP = reduce ? 1 : 0
+    let travel = reduce ? 1 : 0
+    let trail = reduce ? 0 : 1
+    let saySeen = reduce
     let footWrite = reduce ? 1 : 0
     let footSeen = reduce
-    const footA = [] as number[]
-    const footB = [] as number[]
     let drift = 0
     const spark = { x: 0.5, y: 0.5, a: 0 }
     const hp = { x: 0, y: 0, on: false }
     const fp = { x: 0, y: 0, on: false, until: 0 }
-    let solid = false
-    let active = -1
+    let docked = -1
+    let progress = 0
+    let ringShown = -1
+    let active = -2
     const styleCache = new Map<HTMLElement, string>()
     const setStyle = (el: HTMLElement, css: string) => {
       if (styleCache.get(el) === css) return
       styleCache.set(el, css)
       el.style.cssText = css
     }
-    if (reduce) plates.forEach((p) => ((p.seen = true), (p.write = 1)))
+    if (reduce) plates.forEach((p) => ((p.seen = true), (p.write = 1), (p.burn = 1), (p.done = true)))
     root.setAttribute("aria-busy", busy ? "true" : "false")
 
     // ---- pointer
@@ -915,7 +1164,6 @@ export default function GiltRuneTemplate({
       const on = () => {
         p.hot = true
         p.row.classList.add("gr-hot")
-        if (!reduce && p.mode === 0 && p.write >= 1) p.mode = 2
       }
       const off = () => {
         p.hot = false
@@ -974,29 +1222,60 @@ export default function GiltRuneTemplate({
 
     const drawSay = () => {
       wipe(sctx, dpr)
-      const total = lines.reduce((a, l) => a + (l.x1 - l.x0), 0)
+      // one gold rule, under the marked phrase only, drawn by the spark (it may wrap onto a second line)
+      const segs = [] as { x0: number; x1: number; y: number; words: Line["words"] }[]
+      for (const l of lines) {
+        const ms = l.words.filter((w) => w.m)
+        if (ms.length) segs.push({ x0: Math.min(...ms.map((w) => w.l)), x1: Math.max(...ms.map((w) => w.l + w.w)), y: l.y, words: ms })
+      }
+      const total = segs.reduce((a, g) => a + (g.x1 - g.x0), 0)
       let d = sayP * total
       let sp = null as Spark | null
-      for (const l of lines) {
-        const len = l.x1 - l.x0
+      for (const g of segs) {
+        const len = g.x1 - g.x0
         const run = Math.min(len, Math.max(0, d))
         d -= len
-        // a finished line's rule steps back; the one being written stays bright
-        sctx.globalAlpha = run >= len - 0.5 ? 0.42 : 1
-        if (run > 0.5) drawRule(sctx, l.x0, l.x0 + run, l.y + 2, l.x0, sayFs * 0.9, 1.5, Math.min(0.08, 24 / Math.max(run, 1)))
-        sctx.globalAlpha = 1
-        const tip = l.x0 + run
-        if (run > 0.5 && run < len - 0.5) sp = { x: tip, y: l.y + 2, a: 1 }
-        for (const w of l.words) {
+        if (run > 0.5) drawRule(sctx, g.x0, g.x0 + run, g.y + 2, g.x0, sayFs * 0.9, 1.5, Math.min(0.08, 24 / Math.max(run, 1)))
+        const tip = g.x0 + run
+        if (run > 0.5 && run < len - 0.5) sp = { x: tip, y: g.y + 2, a: 1 }
+        for (const w of g.words) {
           const f = Math.round(clamp01((tip - w.l) / Math.max(1, w.w)) * 16) / 16
           if (f !== w.f) {
             w.f = f
-            const c = ASH.map((a, i) => Math.round(a + (GILT[i] - a) * f))
+            const c = FG.map((a, k) => Math.round(a + (GILT[k] - a) * f))
             w.el.style.color = "rgb(" + c.join(",") + ")"
           }
         }
       }
       wearOut(sctx, sayW, sayH)
+      if (travel > 0 && trail > 0) {
+        // the spark leaves the end of the rule and drops, in one arc, to where the inscription starts
+        const at = (k: number) => {
+          const e = smooth(k)
+          const cx = tx0 + (tx1 - tx0) * 0.15
+          const cy = ty0 + (ty1 - ty0) * 0.9
+          const u1 = 1 - e
+          return [u1 * u1 * tx0 + 2 * u1 * e * cx + e * e * tx1, u1 * u1 * ty0 + 2 * u1 * e * cy + e * e * ty1] as Pt
+        }
+        const n = 28
+        sctx.lineCap = "round"
+        for (let k = 0; k < n; k++) {
+          const a0 = travel * (k / n)
+          const a1 = travel * ((k + 1) / n)
+          const q0 = at(a0)
+          const q1 = at(a1)
+          sctx.strokeStyle = "rgba(232,196,128," + (((k + 1) / n) * 0.55 * trail).toFixed(3) + ")"
+          sctx.lineWidth = 0.6 + ((k + 1) / n) * 0.9
+          sctx.beginPath()
+          sctx.moveTo(q0[0], q0[1])
+          sctx.lineTo(q1[0], q1[1])
+          sctx.stroke()
+        }
+        if (travel < 1) {
+          const q = at(travel)
+          sp = { x: q[0], y: q[1], a: 1 }
+        }
+      }
       if (sp) drawSpark(sctx, sp, sayFs * 0.36)
       return sp
     }
@@ -1023,6 +1302,24 @@ export default function GiltRuneTemplate({
         c.fillStyle = lamp
         c.fillRect(0, 0, p.w, p.h)
         c.globalCompositeOperation = "source-over"
+      }
+      if (p.burn > 0 && p.field) {
+        // the ink canvas sits 8% above the plate and drifts with the scroll: draw the burn where it is now
+        const y0 = -p.h * 0.08 + p.shift
+        const bh2 = p.h * PLATE_OVER
+        c.imageSmoothingEnabled = true
+        c.globalCompositeOperation = "destination-out"
+        c.drawImage(p.mask, 0, y0, p.w, bh2)
+        c.globalCompositeOperation = "lighter"
+        c.globalAlpha = 0.85
+        c.drawImage(p.edge, 0, y0, p.w, bh2)
+        c.globalAlpha = 0.4
+        c.filter = "blur(" + Math.max(3, p.w * 0.008).toFixed(1) + "px)"
+        c.drawImage(p.edge, 0, y0, p.w, bh2)
+        c.filter = "none"
+        c.globalAlpha = 1
+        c.globalCompositeOperation = "source-over"
+        return null
       }
       if (sp) {
         const glow = c.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, p.h * 0.6)
@@ -1055,7 +1352,7 @@ export default function GiltRuneTemplate({
       })
       const writing = footWrite < 1
       const segs = strokes.map((s, i) => {
-        if (writing) return [0, strokeAt(footWrite, wordMarks[i][0], wordMarks[i][1])] as [number, number]
+        if (writing) return [0, strokeAt(footWrite, closeMarks[i][0], closeMarks[i][1])] as [number, number]
         const hit = near && distToStroke(s, fp.x, fp.y) < uB * 0.34
         if (hit) {
           footA[i] = damp(footA[i], footB[i], dt, 0.16)
@@ -1069,10 +1366,31 @@ export default function GiltRuneTemplate({
         return [footA[i], footB[i]] as [number, number]
       })
       const sh = sheen
+      // a stroke cut mid-write can throw a miter spike at a pointed foot: the ink stays a pixel inside the canvas
+      bctx.save()
+      bctx.beginPath()
+      bctx.rect(1, 1, bw - 2, bh - 2)
+      bctx.clip()
       const res = inscribe(bctx, strokes, (i) => segs[i], Math.max(2.2, uB * 0.07), goldGradient(bctx, 0, bw, sh), true)
+      bctx.restore()
       if (res && (writing || segs.some(([a, b]) => a <= 0.001 && b < 1))) sp = res
       wearOut(bctx, bw, bh, uB / 140)
-      if (sp) drawSpark(bctx, sp, uB * 0.2)
+      if (sp) {
+        // the spark's glow stays a pixel inside the canvas, like the ink
+        bctx.save()
+        bctx.beginPath()
+        bctx.rect(1, 1, bw - 2, bh - 2)
+        bctx.clip()
+        drawSpark(bctx, sp, uB * 0.2)
+        bctx.restore()
+      }
+      // the canvas's outer device pixels stay clear: a miter spike at a pointed foot can reach them mid-write
+      const cw2 = bigCv.width
+      const ch2 = bigCv.height
+      bctx.setTransform(1, 0, 0, 1, 0, 0)
+      bctx.clearRect(0, ch2 - 1, cw2, 1)
+      bctx.clearRect(cw2 - 1, 0, 1, ch2)
+      bctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       return sp
     }
 
@@ -1091,8 +1409,8 @@ export default function GiltRuneTemplate({
       const hr = hero.getBoundingClientRect()
       const sr = say.getBoundingClientRect()
       const br = big.getBoundingClientRect()
+      const stt = sayText.getBoundingClientRect().top
       const prs = plates.map((p) => p.a.getBoundingClientRect())
-      const secTops = [say, plates[0]?.row.parentElement ?? say, big.closest(".gr-foot") ?? big].map((el) => (el as HTMLElement).getBoundingClientRect().top)
       if (!vw) layout()
       const onScreen = rr.bottom > 0 && rr.top < vh
 
@@ -1128,37 +1446,44 @@ export default function GiltRuneTemplate({
       setStyle(copy, bLede >= 1 ? "" : "opacity:" + bLede.toFixed(3) + ";transform:translateY(" + ((1 - bLede) * 16).toFixed(2) + "px)")
       setStyle(after, bAfter >= 1 ? "" : "opacity:" + bAfter.toFixed(3))
 
-      // ---- nav: a backdrop once the hero has scrolled under it, and the current section
-      const isSolid = rr.top < -8
-      if (isSolid !== solid) {
-        solid = isSolid
-        nav.classList.toggle("gr-solid", solid)
+      // ---- nav: a quiet row over the hero; past it, it folds into the orb, whose ring is how far you've read
+      const isDocked = rr.top < -H * 0.55 ? 1 : 0
+      if (isDocked !== docked) {
+        docked = isDocked
+        nav.classList.toggle("gr-docked", docked === 1)
+        ;(top as HTMLElement & { inert: boolean }).inert = docked === 1
       }
-      let act = -1
-      secTops.forEach((top, i) => {
-        if (top < vh * 0.4) act = i
+      ;(orb as HTMLElement & { inert: boolean }).inert = !(docked === 1 || narrow)
+      const read = clamp01(-rr.top / Math.max(1, rr.height - vh))
+      progress = reduce ? read : damp(progress, read, dt, 0.12)
+      if (Math.abs(progress - ringShown) > 0.0008) {
+        ringShown = progress
+        ring.setAttribute("stroke-dashoffset", (RING * (1 - progress)).toFixed(2))
+      }
+      // what you are looking at: the capsule names it, the menu marks it
+      let act = 0
+      prs.forEach((r2, i) => {
+        if (r2.top < vh * 0.55) act = i + 1
       })
+      if (sr.top < vh * 0.55) act = prs.length + 1
       if (act !== active) {
         active = act
-        linkBoxes.forEach((b, i) => (i === act ? b.el.setAttribute("aria-current", "location") : b.el.removeAttribute("aria-current")))
-        const b = linkBoxes[act]
-        mark.style.opacity = b ? "1" : "0"
-        if (b) {
-          mark.style.transform = "translateX(" + b.x + "px)"
-          mark.style.width = b.w + "px"
-        }
+        nows.forEach((el, i) => el.classList.toggle("gr-on", i === act))
+        if (pillW[act]) (top.parentElement as HTMLElement).style.setProperty("--gr-pw1", pillW[act] + "px")
+        mrows.forEach((el, i) => (i === act - 1 ? el.setAttribute("aria-current", "location") : el.removeAttribute("aria-current")))
       }
 
-      // ---- the statement gilds as it scrolls through
+      // ---- the statement: once it is in view, the spark underlines the marked phrase
       let saySpark = null as Spark | null
       const sayVisible = sr.bottom > 0 && sr.top < vh
-      if (!reduce) {
-        const target = clamp01((vh * 0.84 - sr.top) / (sr.height * 0.62 + vh * 0.3))
-        sayP = Math.abs(target - sayP) < 0.0004 ? target : damp(sayP, target, dt, 0.45)
-      }
-      if (sayVisible && onScreen && (drawn < 0 || Math.abs(sayP - drawn) > 0.0001 || (sayP > 0 && sayP < 1))) {
+      if (!saySeen && stt < vh * 0.68) saySeen = true
+      if (saySeen && sayP < 1) sayP = Math.min(1, sayP + dt / 1.3)
+      if (sayP >= 1 && travel < 1 && br.top < vh * 0.97) travel = Math.min(1, travel + dt / 0.75)
+      if (travel >= 1 && trail > 0) trail = Math.max(0, trail - dt / 0.9)
+      const sayKey = sayP + travel * 2 + trail * 4
+      if (sayVisible && onScreen && (drawn < 0 || Math.abs(sayKey - drawn) > 0.0001)) {
         saySpark = drawSay()
-        drawn = sayP
+        drawn = sayKey
       }
 
       // ---- plates inscribe once in view, and again on hover
@@ -1170,24 +1495,51 @@ export default function GiltRuneTemplate({
           p.seen = true
           p.mode = 1
         }
+        // load the work a screen and a half ahead, so it is ready when the ink opens
+        if (!p.loaded && p.video && r.top < vh * 2.5 && r.bottom > -vh) {
+          p.loaded = true
+          const want = projects[i]?.video
+          if (want) {
+            p.video.src = want
+            p.video.preload = "auto"
+          }
+        }
         if (p.mode === 1) {
-          p.write = Math.min(1, p.write + dt / 1.7)
+          p.write = Math.min(1, p.write + dt / 1.3)
           if (p.write >= 1) p.mode = 0
-        } else if (p.mode === 2) {
-          p.write = Math.max(0, p.write - dt / 0.6)
-          if (p.write <= 0) p.mode = 1
+        }
+        let burning = false
+        if (!reduce && p.seen && p.mode === 0 && !p.done) {
+          if (p.hold < 0.35) p.hold += dt
+          else {
+            if (p.burn === 0 && p.video) p.video.play().catch(() => {})
+            p.burn = Math.min(1, p.burn + dt / 1.6)
+            burning = true
+            if (p.burn >= 1) {
+              p.done = true
+              paintBurn(p)
+              wipe(p.ctx, dpr)
+            }
+          }
+        }
+        // the work plays only while it is on screen
+        if (p.video && p.burn > 0 && !reduce) {
+          if (vis && p.video.paused) p.video.play().catch(() => {})
+          else if (!vis && !p.video.paused) p.video.pause()
         }
         const pw = wordUnits(p.text) * p.u
-        const lit = p.pon && p.mode === 0
+        const lit = p.pon && p.mode === 0 && p.burn === 0
         const aim = lit ? (p.px - (p.w - pw) / 2) / Math.max(1, pw) : sheen
         p.sheen = Math.abs(aim - p.sheen) > 0.9 && !lit ? aim : damp(p.sheen, aim, dt, lit ? 0.18 : 0.35)
         p.glow = damp(p.glow, lit && !reduce ? 1 : 0, dt, 0.3)
-        if (vis && !reduce) {
+        if (vis && !reduce && !p.done) {
           // the ink sits deeper than the gold: it drifts against the scroll
           const off = clamp01((r.top + r.height / 2) / vh) * 2 - 1
-          setStyle(p.bake, "transform:translate3d(0," + (off * p.h * 0.07).toFixed(1) + "px,0)")
+          p.shift = off * p.h * 0.07
+          setStyle(p.bake, "transform:translate3d(0," + p.shift.toFixed(1) + "px,0)")
         }
-        if (vis && onScreen) {
+        if (burning) paintBurn(p)
+        if (vis && onScreen && !p.done) {
           const sp = drawPlate(p)
           if (sp) plateSpark = { sp, r }
         }
@@ -1196,7 +1548,7 @@ export default function GiltRuneTemplate({
       // ---- the closing wordmark: written once in view, burns where the pointer passes and re-gilds
       let bigSpark = null as Spark | null
       const bigVisible = br.bottom > 0 && br.top < vh
-      if (!footSeen && br.top < vh * 0.95) footSeen = true
+      if (!footSeen && travel >= 1) footSeen = true
       if (footSeen && footWrite < 1) footWrite = Math.min(1, footWrite + dt / 2.6)
       if (bigVisible && onScreen) bigSpark = drawBig(dt, now)
 
@@ -1262,10 +1614,13 @@ export default function GiltRuneTemplate({
     ro.observe(say)
     ro.observe(big)
     document.fonts?.ready.then(() => layout())
+    const onFonts = () => layout()
+    document.fonts?.addEventListener?.("loadingdone", onFonts)
     raf = requestAnimationFrame(frame)
     return () => {
       cancelAnimationFrame(raf)
       ro.disconnect()
+      document.fonts?.removeEventListener?.("loadingdone", onFonts)
       hero.removeEventListener("pointermove", onHeroMove)
       hero.removeEventListener("pointerleave", onHeroLeave)
       big.removeEventListener("pointermove", onBigMove)
@@ -1273,7 +1628,7 @@ export default function GiltRuneTemplate({
       big.removeEventListener("pointerleave", onBigLeave)
       plateOff.forEach((f) => f())
     }
-  }, [word, statement, projectKey, intro])
+  }, [word, statement, statementMark, closeWord, projectKey, intro])
 
   const toTop = () => {
     const r = rootRef.current
@@ -1282,11 +1637,15 @@ export default function GiltRuneTemplate({
     window.scrollTo({ top: Math.max(0, r.getBoundingClientRect().top + window.scrollY), behavior: calm ? "auto" : "smooth" })
   }
   const mail = "mailto:" + email
-  const navLinks = [
-    ["About", "#gr-about"],
-    ["Work", "#gr-work"],
-    ["Contact", "#gr-contact"],
-  ]
+  const copyMail = () => {
+    const done = () => {
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 1800)
+    }
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(email).then(done, () => (window.location.href = mail))
+    else window.location.href = mail
+  }
+  const nowLabels = ["Menu", ...projects.map((p) => p.kind), "Contact"]
 
   return (
     <div ref={rootRef} className={"gr-root" + (className ? " " + className : "")} style={PALETTE}>
@@ -1297,45 +1656,62 @@ export default function GiltRuneTemplate({
 
       <header ref={navRef} className="gr-nav" style={{ opacity: 0 }}>
         <div className="gr-nav-in">
-          <a className="gr-logo gr-label" href="#gr-top" onClick={(e) => (e.preventDefault(), toTop())}>
-            <RuneK />
-            {name.split(" ")[0]}
-          </a>
-          <span className="gr-sp" />
-          <div ref={linksRef} className="gr-links gr-label">
-            {navLinks.map(([label, href]) => (
-              <a key={href} href={href}>
-                {label}
+          <div ref={topRef} className="gr-top">
+            <a className="gr-logo" href="#gr-top" onClick={(e) => (e.preventDefault(), toTop())}>
+              <RuneK />
+              {name.split(" ")[0]}
+            </a>
+            <span className="gr-sp" />
+            <span className="gr-top-r">
+              <a href="#gr-work">Work</a>
+              <a className="gr-write" href={mail}>
+                Write to me
               </a>
-            ))}
-            <span ref={markRef} className="gr-mark" aria-hidden="true" />
+            </span>
           </div>
-          <a className="gr-cta gr-nav-cta gr-label" href={mail}>
-            Write to me
-          </a>
-          <button ref={menuBtnRef} type="button" className="gr-menu-btn gr-label" aria-expanded={menu} aria-controls="gr-menu" onClick={() => setMenu(true)}>
-            Menu
+          <button ref={orbRef} type="button" className="gr-pill" aria-label="Menu" aria-expanded={menu} aria-controls="gr-menu" onClick={() => setMenu(true)}>
+            <span ref={pillCRef} className="gr-pill-c">
+              <span className="gr-now" aria-hidden="true">
+                {nowLabels.map((l, i) => (
+                  <span key={i} className={"gr-now-i" + (i === 0 ? " gr-on" : "")}>
+                    {i > 0 && i <= projects.length ? <span className="gr-now-n">{String(i).padStart(2, "0")}</span> : null}
+                    {l}
+                  </span>
+                ))}
+              </span>
+              <span className="gr-orb">
+                <svg viewBox="0 0 44 44" aria-hidden="true">
+                  <circle className="gr-ring" cx="22" cy="22" r="21" fill="none" stroke={GOLD_MID} strokeOpacity={0.4} strokeWidth={1} strokeDasharray="6 2.4 1 2.4" />
+                  <circle ref={ringRef} cx="22" cy="22" r="21" fill="none" stroke={GOLD_LIGHT} strokeWidth={1.5} strokeDasharray={RING.toFixed(2)} strokeDashoffset={RING.toFixed(2)} transform="rotate(-90 22 22)" />
+                </svg>
+                <span className="gr-k">
+                  <RuneK />
+                </span>
+              </span>
+            </span>
           </button>
         </div>
       </header>
       <div ref={menuRef} id="gr-menu" className={"gr-menu" + (menu ? " gr-open" : "")} role="dialog" aria-modal="true" aria-label="Menu" aria-hidden={!menu}>
         <div className="gr-menu-top">
-          <span className="gr-logo gr-label">
+          <span className="gr-logo">
             <RuneK />
             {name.split(" ")[0]}
           </span>
-          <button type="button" className="gr-label" onClick={() => setMenu(false)} tabIndex={menu ? 0 : -1}>
+          <button type="button" className="gr-close" onClick={() => setMenu(false)} tabIndex={menu ? 0 : -1}>
             Close
           </button>
         </div>
-        <nav aria-label="Sections">
-          {navLinks.map(([label, href]) => (
-            <a key={href} href={href} onClick={() => setMenu(false)} tabIndex={menu ? 0 : -1}>
-              {label}
+        <nav aria-label="Work">
+          {projects.map((p, i) => (
+            <a key={i} className="gr-mrow" style={{ ["--i" as string]: i } as React.CSSProperties} href={"#gr-p" + (i + 1)} onClick={() => setMenu(false)} tabIndex={menu ? 0 : -1}>
+              {p.poster ? <img src={p.poster} alt="" width={160} height={90} loading="lazy" decoding="async" /> : <span />}
+              <span className="gr-mrow-n">{String(i + 1).padStart(2, "0")}</span>
+              <span className="gr-mrow-l">{p.kind}</span>
             </a>
           ))}
         </nav>
-        <a className="gr-cta gr-label" href={mail} tabIndex={menu ? 0 : -1}>
+        <a className="gr-write" style={{ ["--i" as string]: projects.length } as React.CSSProperties} href={mail} tabIndex={menu ? 0 : -1}>
           Write to me
         </a>
       </div>
@@ -1354,22 +1730,11 @@ export default function GiltRuneTemplate({
       </section>
 
       <div ref={afterRef} style={{ opacity: 0 }}>
-        <section ref={sayRef} id="gr-about" className="gr-about" aria-label="About">
-          <canvas ref={sayCvRef} aria-hidden="true" />
-          <p ref={sayTextRef} className="gr-say">
-            {words.map((w, i) => (
-              <React.Fragment key={i}>
-                <span className="gr-w">{w}</span>
-                {i < words.length - 1 ? " " : null}
-              </React.Fragment>
-            ))}
-          </p>
-        </section>
-
         <section id="gr-work" className="gr-work" aria-label="Work">
           {projects.map((p, i) => (
-            <article key={i} className="gr-row">
+            <article key={i} id={"gr-p" + (i + 1)} className="gr-row">
               <a className="gr-plate" href={p.href ?? "#gr-work"}>
+                {p.video || p.poster ? <video muted loop playsInline preload="none" poster={p.poster} aria-hidden="true" tabIndex={-1} /> : null}
                 <canvas className="gr-plate-ink" aria-hidden="true" />
                 <canvas className="gr-plate-cv" aria-hidden="true" />
                 <h3 className="gr-sr">
@@ -1380,7 +1745,9 @@ export default function GiltRuneTemplate({
                 <p className="gr-kind">{p.kind}</p>
                 {p.note ? <p className="gr-note">{p.note}</p> : null}
                 <p className="gr-label gr-by">
-                  <span>{p.client}</span>
+                  <span>
+                    {p.title} for {p.client}
+                  </span>
                   <span>{p.year}</span>
                 </p>
               </div>
@@ -1389,41 +1756,38 @@ export default function GiltRuneTemplate({
         </section>
 
         <footer id="gr-contact" className="gr-foot">
-          <div className="gr-close">
-            <h2 className="gr-close-h">
-              Have an interface that should move?
-              <br />
-              <a className="gr-close-cta" href={mail}>
-                Write to me
-              </a>
-            </h2>
-            <nav className="gr-cols" aria-label="Footer">
-              <div className="gr-col">
-                <p className="gr-label">Pages</p>
-                <a href="#gr-about">About</a>
-                <a href="#gr-work">Work</a>
-              </div>
-              <div className="gr-col">
-                <p className="gr-label">Elsewhere</p>
-                <a href="https://21st.dev/@kedhareswer">21st.dev</a>
-                <a href="https://github.com/Kedhareswer">GitHub</a>
-              </div>
-              <div className="gr-col gr-col-mail">
-                <p className="gr-label">Email</p>
-                <a href={mail}>{email}</a>
-              </div>
-            </nav>
+          <div ref={sayRef} className="gr-about">
+            <canvas ref={sayCvRef} aria-hidden="true" />
+            <p ref={sayTextRef} className="gr-say">
+              {words.map((w, i) => (
+                <React.Fragment key={i}>
+                  <span className={markAt >= 0 && i >= markAt && i < markAt + markWords.length ? "gr-w gr-m" : "gr-w"}>{w}</span>
+                  {i < words.length - 1 ? " " : null}
+                </React.Fragment>
+              ))}
+            </p>
+            <a ref={bigRef} className="gr-big" href={mail} aria-label={closing + ", " + email}>
+              <canvas ref={bigCvRef} aria-hidden="true" />
+            </a>
+            <p className="gr-cue" aria-hidden="true">
+              <b>The words open an email.</b> Or copy the address below.
+            </p>
           </div>
-          <div className="gr-base gr-label">
-            <span>
-              © 2026 {name}
-            </span>
+          <div className="gr-base">
+            <button type="button" className={"gr-mail" + (copied ? " gr-copied" : "")} onClick={copyMail} title="Copy the address">
+              <span>{email}</span>
+              <span aria-hidden="true">Address copied</span>
+            </button>
+            <a href="https://21st.dev/@kedhareswer">21st.dev</a>
+            <a href="https://github.com/Kedhareswer">GitHub</a>
+            <span className="gr-sp" />
+            <span>© 2026</span>
             <button type="button" onClick={toTop}>
               Back to top
             </button>
-          </div>
-          <div ref={bigRef} className="gr-big" style={{ aspectRatio: (wordUnits(word) + 0.08).toFixed(3) + " / 1.42" }} aria-hidden="true">
-            <canvas ref={bigCvRef} />
+            <span className="gr-sr" aria-live="polite">
+              {copied ? "Address copied" : ""}
+            </span>
           </div>
         </footer>
       </div>
