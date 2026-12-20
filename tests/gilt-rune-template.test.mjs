@@ -82,6 +82,8 @@ assert.doesNotMatch(src, /gr-cta|gr-solid|gr-close-h|gr-cols/, "no filled button
 assert.match(src, /className="gr-big" href=\{mail\}/, "the closing inscription is itself the link to write to him")
 assert.match(src, /closing = "WRITE TO ME"/, "the closing inscription invites, it does not repeat the name")
 assert.match(src, /className="gr-pill"[^>]*aria-label="Menu"/, "past the hero the nav closes into the menu capsule")
+assert.match(src, /if \(!reduce && p\.video && p\.seen/, "a plate burns open only when its project has media")
+assert.match(src, /onClick=\{\(e\) => go\(e, "gr-p" \+ \(i \+ 1\)\)\}/, "menu rows scroll in place, not through the hash")
 assert.match(src, /--gr-pw0/, "the capsule starts as wide as the row it replaces")
 assert.match(src, /if \(!footSeen && travel >= 1\) footSeen = true/, "the inscription is written by the spark that drew the rule")
 assert.match(src, /strokeDashoffset/, "the orb's ring shows how far you have read")

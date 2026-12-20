@@ -519,7 +519,7 @@ const CSS = `
 .gr-top-r .gr-write,.gr-top-r .gr-write:hover{color:var(--color-primary)}
 .gr-write{color:var(--color-primary);white-space:nowrap;padding:6px 0;background-image:linear-gradient(currentColor,currentColor);background-repeat:no-repeat;background-position:0 100%;background-size:0% 1px;transition:background-size .6s var(--gr-ease)}
 .gr-write:hover,.gr-write:focus-visible{background-size:100% 1px}
-.gr-pill{position:absolute;right:var(--g);top:10px;height:44px;width:var(--gr-pw0,190px);display:flex;align-items:center;justify-content:flex-end;padding:0;border-radius:22px;background:rgba(11,9,10,0);color:var(--color-foreground);pointer-events:none;overflow:hidden;transition:width .55s var(--gr-ease) .06s,background-color .3s ease .3s,box-shadow .3s ease .3s}
+.gr-pill{position:absolute;right:var(--g);top:10px;height:44px;width:var(--gr-pw0,190px);display:flex;align-items:center;justify-content:flex-end;padding:0;border-radius:22px;background:rgba(11,9,10,0);color:var(--color-foreground);pointer-events:none;overflow:hidden;transition:width .55s var(--gr-ease) .24s,background-color .2s ease .04s,box-shadow .2s ease .04s}
 .gr-docked .gr-pill{width:var(--gr-pw1,190px);background:rgba(11,9,10,1);box-shadow:0 0 0 1px rgba(201,164,106,.16);pointer-events:auto;transition:width .6s var(--gr-ease) .12s,background-color .3s ease .04s,box-shadow .3s ease .04s}
 .gr-pill-c{display:flex;align-items:center;gap:12px;padding-left:18px;opacity:0;transition:opacity .2s ease}
 .gr-docked .gr-pill-c{opacity:1;transition:opacity .35s ease .5s}
@@ -552,7 +552,7 @@ const CSS = `
 .gr-hero{position:relative;z-index:1;overflow:hidden}
 .gr-count{position:absolute;margin:0;font-family:var(--gr-mono);font-size:12px;line-height:1;letter-spacing:.32em;font-variant-numeric:tabular-nums;white-space:nowrap;color:#cdb58a;opacity:0}
 .gr-copy{position:absolute;left:var(--g);right:var(--g);bottom:clamp(36px,8vh,80px)}
-.gr-lede{margin-left:50%;max-width:30em;padding-left:20px;color:var(--color-foreground)}
+.gr-lede{margin-left:50%;max-width:30em;padding-left:20px;color:var(--color-foreground);text-shadow:0 0 3px rgba(7,6,7,.9),0 0 10px rgba(7,6,7,.85),0 0 22px rgba(7,6,7,.7)}
 
 .gr-work,.gr-foot{position:relative;z-index:1;scroll-margin-top:64px}
 .gr-row{scroll-margin-top:96px}
@@ -597,14 +597,13 @@ const CSS = `
   .gr-lede{margin-left:0;padding-left:0}
   .gr-row,.gr-row:nth-child(even){grid-template-columns:minmax(0,1fr);gap:24px}
   .gr-row:nth-child(even) .gr-plate{order:0}
-}
-@container gr (max-width:420px){
   .gr-base{gap:6px 22px}
   .gr-base .gr-mail{flex-basis:100%}
 }
 @media (max-height:520px) and (min-width:560px){
   .gr-top .gr-sp{order:-1}
   .gr-copy{bottom:64px}
+  .gr-foot{padding-bottom:60px}
   @container gr (max-width:760px){
     .gr-top{padding-right:calc(var(--gr-pw1,190px) + 16px)}
   }
@@ -1509,7 +1508,8 @@ export default function GiltRuneTemplate({
           if (p.write >= 1) p.mode = 0
         }
         let burning = false
-        if (!reduce && p.seen && p.mode === 0 && !p.done) {
+        // only a project with media burns open: without it the inscription stays
+        if (!reduce && p.video && p.seen && p.mode === 0 && !p.done) {
           if (p.hold < 0.35) p.hold += dt
           else {
             if (p.burn === 0 && p.video) p.video.play().catch(() => {})
@@ -1637,6 +1637,16 @@ export default function GiltRuneTemplate({
     window.scrollTo({ top: Math.max(0, r.getBoundingClientRect().top + window.scrollY), behavior: calm ? "auto" : "smooth" })
   }
   const mail = "mailto:" + email
+  // in-page links scroll; they never touch location.hash, which the host page may route on
+  const go = (e: React.MouseEvent, id: string) => {
+    e.preventDefault()
+    setMenu(false)
+    const el = rootRef.current?.querySelector("#" + id) as HTMLElement | null
+    if (!el) return
+    const calm = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const off = parseFloat(getComputedStyle(el).scrollMarginTop) || 0
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - off, behavior: calm ? "auto" : "smooth" })
+  }
   const copyMail = () => {
     const done = () => {
       setCopied(true)
@@ -1663,7 +1673,9 @@ export default function GiltRuneTemplate({
             </a>
             <span className="gr-sp" />
             <span className="gr-top-r">
-              <a href="#gr-work">Work</a>
+              <a href="#gr-work" onClick={(e) => go(e, "gr-work")}>
+                Work
+              </a>
               <a className="gr-write" href={mail}>
                 Write to me
               </a>
@@ -1704,7 +1716,7 @@ export default function GiltRuneTemplate({
         </div>
         <nav aria-label="Work">
           {projects.map((p, i) => (
-            <a key={i} className="gr-mrow" style={{ ["--i" as string]: i } as React.CSSProperties} href={"#gr-p" + (i + 1)} onClick={() => setMenu(false)} tabIndex={menu ? 0 : -1}>
+            <a key={i} className="gr-mrow" style={{ ["--i" as string]: i } as React.CSSProperties} href={"#gr-p" + (i + 1)} onClick={(e) => go(e, "gr-p" + (i + 1))} tabIndex={menu ? 0 : -1}>
               {p.poster ? <img src={p.poster} alt="" width={160} height={90} loading="lazy" decoding="async" /> : <span />}
               <span className="gr-mrow-n">{String(i + 1).padStart(2, "0")}</span>
               <span className="gr-mrow-l">{p.kind}</span>
