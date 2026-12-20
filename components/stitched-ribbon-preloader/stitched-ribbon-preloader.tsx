@@ -217,9 +217,12 @@ float height(float l, float cn){
   float rim = pow(abs(cn), 6.0) * -0.10;
   float swell = (fbm(vec2(l * 1.6, cn * 0.5 + 1.0)) - 0.5) * 1.3;
   float wave = sin(l * 3.4 + 2.6 * fbm(vec2(l * 1.1, 4.0))) * 0.2 * cn;
-  float cmask = smoothstep(0.5, 0.7, fbm(vec2(l * 1.5, 8.0)));
-  float crease = pow(abs(sin(l * 6.5 + fbm(vec2(l * 2.6, 2.0)) * 4.0)), 10.0) * 0.18 * cmask;
-  return rim + swell + wave - crease;
+  // soft cross-folds: broad ridges laid across the strip at a drifting slant, about one per letter
+  // height, with rounded crests (no sharp creases: those read as satin or paper)
+  float slant = 0.6 + 0.9 * (fbm(vec2(l * 0.7, 5.0)) - 0.5);
+  float fp = 0.5 + 0.5 * sin(l * 3.6 + cn * slant + 3.0 * fbm(vec2(l * 0.9, 4.0)));
+  float fold = fp * fp * (3.0 - 2.0 * fp) * 1.6;
+  return rim + swell + wave + fold;
 }
 
 // a full twist over the span: the strip narrows to an edge, shows its back, and turns back again.
@@ -305,6 +308,7 @@ void main(){
     float best = 1e9, bL = 0.0, br = 0.0, bS = 0.0, bE = 0.0, bTh = 0.0;
     vec2 bq = vec2(0.0), bt = vec2(1.0, 0.0), bt2 = vec2(1.0, 0.0);
     float upper = 1e9, second = 1e9;
+    vec2 qU = pw + vec2(1.0, 0.0);
     for (int j = 0; j < 6; j++){
       vec4 bb = uBox[j];
       if (pw.x < bb.x || pw.y < bb.y || pw.x > bb.z || pw.y > bb.w) continue;
@@ -325,7 +329,7 @@ void main(){
       float r = uW * breath * roll * max(abs(cos(th)), 0.14);
       float sd = max(d - r, max(max(m.y - Lr, Lr - m.w), endCut(pw, m, Lr, Lp, ba / m.z)));
       bool same = abs(m.y - topS) < 1e-4;
-      if (!same || Lp > topL + LAYER){ if (Lp > topL) upper = min(upper, sd); continue; }
+      if (!same || Lp > topL + LAYER){ if (Lp > topL && sd < upper){ upper = sd; qU = q; } continue; }
       if (Lp < topL - LAYER) continue;
       if (sd < best){ second = best; bt2 = bt; best = sd; bL = Lp; br = r; bq = q; bt = ba / m.z; bS = m.y; bE = m.w; bTh = th; }
       else if (sd < second){ second = sd; bt2 = ba / m.z; }
@@ -361,7 +365,7 @@ void main(){
     float hc = height(l, clamp(cn + e / max(br, 1e-4), -1.0, 1.0));
     vec2 grad = vec2((hl - h0) / e, (hc - h0) / e) * 0.07;
     vec3 face = sign(ct + 1e-4) * vec3(nrmL * st, ct);
-    vec3 n = normalize(face + vec3(-btL * grad.x - nrmL * grad.y + nrmL * cn * 0.03, 0.0));
+    vec3 n = normalize(face + vec3(-btL * grad.x - nrmL * grad.y + nrmL * cn * (0.05 + 0.04 * sin(l * 1.7 + 1.0)), 0.0));
 
     // the rolled ends: where the strip is still wound up, it curves over like a bolt of cloth
     // measured from the straight cut line where there is one, so the roll is one clean cylinder
@@ -408,21 +412,39 @@ void main(){
     float stitch = max(seamSide * mix(0.45, dSide, dashFade), seamEnd * mix(0.45, dEnd, dashFade));
     // stitches are sewn in just behind the travelling end
     float sewn = 1.0 - smoothstep(uHead - 0.9, uHead - 0.25, l);
-    vec3 thread = vec3(0.6, 0.58, 0.56) * (0.92 + 0.16 * weave);
-    base = mix(base, thread, stitch * 0.62 * sewn * mix(0.55, 1.0, front));
+    // tone-on-tone: the stitch is the cloth's own colour, a few shades down
+    vec3 thread = base * vec3(0.78, 0.75, 0.72) * (0.94 + 0.12 * weave);
+    base = mix(base, thread, stitch * 0.55 * sewn * mix(0.55, 1.0, front));
+    // the hem rim: the turned edge at each cut end catches a little light
+    base *= 1.0 + 0.08 * smoothstep(0.95, 0.99, endN) * step(abs(cn), 0.94);
 
-    // a faint pearly sheen: the highlights drift between warm pink and cool blue along the strip
-    vec3 pearl = mix(vec3(1.04, 0.97, 0.99), vec3(0.96, 0.99, 1.05), vnoise(vec2(l * 1.8 + cn * 0.6, 3.0)));
+    // a faint pearly thin-film tint: pink where the cloth faces the light, blue as it tilts away,
+    // strongest at grazing angles (fold crests, twists, the roll), barely there on the flat
+    vec3 Hh = normalize(Ld + vec3(0.0, 0.0, 1.0));
+    float ndh = clamp(dot(n, Hh), 0.0, 1.0);
+    float graz = pow(1.0 - clamp(n.z, 0.0, 1.0), 1.2);
+    graz = max(graz, 0.35 * rh * step(xh, 1.0) * (1.0 - cylH));
+    float phase = clamp(0.5 + 2.2 * (n.x * 0.6 - n.y * 0.4) + 0.8 * (ndh - 0.9), 0.0, 1.0);
+    vec3 pink = vec3(1.0, 0.8, 0.9), blue = vec3(0.74, 0.85, 1.0);
+    vec3 pearl = mix(mix(pink, blue, phase), blue, clamp(graz * 1.6, 0.0, 0.7));
     float light = (0.58 + 0.56 * diff) * rollLum;
-    vec3 lit = base * light * mix(vec3(1.0), pearl, smoothstep(0.55, 1.0, diff));
-    lit += vec3(1.0, 0.98, 0.96) * spec * 0.07;
+    vec3 lit = base * light * (1.0 + (pearl - 1.0) * 0.14 * smoothstep(0.45, 1.0, diff));
+    lit += (pearl - 0.82) * 0.16 * clamp(graz * 2.5, 0.0, 1.0) * rollLum;
+    // broad highlights on the fold crests
+    lit += vec3(1.0, 0.98, 0.96) * spec * 0.09;
     lit *= 1.0 - 0.1 * pow(abs(cn), 6.0);
-    // the flat strip darkens where a roll is about to lie on it, and under any piece above it
+    // one shadow model, warm grey: the strip darkens where a roll is about to lie on it, and
+    // under any piece above it, soft, thrown away from the light and darkest at the contact
+    vec3 warm = vec3(0.86, 0.93, 1.0);
     float tailOn = step(-0.1, uTail);
-    lit *= 1.0 - 0.2 * smoothstep(0.9, 1.05, xh) * (1.0 - smoothstep(1.05, 1.7, xh));
-    lit *= 1.0 - 0.2 * smoothstep(0.9, 1.05, xt) * (1.0 - smoothstep(1.05, 1.7, xt)) * tailOn;
-    float shadow = exp(-max(upper, 0.0) * 42.0) * step(upper, 1e8);
-    lit *= 1.0 - 0.5 * shadow;
+    float rs = 0.2 * smoothstep(0.9, 1.05, xh) * (1.0 - smoothstep(1.05, 1.7, xh));
+    rs += 0.2 * smoothstep(0.9, 1.05, xt) * (1.0 - smoothstep(1.05, 1.7, xt)) * tailOn;
+    float sdo = upper + dot(normalize(pw - qU + 1e-6), normalize(Ld.xy)) * uW * 0.45;
+    float shade = 0.45 * exp(-max(sdo, 0.0) * 22.0) + 0.25 * exp(-max(upper, 0.0) * 110.0);
+    shade = min(shade * step(upper, 1e8) + rs, 0.62);
+    lit *= vec3(1.0) - shade * warm;
+    // a soft shoulder, so the brightest cloth never clips to flat white
+    lit = mix(lit, 0.8 + (1.0 - exp(-max(lit - 0.8, 0.0) / 0.17)) * 0.17, step(0.8, lit));
     // fine grain on the cloth only; the field stays true black
     lit += (hash(frag + fract(uTime) * 91.7) - 0.5) * 0.022;
     col = mix(col, lit, cover);
