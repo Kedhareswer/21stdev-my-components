@@ -38,6 +38,10 @@ assert.ok(src.includes('role="dialog"') && src.includes('aria-modal="true"'), "t
 assert.ok(src.includes('"Escape"'), "Escape closes the menu")
 assert.match(src, /footA\[i\] = 0\s+footB\[i\] = 1/, "footer strokes start whole, so the word never flashes off when the write ends")
 assert.match(src, /\.gr-label\{[^}]*text-shadow/, "mono labels carry a dark halo so they stay legible over pale clouds")
+assert.doesNotMatch(src, /\.clearRect\(0, 0, (W|sayW|p\.w|bw)\b/, "canvases clear in device pixels: a CSS-pixel clearRect at a fractional DPR leaves the last column uncleared")
+assert.match(src, /ctx\.clearRect\(0, 0, ctx\.canvas\.width, ctx\.canvas\.height\)/, "wipe() clears the whole backing store")
+assert.match(src, /uniform vec2 uTone/, "each plate bakes its own weather")
+assert.match(src, /\.gr-plate\{[^}]*overflow:hidden/, "the plate clips its taller, drifting ink")
 
 // Colours are fixed on the component's own root, never inherited from the host.
 const pal = src.match(/const PALETTE = \{([\s\S]*?)\}/)

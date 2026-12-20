@@ -9,6 +9,8 @@ export type GiltRuneProject = {
   title: string
   client: string
   kind: string
+  /** One line on what the project was. */
+  note?: string
   year: string
   href?: string
 }
@@ -35,11 +37,11 @@ const EMAIL = "kedhareswer.12110626@gmail.com"
 const LEDE =
   "I design and build interfaces that move: preloaders, heroes, footers and whole templates, each one drawn in code and published on 21st.dev."
 const STATEMENT =
-  "Every piece starts from one idea and carries it all the way down the page. The ink under these words, the gold that writes itself and the spark that follows your cursor are one material, so the page reads as one made thing instead of a stack of sections."
+  "I start every piece from one idea and carry it all the way down the page: a preloader that becomes the hero, a footer that writes its own name. Clients bring me products that already work, and leave with ones people remember."
 const PROJECTS: GiltRuneProject[] = [
-  { title: "Project 01", client: "Client 1", kind: "Interface components", year: "2026", href: "#gr-work" },
-  { title: "Project 02", client: "Client 2", kind: "Landing page and preloader", year: "2026", href: "#gr-work" },
-  { title: "Project 03", client: "Client 3", kind: "Portfolio template", year: "2025", href: "#gr-work" },
+  { title: "Project 01", client: "Client 1", kind: "Interface components", note: "A motion set for a product team's design system, each component one file that installs clean.", year: "2026", href: "#gr-work" },
+  { title: "Project 02", client: "Client 2", kind: "Landing page and preloader", note: "A launch page that opens on its own preloader and hands the logo straight into the hero.", year: "2026", href: "#gr-work" },
+  { title: "Project 03", client: "Client 3", kind: "Portfolio template", note: "A personal site where the name, the work and the footer share one drawn material.", year: "2025", href: "#gr-work" },
 ]
 
 /* --------------------------------------------------------------- timeline */
@@ -243,6 +245,13 @@ const inscribe = (ctx: CanvasRenderingContext2D, strokes: Stroke[], seg: (i: num
   return spark
 }
 
+/** Clears in device pixels: a CSS-pixel clearRect at a fractional DPR leaves the last column uncleared. */
+const wipe = (ctx: CanvasRenderingContext2D, s: number) => {
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
+  ctx.setTransform(s, 0, 0, s, 0, 0)
+}
+
 const drawSpark = (ctx: CanvasRenderingContext2D, sp: Spark, r: number) => {
   const g = ctx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, r)
   g.addColorStop(0, "rgba(255,244,214," + (0.95 * sp.a).toFixed(3) + ")")
@@ -331,6 +340,14 @@ const pnoise = (x: number, y: number, px: number, py: number) => {
   return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v
 }
 const TILE = 512
+/** Plate ink is baked this much taller than the plate, so it can drift behind the gold as the plate scrolls. */
+const PLATE_OVER = 1.16
+/** Each plate's weather: [oxblood, bone]. Smoke and blood, ash and bone, embers in the dark. */
+const PLATE_TONES: [number, number][] = [
+  [1.3, 0.5],
+  [0.3, 1.15],
+  [0.75, 0.22],
+]
 let wearTile = null as HTMLCanvasElement | null
 /** One seamless tile, baked once: its opaque pixels are what gets knocked out of the gold. */
 const getWear = () => {
@@ -376,7 +393,7 @@ const wearOut = (ctx: CanvasRenderingContext2D, w: number, h: number, scale = 1)
 
 const VERT = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}"
 const FRAG = `precision highp float;
-uniform vec2 uRes;uniform float uT,uVis,uProg,uCalm,uDrift,uSeed;uniform vec3 uSpark;uniform vec4 uPool;
+uniform vec2 uRes;uniform float uT,uVis,uProg,uCalm,uDrift,uSeed;uniform vec3 uSpark;uniform vec4 uPool;uniform vec2 uTone;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+vec2(17.1,9.7);a*=.5;}return s;}
@@ -390,8 +407,8 @@ void main(){
   float br=smoothstep(.6,.0,length((uv-vec2(1.,1.))*vec2(asp*.8,1.)));
   float bias=max(bl,br*.9);
   float dens=f*1.25+bias*.6-.34;
-  float bone=smoothstep(.5,.86,dens)*(.12+.88*uProg);
-  float blood=smoothstep(.4,.72,fbm(p*1.1+w*2.+9.)+bias*.3)*(.3+.7*uProg)*(1.-bone*.7);
+  float bone=min(1.,smoothstep(.5,.86,dens)*(.12+.88*uProg)*uTone.y);
+  float blood=smoothstep(.4,.72,fbm(p*1.1+w*2.+9.)+bias*.3)*(.3+.7*uProg)*(1.-bone*.7)*uTone.x;
   vec3 black=vec3(.028,.024,.027),boneC=vec3(.86,.8,.79),bloodC=vec3(.37,.07,.09),ash=vec3(.13,.13,.14);
   vec3 c=mix(black,ash*(.5+f),smoothstep(.3,.7,f)*.6);
   c=mix(c,bloodC,blood*.85);
@@ -407,7 +424,7 @@ void main(){
 }`
 
 type Ink = { gl: WebGLRenderingContext; loc: Record<string, WebGLUniformLocation | null> }
-type InkFrame = { w: number; h: number; t: number; vis: number; prog: number; calm: number; drift: number; seed: number; spark: [number, number, number]; pool: [number, number, number, number] }
+type InkFrame = { w: number; h: number; t: number; vis: number; prog: number; calm: number; drift: number; seed: number; spark: [number, number, number]; pool: [number, number, number, number]; tone: [number, number] }
 
 const makeInk = (cv: HTMLCanvasElement): Ink | null => {
   let gl = null as WebGLRenderingContext | null
@@ -440,7 +457,7 @@ const makeInk = (cv: HTMLCanvasElement): Ink | null => {
   gl.enableVertexAttribArray(a)
   gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0)
   const loc = {} as Record<string, WebGLUniformLocation | null>
-  for (const k of ["uRes", "uT", "uVis", "uProg", "uCalm", "uDrift", "uSeed", "uSpark", "uPool"]) loc[k] = gl.getUniformLocation(prog, k)
+  for (const k of ["uRes", "uT", "uVis", "uProg", "uCalm", "uDrift", "uSeed", "uSpark", "uPool", "uTone"]) loc[k] = gl.getUniformLocation(prog, k)
   return { gl, loc }
 }
 
@@ -456,6 +473,7 @@ const paintInk = (ink: Ink, f: InkFrame) => {
   gl.uniform1f(loc.uSeed, f.seed)
   gl.uniform3f(loc.uSpark, f.spark[0], f.spark[1], f.spark[2])
   gl.uniform4f(loc.uPool, f.pool[0], f.pool[1], f.pool[2], f.pool[3])
+  gl.uniform2f(loc.uTone, f.tone[0], f.tone[1])
   gl.drawArrays(gl.TRIANGLES, 0, 3)
 }
 
@@ -501,14 +519,15 @@ const CSS = `
 .gr-lede{margin-left:50%;max-width:30em;padding-left:20px;color:var(--color-foreground)}
 
 .gr-about,.gr-work,.gr-foot{position:relative;z-index:1;scroll-margin-top:64px}
-.gr-about{padding:clamp(120px,22vh,240px) var(--g)}
+.gr-about{padding:clamp(120px,22vh,240px) var(--g) clamp(64px,12vh,140px)}
 .gr-say{max-width:24em;margin:0 auto;font-size:clamp(26px,3.3cqw,46px);line-height:1.56;color:rgb(138,130,126)}
 
 .gr-work{display:grid;gap:clamp(80px,15vh,170px);padding:clamp(40px,8vh,96px) var(--g) clamp(48px,8vh,96px)}
 .gr-row{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,4.4cqw,72px);align-items:end}
 .gr-row:nth-child(even){grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
 .gr-row:nth-child(even) .gr-plate{order:2}
-.gr-plate{position:relative;display:block;aspect-ratio:16/10;background:#0b090a}
+.gr-plate{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;background:#0b090a}
+.gr-plate canvas.gr-plate-ink{top:-8%;height:116%}
 .gr-plate::after{content:"";position:absolute;inset:0;border:1px solid var(--color-border);pointer-events:none;transition:border-color .45s ease}
 .gr-row.gr-hot .gr-plate::after{border-color:rgba(240,217,164,.6)}
 .gr-meta{display:grid;gap:16px;padding-bottom:2px}
@@ -516,6 +535,7 @@ const CSS = `
 .gr-meta .gr-label{color:var(--color-muted-foreground);transition:color .45s ease}
 .gr-row.gr-hot .gr-meta .gr-label{color:var(--color-primary)}
 .gr-kind{font-size:clamp(26px,3.3cqw,46px);line-height:1.18;color:var(--color-foreground)}
+.gr-note{max-width:26em;color:var(--color-muted-foreground)}
 
 .gr-foot{padding:clamp(80px,12vh,140px) var(--g) 0}
 .gr-close{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px;align-items:end}
@@ -685,6 +705,10 @@ export default function GiltRuneTemplate({
       mode: number
       seen: boolean
       hot: boolean
+      px: number
+      pon: boolean
+      glow: number
+      sheen: number
     }
     const plates = [] as Plate[]
     ;(Array.from(root.querySelectorAll(".gr-plate")) as HTMLAnchorElement[]).forEach((a, i) => {
@@ -694,7 +718,7 @@ export default function GiltRuneTemplate({
       const row = a.closest(".gr-row") as HTMLElement | null
       if (!bake || !cv || !ctx || !row) return
       const text = (projects[i]?.title ?? "").toUpperCase()
-      plates.push({ a, row, bake, cv, ctx, text, marks: buildSchedule(layoutWord(text, 1, 0, 0).map((s) => s.len)), strokes: [], u: 0, w: 0, h: 0, bakedW: 0, write: 0, mode: 0, seen: false, hot: false })
+      plates.push({ a, row, bake, cv, ctx, text, marks: buildSchedule(layoutWord(text, 1, 0, 0).map((s) => s.len)), strokes: [], u: 0, w: 0, h: 0, bakedW: 0, write: 0, mode: 0, seen: false, hot: false, px: 0, pon: false, glow: 0, sheen: 0.3 })
     })
 
     // ---- layout (offsets, not rects: the copy may still be rising)
@@ -739,7 +763,7 @@ export default function GiltRuneTemplate({
       need.forEach((p) => {
         const s = Math.min(dpr, 1.5)
         const w = Math.max(2, Math.round(p.w * s))
-        const h = Math.max(2, Math.round(p.h * s))
+        const h = Math.max(2, Math.round(p.h * PLATE_OVER * s))
         p.bake.width = w
         p.bake.height = h
         const c = p.bake.getContext("2d")
@@ -748,7 +772,7 @@ export default function GiltRuneTemplate({
         if (ink2) {
           off.width = w
           off.height = h
-          paintInk(ink2, { w, h, t: 3 + i * 4.7, vis: 1, prog: [0.95, 0.55, 0.8][i % 3], calm: 0, drift: 0, seed: 1.3 + i * 2.71, spark: [0.5, 0.5, 0], pool: [0.5, 0.5, 0.46, 0.34] })
+          paintInk(ink2, { w, h, t: 3 + i * 4.7, vis: 1, prog: [0.95, 0.7, 0.85][i % 3], calm: 0, drift: 0, seed: 1.3 + i * 2.71, spark: [0.5, 0.5, 0], pool: [0.5, 0.5, 0.46, 0.34 / PLATE_OVER], tone: PLATE_TONES[i % 3] })
           c.drawImage(off, 0, 0)
         } else {
           c.fillStyle = "#0b090a"
@@ -895,8 +919,16 @@ export default function GiltRuneTemplate({
       }
       const off = () => {
         p.hot = false
+        p.pon = false
         p.row.classList.remove("gr-hot")
       }
+      const move = (e: PointerEvent) => {
+        if (e.pointerType === "touch") return
+        const r = p.a.getBoundingClientRect()
+        p.px = e.clientX - r.left
+        p.pon = true
+      }
+      p.a.addEventListener("pointermove", move)
       p.a.addEventListener("pointerenter", on)
       p.a.addEventListener("focus", on)
       p.a.addEventListener("pointerleave", off)
@@ -906,13 +938,13 @@ export default function GiltRuneTemplate({
         p.a.removeEventListener("focus", on)
         p.a.removeEventListener("pointerleave", off)
         p.a.removeEventListener("blur", off)
+        p.a.removeEventListener("pointermove", move)
       })
     })
 
     // ---- drawing
     const drawHero = (t: number, m: number) => {
-      hctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      hctx.clearRect(0, 0, W, H)
+      wipe(hctx, dpr)
       const u = u0 + (u1 - u0) * m
       const cy = cy0 + (cy1 - cy0) * m
       const left = cx0 - (wW * u) / 2
@@ -941,8 +973,7 @@ export default function GiltRuneTemplate({
     }
 
     const drawSay = () => {
-      sctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      sctx.clearRect(0, 0, sayW, sayH)
+      wipe(sctx, dpr)
       const total = lines.reduce((a, l) => a + (l.x1 - l.x0), 0)
       let d = sayP * total
       let sp = null as Spark | null
@@ -950,7 +981,10 @@ export default function GiltRuneTemplate({
         const len = l.x1 - l.x0
         const run = Math.min(len, Math.max(0, d))
         d -= len
+        // a finished line's rule steps back; the one being written stays bright
+        sctx.globalAlpha = run >= len - 0.5 ? 0.42 : 1
         if (run > 0.5) drawRule(sctx, l.x0, l.x0 + run, l.y + 2, l.x0, sayFs * 0.9, 1.5, Math.min(0.08, 24 / Math.max(run, 1)))
+        sctx.globalAlpha = 1
         const tip = l.x0 + run
         if (run > 0.5 && run < len - 0.5) sp = { x: tip, y: l.y + 2, a: 1 }
         for (const w of l.words) {
@@ -969,16 +1003,27 @@ export default function GiltRuneTemplate({
 
     const drawPlate = (p: Plate) => {
       const c = p.ctx
-      c.setTransform(dpr, 0, 0, dpr, 0, 0)
-      c.clearRect(0, 0, p.w, p.h)
+      wipe(c, dpr)
       const rp = smooth(p.write * 2.4)
       const cy = p.h * 0.5
       drawRule(c, p.w * 0.06 + (p.w * 0.44) * (1 - rp), p.w * 0.94 - (p.w * 0.44) * (1 - rp), cy, p.w / 2, p.u, Math.max(1.2, p.u * 0.03), 0.16)
       const lw = clamp01((p.write - 0.12) / 0.88)
       const pw = wordUnits(p.text)
       const left = p.w / 2 - (pw * p.u) / 2
-      const sp = inscribe(c, p.strokes, (i) => [0, strokeAt(lw, p.marks[i][0], p.marks[i][1])], Math.max(2, p.u * 0.07), goldGradient(c, left, left + pw * p.u, sheen), p.mode !== 0)
+      const sp = inscribe(c, p.strokes, (i) => [0, strokeAt(lw, p.marks[i][0], p.marks[i][1])], Math.max(2, p.u * 0.07), goldGradient(c, left, left + pw * p.u, p.sheen), p.mode !== 0)
       wearOut(c, p.w, p.h, p.u / 140)
+      if (p.glow > 0.004) {
+        // the light rides along the inscription's line, under the gold, wherever the pointer is
+        const gx = left + p.sheen * pw * p.u
+        const lamp = c.createRadialGradient(gx, p.h * 0.5, 0, gx, p.h * 0.5, p.h * 0.62)
+        lamp.addColorStop(0, "rgba(255,196,128," + (0.28 * p.glow).toFixed(3) + ")")
+        lamp.addColorStop(0.45, "rgba(200,120,70," + (0.07 * p.glow).toFixed(3) + ")")
+        lamp.addColorStop(1, "rgba(200,120,70,0)")
+        c.globalCompositeOperation = "destination-over"
+        c.fillStyle = lamp
+        c.fillRect(0, 0, p.w, p.h)
+        c.globalCompositeOperation = "source-over"
+      }
       if (sp) {
         const glow = c.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, p.h * 0.6)
         glow.addColorStop(0, "rgba(255,190,120," + (0.16 * sp.a).toFixed(3) + ")")
@@ -993,8 +1038,7 @@ export default function GiltRuneTemplate({
     }
 
     const drawBig = (dt: number, now: number) => {
-      bctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      bctx.clearRect(0, 0, bw, bh)
+      wipe(bctx, dpr)
       if (fp.until && now > fp.until) {
         fp.on = false
         fp.until = 0
@@ -1133,6 +1177,16 @@ export default function GiltRuneTemplate({
           p.write = Math.max(0, p.write - dt / 0.6)
           if (p.write <= 0) p.mode = 1
         }
+        const pw = wordUnits(p.text) * p.u
+        const lit = p.pon && p.mode === 0
+        const aim = lit ? (p.px - (p.w - pw) / 2) / Math.max(1, pw) : sheen
+        p.sheen = Math.abs(aim - p.sheen) > 0.9 && !lit ? aim : damp(p.sheen, aim, dt, lit ? 0.18 : 0.35)
+        p.glow = damp(p.glow, lit && !reduce ? 1 : 0, dt, 0.3)
+        if (vis && !reduce) {
+          // the ink sits deeper than the gold: it drifts against the scroll
+          const off = clamp01((r.top + r.height / 2) / vh) * 2 - 1
+          setStyle(p.bake, "transform:translate3d(0," + (off * p.h * 0.07).toFixed(1) + "px,0)")
+        }
         if (vis && onScreen) {
           const sp = drawPlate(p)
           if (sp) plateSpark = { sp, r }
@@ -1194,6 +1248,7 @@ export default function GiltRuneTemplate({
             seed: 0,
             spark: [spark.x, spark.y, spark.a],
             pool,
+            tone: [1, 1],
           })
         } else paintFlat()
       }
@@ -1323,6 +1378,7 @@ export default function GiltRuneTemplate({
               </a>
               <div className="gr-meta">
                 <p className="gr-kind">{p.kind}</p>
+                {p.note ? <p className="gr-note">{p.note}</p> : null}
                 <p className="gr-label gr-by">
                   <span>{p.client}</span>
                   <span>{p.year}</span>
