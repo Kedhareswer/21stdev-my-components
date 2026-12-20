@@ -55,6 +55,10 @@ Demos import the path an installer ends up with. That one import is resolved dif
 - Guard Tailwind Preflight: `img { max-width: 100% }` collapses absolutely-positioned images — set `maxWidth: "none"` explicitly. Give animated media explicit `width`/`height`.
 - Honour `prefers-reduced-motion` (`motion-reduce:*`).
 
+## Drawn stills and material studies
+
+When a piece needs an illustration, cover or a cloth, paper or ink texture drawn in code, use the `code2image-master` skill (`~/.claude/skills/code2image-master`, invoke it with the Skill tool). It outputs images only: port its shading ideas into the component's shader or CSS, never copy its numpy renderer in, and keep anything that animates or reacts to the pointer in raw WebGL/CSS. Give it a measured brief and compare side by side with the reference at the same height. Details and the verdict from the first test are in the `kedhar-component-craft` skill (`references/feedback-log.md`, 2026-12-20).
+
 ## Tests
 
 `tests/*.test.mjs` are node-native, dependency-free, and mostly **source assertions** — they read the `.tsx` as text and assert the install-safety rules above (see [tests/hover-expand-gallery.test.mjs](tests/hover-expand-gallery.test.mjs)). Logic that needs real execution is marked with `// #region` … `// #endregion` in the component and lifted out by the test ([tests/score-zero.test.mjs](tests/score-zero.test.mjs)), so the published component stays one file. Follow that pattern rather than extracting a module.
