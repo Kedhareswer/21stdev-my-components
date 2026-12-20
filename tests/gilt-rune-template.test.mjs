@@ -36,6 +36,8 @@ assert.ok(src.includes('getContext("webgl"'), "WebGL ink")
 assert.ok(src.includes('aria-busy'), "the root reports the intro as busy")
 assert.ok(src.includes('role="dialog"') && src.includes('aria-modal="true"'), "the phone menu is a modal dialog")
 assert.ok(src.includes('"Escape"'), "Escape closes the menu")
+assert.match(src, /footA\[i\] = 0\s+footB\[i\] = 1/, "footer strokes start whole, so the word never flashes off when the write ends")
+assert.match(src, /\.gr-label\{[^}]*text-shadow/, "mono labels carry a dark halo so they stay legible over pale clouds")
 
 // Colours are fixed on the component's own root, never inherited from the host.
 const pal = src.match(/const PALETTE = \{([\s\S]*?)\}/)

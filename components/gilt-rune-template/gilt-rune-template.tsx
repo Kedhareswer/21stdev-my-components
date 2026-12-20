@@ -471,11 +471,11 @@ const CSS = `
 .gr-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .gr-inkwrap{position:sticky;top:0;height:100vh;margin-bottom:-100vh;z-index:0;pointer-events:none}
 .gr-root canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;max-width:none}
-.gr-label{font-family:var(--gr-mono);font-size:12px;line-height:1.4;letter-spacing:.28em;text-transform:uppercase}
+.gr-label{font-family:var(--gr-mono);font-size:12px;line-height:1.4;letter-spacing:.28em;text-transform:uppercase;text-shadow:0 0 3px rgba(7,6,7,.9),0 0 10px rgba(7,6,7,.85),0 0 18px rgba(7,6,7,.6)}
 
 .gr-nav{position:sticky;top:0;z-index:30;height:64px;margin-bottom:-64px}
 .gr-nav-in{position:relative;height:100%;display:flex;align-items:center;gap:30px;padding:0 var(--g);border-bottom:1px solid transparent;transition:background-color .5s ease,border-color .5s ease}
-.gr-nav-in::before{content:"";position:absolute;left:0;right:0;top:0;height:120px;background:linear-gradient(rgba(7,6,7,.82),rgba(7,6,7,.5) 45%,rgba(7,6,7,0));pointer-events:none;z-index:-1;transition:opacity .5s ease}
+.gr-nav-in::before{content:"";position:absolute;left:0;right:0;top:0;height:120px;background:linear-gradient(rgba(7,6,7,.9),rgba(7,6,7,.6) 50%,rgba(7,6,7,0));pointer-events:none;z-index:-1;transition:opacity .5s ease}
 .gr-solid .gr-nav-in::before{opacity:0}
 .gr-solid .gr-nav-in{background:#080708;border-color:var(--color-border)}
 .gr-logo{display:flex;align-items:center;gap:14px;color:var(--color-foreground);white-space:nowrap}
@@ -485,7 +485,7 @@ const CSS = `
 .gr-links a{padding:10px 0;color:var(--color-muted-foreground);transition:color .35s ease}
 .gr-links a:hover,.gr-links a[aria-current]{color:var(--color-foreground)}
 .gr-mark{position:absolute;left:0;bottom:2px;width:10px;height:1px;background:var(--color-primary);opacity:0;transform-origin:0 0;transition:transform .55s var(--gr-ease),width .55s var(--gr-ease),opacity .35s ease}
-.gr-cta{display:inline-flex;align-items:center;height:40px;padding:0 15px 0 18px;border-radius:2px;background:var(--color-primary);color:#140f0a;white-space:nowrap;transition:background-color .35s ease}
+.gr-cta{display:inline-flex;align-items:center;height:40px;padding:0 15px 0 18px;border-radius:2px;background:var(--color-primary);color:#140f0a;text-shadow:none;white-space:nowrap;transition:background-color .35s ease}
 .gr-cta:hover{background:#e3c78f}
 .gr-menu-btn{display:none;align-items:center;height:40px;padding:0 4px;color:var(--color-foreground)}
 .gr-menu{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;padding:0 var(--g) 40px;background:#070607;opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s linear .4s}
@@ -557,7 +557,7 @@ const CSS = `
 const PALETTE = {
   "--color-background": "#070607",
   "--color-foreground": "#e3d8d3",
-  "--color-muted-foreground": "#a1978f",
+  "--color-muted-foreground": "#bcb2aa",
   "--color-border": "rgba(207,169,107,0.3)",
   "--color-primary": "#cfa96b",
 } as React.CSSProperties
@@ -1004,8 +1004,9 @@ export default function GiltRuneTemplate({
       const strokes = bigStrokes
       strokes.forEach((s, i) => {
         if (footA[i] === undefined) {
+          // a stroke starts whole: the hand-off from writing to burning must not flash the word off
           footA[i] = 0
-          footB[i] = 0
+          footB[i] = 1
         }
       })
       const writing = footWrite < 1
