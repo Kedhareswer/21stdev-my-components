@@ -1,4 +1,5 @@
 import { execSync } from "node:child_process"
+import { existsSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { defineConfig } from "vite"
 import react from "@vitejs/plugin-react"
@@ -29,7 +30,7 @@ function updatedDates() {
     for (const line of git("log --format=%ct --name-only -- components").split("\n")) {
       if (/^\d+$/.test(line)) at = +line
       const slug = line.match(/^components\/([^/]+)\//)?.[1]
-      if (slug && !(slug in updated)) updated[slug] = at
+      if (slug && !(slug in updated) && existsSync(root + "/components/" + slug)) updated[slug] = at
     }
   } catch {}
   return updated
