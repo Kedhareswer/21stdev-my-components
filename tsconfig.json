@@ -28,10 +28,8 @@
       "@/components/ui/point-bust-template": ["./components/point-bust-template/point-bust-template.tsx"],
       "@/components/ui/tessel-desk-template": ["./components/tessel-desk-template/tessel-desk-template.tsx"],
       "@/components/ui/switchboard-folio-template": ["./components/switchboard-folio-template/switchboard-folio-template.tsx"],
-      "@/components/ui/peelback-folio-template": ["./components/peelback-folio-template/peelback-folio-template.tsx"],
       "@/components/ui/afterimage-folio-template": ["./components/afterimage-folio-template/afterimage-folio-template.tsx"],
       "@/components/ui/bubble-wire-news-template": ["./components/bubble-wire-news-template/bubble-wire-news-template.tsx"],
-      "@/components/ui/beamwell-saas-template": ["./components/beamwell-saas-template/beamwell-saas-template.tsx"],
       "@/components/ui/vale-waitlist-footer": ["./components/vale-waitlist-footer/vale-waitlist-footer.tsx"],
       "@/components/ui/tessera-vista-hero": ["./components/tessera-vista-hero/tessera-vista-hero.tsx"],
       "@/components/ui/shutter-roll-template": ["./components/shutter-roll-template/shutter-roll-template.tsx"],
@@ -368,10 +366,7 @@
       "@/components/ui/reading-morph-card": ["./components/reading-morph-card/reading-morph-card.tsx"],
       "@/components/ui/tuck-pile-footer": ["./components/tuck-pile-footer/tuck-pile-footer.tsx"],
       "@/components/ui/gust-signpost-hero": ["./components/gust-signpost-hero/gust-signpost-hero.tsx"],
-      "@/components/ui/sky-doodle-footer": ["./components/sky-doodle-footer/sky-doodle-footer.tsx"],
-      "@/components/ui/phone-case-bloom": ["./components/phone-case-bloom/phone-case-bloom.tsx"],
       "@/components/ui/waypoint-onboarding": ["./components/waypoint-onboarding/waypoint-onboarding.tsx"],
-      "@/components/ui/trick-ticket-flip": ["./components/trick-ticket-flip/trick-ticket-flip.tsx"],
       "@/components/ui/pop-burst-crt-hero": ["./components/pop-burst-crt-hero/pop-burst-crt-hero.tsx"]
     }
   },

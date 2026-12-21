@@ -68,8 +68,6 @@
     { "slug": "point-bust-template" },
     { "slug": "tessel-desk-template" },
     { "slug": "switchboard-folio-template" },
-    { "slug": "peelback-folio-template" },
-    { "slug": "beamwell-saas-template" },
     { "slug": "bubble-wire-news-template" },
     { "slug": "redline-review-template" },
     { "slug": "afterimage-folio-template", "cover": "media/afterimage-folio-template/template-cover.jpg" },
