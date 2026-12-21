@@ -24,7 +24,7 @@
 
 The authoring repo behind my [21st.dev profile](https://21st.dev/@kedhareswer). If a piece is live there, its source is here. If it isn't here, it isn't public.
 
-**346 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 68 full-page templates. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
+**353 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 74 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
 
 This repo is the source and 21st.dev is the distribution channel. Every publish is a commit, so nothing gets hand-edited downstream and any version is one `git log` away.
 
@@ -45,18 +45,18 @@ This repo is the source and 21st.dev is the distribution channel. Every publish 
 
 | Category | Count |
 |---|---|
-| Templates & landing pages | 77 |
-| Preloaders & loaders | 34 |
-| Hero sections | 34 |
+| Templates & landing pages | 74 |
+| Preloaders & loaders | 38 |
+| Hero sections | 35 |
 | Navigation & headers | 9 |
-| Footers | 28 |
+| Footers | 30 |
 | Carousels & sliders | 32 |
 | Galleries & showcases | 15 |
 | Scroll & reveal effects | 19 |
 | Buttons, forms & micro-interactions | 28 |
-| Cards, lists & content sections | 34 |
-| Backgrounds, shaders & visual effects | 41 |
-| **Total** | **351** |
+| Cards, lists & content sections | 33 |
+| Backgrounds, shaders & visual effects | 40 |
+| **Total** | **353** |
 
 The full list, with a one-line description and links for every piece, is in [the catalog](#catalog) below.
 
@@ -157,7 +157,7 @@ The full authoring and publishing workflow is in [CONTRIBUTING.md](CONTRIBUTING.
 Every piece in the repo, grouped by what it's for. **Demo** opens the live preview, **Source** opens the folder, **Code** downloads a runnable template.
 
 <details>
-<summary><b>Templates & landing pages</b> — 87</summary>
+<summary><b>Templates & landing pages</b> — 74</summary>
 
 Full pages: studio and agency sites, SaaS and AI-agent landings, portfolios, résumés, restaurants, product launches. Templates with a **Code** link download as a runnable Vite + React + Tailwind project.
 
@@ -186,6 +186,7 @@ Full pages: studio and agency sites, SaaS and AI-agent landings, portfolios, ré
 | **Folder Tab Portfolio Template** | A complete designer portfolio built from file folders: saturated blue, green, orange and pale-yellow tabs, frosted glass bodies, a wide monoline… | [Demo](https://kedhar-components.pages.dev/#folder-tab-portfolio-template) · [Source](components/folder-tab-portfolio-template) · [Code](https://kedhar-components.pages.dev/source/folder-tab-portfolio-template.zip) |
 | **Fresco Interview Template** | A long-read interview set inside a painted Baroque ceiling: an editorial series page for founder stories, creator spotlights, artist profiles or… | [Demo](https://kedhar-components.pages.dev/#fresco-interview-template) · [Source](components/fresco-interview-template) · [Code](https://kedhar-components.pages.dev/source/fresco-interview-template.zip) |
 | **Fuelplate Recipes Template** | A full landing page for a meal-planning app for athletes. | [Demo](https://kedhar-components.pages.dev/#fuelplate-recipes-template) · [Source](components/fuelplate-recipes-template) · [Code](https://kedhar-components.pages.dev/source/fuelplate-recipes-template.zip) |
+| **Gilt Rune Template** | A one-page portfolio that opens on the gilt rune preloader and hands off into the hero, the work and a closing inscription. | [Demo](https://kedhar-components.pages.dev/#gilt-rune-template) · [Source](components/gilt-rune-template) |
 | **Hairline Bento Portfolio** | A whole link-in-bio portfolio on one sheet. | [Demo](https://kedhar-components.pages.dev/#hairline-bento-portfolio) · [Source](components/hairline-bento-portfolio) |
 | **Halyard Copilot Landing** | A complete landing page for an AI sales copilot, in one component. | [Demo](https://kedhar-components.pages.dev/#halyard-copilot-landing) · [Source](components/halyard-copilot-landing) · [Code](https://kedhar-components.pages.dev/source/halyard-copilot-landing.zip) |
 | **Hitch Cargo Landing** | A complete landing page for a modular electric cargo bike, laid out like a parts catalogue on charcoal sheets. | [Demo](https://kedhar-components.pages.dev/#hitch-cargo-landing) · [Source](components/hitch-cargo-landing) · [Code](https://kedhar-components.pages.dev/source/hitch-cargo-landing.zip) |
@@ -240,12 +241,13 @@ Full pages: studio and agency sites, SaaS and AI-agent landings, portfolios, ré
 </details>
 
 <details>
-<summary><b>Preloaders & loaders</b> — 34</summary>
+<summary><b>Preloaders & loaders</b> — 38</summary>
 
 Intro screens and loading states that hand off cleanly to the page underneath.
 
 | Component | What it is | Links |
 |---|---|---|
+| **Airbrush Bleed Preloader** | A looping preloader where pink letters are sprayed on in live WebGL ink, drip and soak away. | [Demo](https://kedhar-components.pages.dev/#airbrush-bleed-preloader) · [Source](components/airbrush-bleed-preloader) |
 | **Amour Sunrise Preloader** | A loading gate styled like a mid-century poster. | [Demo](https://kedhar-components.pages.dev/#amour-sunrise-preloader) · [Source](components/amour-sunrise-preloader) |
 | **Animator Title Preloader** | A loading screen for an animator's portfolio, staged as the title card of a short film. | [Demo](https://kedhar-components.pages.dev/#animator-title-preloader) · [Source](components/animator-title-preloader) |
 | **Bracket Lock Logo Preloader** | A logo reveal that turns an app window into a scan-frame mark. | [Demo](https://kedhar-components.pages.dev/#bracket-lock-logo-preloader) · [Source](components/bracket-lock-logo-preloader) |
@@ -256,10 +258,12 @@ Intro screens and loading states that hand off cleanly to the page underneath.
 | **Dragon Seal Preloader** | A film title card that loads, then stays on as the landing screen. | [Demo](https://kedhar-components.pages.dev/#dragon-seal-preloader) · [Source](components/dragon-seal-preloader) |
 | **Ember Petal Preloader** | A loading gate that is a sunlit garden growing itself. | [Demo](https://kedhar-components.pages.dev/#ember-petal-preloader) · [Source](components/ember-petal-preloader) |
 | **Gilded Lotus Preloader** | A loading gate painted on blush linen, for a portfolio that wants to open quietly. | [Demo](https://kedhar-components.pages.dev/#gilded-lotus-preloader) · [Source](components/gilded-lotus-preloader) |
+| **Gilt Rune Preloader** | A looping preloader on live WebGL ink where a gold spark inscribes the name in rune lettering. | [Demo](https://kedhar-components.pages.dev/#gilt-rune-preloader) · [Source](components/gilt-rune-preloader) |
 | **Guideline Fan Preloader** | A print-layout preloader in four scenes, cut like a title reel, and looping. | [Demo](https://kedhar-components.pages.dev/#guideline-fan-preloader) · [Source](components/guideline-fan-preloader) |
 | **Lissajous Orbit Loader** | A loader where glowing comets trace parametric figures inside a night-glass orb. | [Demo](https://kedhar-components.pages.dev/#lissajous-orbit-loader) · [Source](components/lissajous-orbit-loader) |
 | **Mono Contrast Preloader** | A crushed black-and-white luminance grade at 2.2x contrast, over soft archival footage whose 480p grain the treatment reads as film rather than as… | [Demo](https://kedhar-components.pages.dev/#mono-contrast-preloader) · [Source](components/mono-contrast-preloader) |
 | **Neon Katakana Preloader** | A cyberpunk title-card loading gate. | [Demo](https://kedhar-components.pages.dev/#neon-katakana-preloader) · [Source](components/neon-katakana-preloader) |
+| **Neon Smear Preloader** | A looping preloader that is only a number in light: a neon counter smeared sideways until it strikes at 100%. | [Demo](https://kedhar-components.pages.dev/#neon-smear-preloader) · [Source](components/neon-smear-preloader) |
 | **Old Masters Preloader** | A preloader staged like a classical diorama, for a portfolio that wants to open with some grandeur. | [Demo](https://kedhar-components.pages.dev/#old-masters-preloader) · [Source](components/old-masters-preloader) |
 | **Onyx Glyph Preloader** | A cinematic loading gate in sandblasted black metal. | [Demo](https://kedhar-components.pages.dev/#onyx-glyph-preloader) · [Source](components/onyx-glyph-preloader) |
 | **Peacock Train Preloader** | A loading screen painted in watercolour. | [Demo](https://kedhar-components.pages.dev/#peacock-train-preloader) · [Source](components/peacock-train-preloader) |
@@ -273,6 +277,7 @@ Intro screens and loading states that hand off cleanly to the page underneath.
 | **Slat Count Preloader** | A Swiss-poster loading gate built out of black slats on vermilion. | [Demo](https://kedhar-components.pages.dev/#slat-count-preloader) · [Source](components/slat-count-preloader) |
 | **Spotlight Swing Logo Preloader** | A pendant lamp swings across a dark room; whatever its beam lands on burns gold. | [Demo](https://kedhar-components.pages.dev/#spotlight-swing-logo-preloader) · [Source](components/spotlight-swing-logo-preloader) |
 | **Stardust Stage Preloader** | A cinematic loading gate in black-and-white stipple. | [Demo](https://kedhar-components.pages.dev/#stardust-stage-preloader) · [Source](components/stardust-stage-preloader) |
+| **Stitched Ribbon Preloader** | A looping preloader where strips of cream cloth unroll and twist to write the name on black. | [Demo](https://kedhar-components.pages.dev/#stitched-ribbon-preloader) · [Source](components/stitched-ribbon-preloader) |
 | **Stroke Interlock Logo Preloader** | Two outlined strokes swing in from opposite corners and lock into a monogram; the two-tone wordmark follows. | [Demo](https://kedhar-components.pages.dev/#stroke-interlock-logo-preloader) · [Source](components/stroke-interlock-logo-preloader) |
 | **Title Sequence Preloader** | A page gate cut like the opening titles of a design conference. | [Demo](https://kedhar-components.pages.dev/#title-sequence-preloader) · [Source](components/title-sequence-preloader) |
 | **Type Remix Preloader** | A loading gate for a designer's portfolio. | [Demo](https://kedhar-components.pages.dev/#type-remix-preloader) · [Source](components/type-remix-preloader) |
@@ -284,7 +289,7 @@ Intro screens and loading states that hand off cleanly to the page underneath.
 </details>
 
 <details>
-<summary><b>Hero sections</b> — 34</summary>
+<summary><b>Hero sections</b> — 35</summary>
 
 Above-the-fold openers. Most are full-bleed and take a `height` prop.
 
@@ -296,6 +301,7 @@ Above-the-fold openers. Most are full-bleed and take a `height` prop.
 | **Cloud Ledge Hero** | A full-viewport landing hero for an independent designer. | [Demo](https://kedhar-components.pages.dev/#cloud-ledge-hero) · [Source](components/cloud-ledge-hero) |
 | **Comeback Poster** | A full-bleed hero laid out like a printed gig poster. | [Demo](https://kedhar-components.pages.dev/#comeback-poster) · [Source](components/comeback-poster) |
 | **Cover Bleed Hero** | A magazine-cover hero for physical products. | [Demo](https://kedhar-components.pages.dev/#cover-bleed-hero) · [Source](components/cover-bleed-hero) |
+| **Event Horizon Hero** | A lensed black hole on dark water, with the name bent into an arc over the ring. | [Demo](https://kedhar-components.pages.dev/#event-horizon-hero) · [Source](components/event-horizon-hero) |
 | **Film Ridge Gallery Hero** | A dark gallery hero. | [Demo](https://kedhar-components.pages.dev/#film-ridge-gallery-hero) · [Source](components/film-ridge-gallery-hero) |
 | **Glass Headline Hero** | A hero section whose headline is thick refractive glass. | [Demo](https://kedhar-components.pages.dev/#glass-headline-hero) · [Source](components/glass-headline-hero) |
 | **Glyph Curtain Hero** | A travel hero where an illustrated roof hangs a curtain of script. | [Demo](https://kedhar-components.pages.dev/#glyph-curtain-hero) · [Source](components/glyph-curtain-hero) |
@@ -347,7 +353,7 @@ Navbars, mega headers, menus and dropdowns.
 </details>
 
 <details>
-<summary><b>Footers</b> — 28</summary>
+<summary><b>Footers</b> — 30</summary>
 
 Closing sections, from quiet link grids to full illustrated scenes.
 
@@ -362,16 +368,19 @@ Closing sections, from quiet link grids to full illustrated scenes.
 | **Fuzzy Gaze Footer** | A full-screen footer with one huge fuzzy creature rising from the bottom edge. | [Demo](https://kedhar-components.pages.dev/#fuzzy-gaze-footer) · [Source](components/fuzzy-gaze-footer) |
 | **Gilded Gaze Footer** | A closing poster for a site's last screen. | [Demo](https://kedhar-components.pages.dev/#gilded-gaze-footer) · [Source](components/gilded-gaze-footer) |
 | **Halftone Wordmark Footer** | A site footer whose wordmark is set enormous and cropped by the bottom edge, printed as a field of halftone dots. | [Demo](https://kedhar-components.pages.dev/#halftone-wordmark-footer) · [Source](components/halftone-wordmark-footer) |
+| **Jelly Glass Footer** | A black, film-grain footer with a giant wordmark lettered like cast jelly glass. | [Demo](https://kedhar-components.pages.dev/#jelly-glass-footer) · [Source](components/jelly-glass-footer) |
 | **Kiln Wordmark Footer** | A brick-red closing panel for a manufacturer with a sense of its own history. | [Demo](https://kedhar-components.pages.dev/#kiln-wordmark-footer) · [Source](components/kiln-wordmark-footer) |
 | **Marker Wordmark Footer** | A black closing footer with one bold idea: a huge hand-lettered, marker-weight wordmark ("kedhar / eswer") whose letters are tilted and shifted… | [Demo](https://kedhar-components.pages.dev/#marker-wordmark-footer) · [Source](components/marker-wordmark-footer) |
 | **Meadow Rise Footer** | A closing call-to-action and site footer set in soft green hills. | [Demo](https://kedhar-components.pages.dev/#meadow-rise-footer) · [Source](components/meadow-rise-footer) |
 | **Paper Plane Drawer Footer** | A site footer that is the front of a desk drawer. | [Demo](https://kedhar-components.pages.dev/#paper-plane-drawer-footer) · [Source](components/paper-plane-drawer-footer) |
+| **Pixel Park Footer** | A site footer over a snowy pixel park at night. | [Demo](https://kedhar-components.pages.dev/#pixel-park-footer) · [Source](components/pixel-park-footer) |
 | **Prism Silk Footer** | An airy site footer above a bolt of iridescent silk. | [Demo](https://kedhar-components.pages.dev/#prism-silk-footer) · [Source](components/prism-silk-footer) |
 | **Pushpin Tear Footer** | A site footer made as a torn poster. | [Demo](https://kedhar-components.pages.dev/#pushpin-tear-footer) · [Source](components/pushpin-tear-footer) |
 | **rally-wordmark-footer** | A full-screen footer with a giant monoline wordmark across its bottom half and a red ball resting in the hook of the first "l". | [Demo](https://kedhar-components.pages.dev/#rally-wordmark-footer) · [Source](components/rally-wordmark-footer) |
 | **Ridgeline Dither Footer** | A quiet site footer over a range of mountains printed in ordered dither. | [Demo](https://kedhar-components.pages.dev/#ridgeline-dither-footer) · [Source](components/ridgeline-dither-footer) |
 | **Shutter Glyph Footer** | A signal-orange closing section set in monospace caps, with the brand drawn across the full width in a geometric display alphabet. | [Demo](https://kedhar-components.pages.dev/#shutter-glyph-footer) · [Source](components/shutter-glyph-footer) |
 | **Signature Pen Footer** | A closing footer that signs off for you. | [Demo](https://kedhar-components.pages.dev/#signature-pen-footer) · [Source](components/signature-pen-footer) |
+| **Smoke Wind Footer** | A black footer whose giant wordmark is written in smoke that the pointer blows like wind. | [Demo](https://kedhar-components.pages.dev/#smoke-wind-footer) · [Source](components/smoke-wind-footer) |
 | **Starburst Thanks Footer** | A "thank you for your time" sign-off for the end of a portfolio, case study or deck. | [Demo](https://kedhar-components.pages.dev/#starburst-thanks-footer) · [Source](components/starburst-thanks-footer) |
 | **Sticker Slap Footer** | A loud, friendly studio footer. | [Demo](https://kedhar-components.pages.dev/#sticker-slap-footer) · [Source](components/sticker-slap-footer) |
 | **String Tie Footer** | A "thank you" footer built like a string-and-button envelope. | [Demo](https://kedhar-components.pages.dev/#string-tie-footer) · [Source](components/string-tie-footer) |
@@ -518,7 +527,7 @@ Small pieces with a lot of care in them: buttons, sign-up forms, checkout flows,
 </details>
 
 <details>
-<summary><b>Cards, lists & content sections</b> — 34</summary>
+<summary><b>Cards, lists & content sections</b> — 33</summary>
 
 Pricing, testimonials, FAQs, team rosters, 404 pages, charts and the rest of the page in between.
 
@@ -561,7 +570,7 @@ Pricing, testimonials, FAQs, team rosters, 404 pages, charts and the rest of the
 </details>
 
 <details>
-<summary><b>Backgrounds, shaders & visual effects</b> — 41</summary>
+<summary><b>Backgrounds, shaders & visual effects</b> — 40</summary>
 
 Full-bleed shaders, generative skies, WebGL objects and other things that mostly exist to be looked at.
 
