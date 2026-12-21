@@ -1,5 +1,5 @@
 import { execSync } from "node:child_process"
-import { existsSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { defineConfig } from "vite"
 import react from "@vitejs/plugin-react"
@@ -36,10 +36,33 @@ function updatedDates() {
   return updated
 }
 
+// slug -> its README catalog section ("Footers", "Hero sections", ...), so the
+// index can split templates from components and filter by kind. The README is
+// already the hand-kept grouping; a folder missing from it lands in "Other".
+function categories() {
+  const out: Record<string, string> = {}
+  try {
+    let section = ""
+    for (const line of readFileSync(root + "/README.md", "utf8").split("\n")) {
+      const head = line.match(/<summary><b>([^<]+)<\/b>/)
+      if (head) section = head[1].trim()
+      if (line.startsWith("</details>")) section = ""
+      const slug = line.match(/\]\(components\/([^)/]+)\)/)?.[1]
+      if (section && slug && !(slug in out)) out[slug] = section
+    }
+  } catch {}
+  return out
+}
+
 export default defineConfig({
   // The harness lives in dev/ so the repo root stays just components/ + library/.
   root: "dev",
-  define: { __UPDATED__: JSON.stringify(updatedDates()) },
+  define: {
+    __UPDATED__: JSON.stringify(updatedDates()),
+    __CATEGORIES__: JSON.stringify(categories()),
+    // each piece's public 21st.dev page; refresh with scripts/sync-21st-links.mjs
+    __LINKS21__: readFileSync(root + "/dev/21st-links.json", "utf8"),
+  },
   plugins: [
     react(),
     tailwindcss(),
