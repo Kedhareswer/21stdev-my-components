@@ -6,7 +6,8 @@ A footer signed in wool. When it scrolls into view a ball of yarn rolls in from 
 - **Any name.** Letters a to z; accents are dropped. The yarn's thickness follows the size of the letters. It is one unbroken line, so `t` has no bar and `i` and `j` have no dot.
 - **The small print waits** until the signature is finished, so the ball never rolls over it.
 - **Reduced motion:** the name is already written.
-- **No WebGL2:** the same signature as a flat line.
+- **No WebGL2:** the same twisted wool, shadows and ball, moving the same way, painted on 2D canvases. It also takes over if the browser drops WebGL and doesn't give it back.
+- **Fits short frames:** in a wide, low window the signature gets lower and a little wider, so the whole footer shows without scrolling.
 
 ```tsx
 import YarnSignatureFooter from "@/components/ui/yarn-signature-footer"
@@ -31,4 +32,4 @@ import YarnSignatureFooter from "@/components/ui/yarn-signature-footer"
 
 Colours follow a `.dark` class on any parent.
 
-React only, drawn with WebGL2. Fonts: Caprasimo and Figtree, from Google Fonts. Goes with Yarn Unwind Scroll.
+React only, drawn with WebGL2, or on 2D canvases without it. Fonts: Caprasimo and Figtree, from Google Fonts. Goes with Yarn Unwind Scroll.

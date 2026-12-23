@@ -7,7 +7,7 @@ A ball of wool rolls in, threads itself over and under the letters of the headli
 - **Laid yarn stays put.** Nothing wiggles, and the pointer doesn't move it.
 - **Any word, any headline.** The path is worked out from the real text boxes, with its own route on phones. The word is one unbroken line, so `t` has no bar and `i` and `j` have no dot.
 - **Reduced motion:** the whole length is already laid out, and there is no ball.
-- **No WebGL2:** the same path as a flat line behind the text.
+- **No WebGL2:** the same twisted wool, shadows and ball, moving the same way, painted on 2D canvases. It also takes over if the browser drops WebGL and doesn't give it back.
 - It draws only when something changes and only while on screen.
 
 ```tsx
@@ -32,4 +32,4 @@ import YarnUnwindScroll from "@/components/ui/yarn-unwind-scroll"
 
 Colours follow a `.dark` class on any parent. To change them, set `--yus-field`, `--yus-ink` and `--yus-on` in the component.
 
-React only, drawn with WebGL2. Fonts: Caprasimo and Figtree, from Google Fonts. Goes with Yarn Signature Footer.
+React only, drawn with WebGL2, or on 2D canvases without it. Fonts: Caprasimo and Figtree, from Google Fonts. Goes with Yarn Signature Footer.

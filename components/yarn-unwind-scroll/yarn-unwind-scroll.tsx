@@ -34,8 +34,8 @@ const CSS =
   ".yus-root{--yus-field:#f7c43c;--yus-ink:#2b1650;--yus-on:#fff6dc;position:relative;box-sizing:border-box;width:100%;overflow:clip;container-type:inline-size;background:var(--yus-field);color:var(--yus-ink);font-family:Figtree,ui-sans-serif,system-ui,sans-serif;font-weight:500;-webkit-font-smoothing:antialiased}" +
   ":where(.dark) .yus-root{--yus-field:#21113f;--yus-ink:#f7c43c;--yus-on:#21113f}" +
   ".yus-root :where(*){box-sizing:border-box}" +
-  ".yus-root canvas,.yus-root svg.yus-flat{position:absolute;left:0;top:0;max-width:none;pointer-events:none;z-index:2}" +
-  ".yus-root svg.yus-flat{width:100%;height:100%;z-index:0}" +
+  ".yus-root canvas,.yus-wool{position:absolute;left:0;top:0;max-width:none;pointer-events:none;z-index:2}" +
+  ".yus-wool{width:100%;height:100%}" +
   ".yus-sec{position:relative;z-index:1;padding:0 5cqw;height:var(--yus-h)}" +
   ".yus-hero{display:flex;flex-direction:column;justify-content:space-between;padding-top:calc(var(--yus-h)*.085);padding-bottom:calc(var(--yus-h)*.07)}" +
   ".yus-h1{margin:0;font-family:Caprasimo,Georgia,serif;font-weight:400;font-size:min(calc(var(--yus-w)*1cqw),calc(var(--yus-h)*.245));line-height:1;letter-spacing:-.012em;font-kerning:normal}" +
@@ -613,6 +613,682 @@ function hexToRgb(hex: string): [number, number, number] {
   return Number.isFinite(n) ? [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255] : [0.92, 0.2, 0.42]
 }
 
+// #region wool
+// The same wool without WebGL. Everything the shaders draw stands still except the loose end and the ball, so the strand
+// is painted once, piece by piece, into small tiles, and the ball's surface once into a map that the light turns over.
+const NOISE_TILE = (() => {
+  const t = new Float32Array(65536)
+  const fr = (x: number) => x - Math.floor(x)
+  for (let i = 0; i < 65536; i++) {
+    const x = fr((i & 255) * 123.34)
+    const y = fr((i >> 8) * 456.21)
+    const d = x * (x + 45.32) + y * (y + 45.32)
+    t[i] = fr((x + d) * (y + d))
+  }
+  return t
+})()
+function vn(x: number, y: number) {
+  const ix = Math.floor(x)
+  const iy = Math.floor(y)
+  const u = x - ix
+  const v = y - iy
+  const f = u * u * (3 - 2 * u)
+  const g = v * v * (3 - 2 * v)
+  const a = ix & 255
+  const b = (ix + 1) & 255
+  const c = (iy & 255) << 8
+  const d = ((iy + 1) & 255) << 8
+  const p = NOISE_TILE[c | a]
+  const q = NOISE_TILE[d | a]
+  const top = p + (NOISE_TILE[c | b] - p) * f
+  return top + (q + (NOISE_TILE[d | b] - q) * f - top) * g
+}
+function ease(a: number, b: number, x: number) {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)))
+  return t * t * (3 - 2 * t)
+}
+function fuzz(u: number, d: number, k: number) {
+  const bend = (vn(u * 1.7, k) - 0.5) * 3.2 + (vn(u * 5, k + 9) - 0.5) * 1.1
+  const a = 1 - Math.abs(vn(u * 9 + d * bend * 2.4, k + 3 + d * 0.6) * 2 - 1)
+  const b = 1 - Math.abs(vn(u * 15 - d * bend * 3.6, k + 31 - d * 0.8) * 2 - 1)
+  const len = 0.35 + 0.65 * vn(u * 3.3, k + 60)
+  return (ease(0.86, 1, a) * 0.6 + ease(0.88, 1, b) * 0.5 + 0.3 * (1 - d)) * (1 - ease(len * 0.25, len, d))
+}
+function fibre(v: number, ply: number, S: number) {
+  return vn(v * 8 + ply * 17, S * 2.2 + v * 2.2) * 0.45 + vn(v * 19 + ply * 7, S * 5 + v * 4) * 0.35 + vn(v * 41 + ply * 3, S * 11 + v * 9) * 0.2
+}
+/** ease() and the shadows' falloff, looked up: at 0 to 1 in 512 steps. */
+const curve = (f: (x: number) => number) => Float32Array.from({ length: 514 }, (_, i) => f(Math.min(1, i / 512)))
+const TOWARDS_YARN = curve((w) => ease(0.05, 0.68, w))
+const TOWARDS_PALE = curve((w) => ease(0.6, 1.1, w) * 0.7)
+const FALL = curve((t) => Math.pow(1 - ease(0, 1, t), 1.35) * 0.5)
+const LIGHT = [-0.46, -0.62, 0.635]
+type Ink = { a: Uint8ClampedArray; w: number; h: number; box: number[] }
+type Tile = { x: number; y: number; w: number; h: number; d: Uint8ClampedArray }
+type Skin = { w: number; N: number; map: Float32Array; halo: Float32Array; row: number }
+
+/** The three colours wool is lit between, and the colour of its loose fibres. */
+function dye(yarn: number[], loose: number) {
+  const towards = (k: number) => yarn.map((c, i) => c + ([1, 0.95, 0.92][i] - c) * k)
+  return { deep: yarn.map((c) => c * c * 0.5 + c * 0.12), pale: towards(0.42), loose: towards(loose) }
+}
+
+/** Paints yarn pieces i0 to i1 (or their shadows) into a tile of whole pixels; each pixel belongs to one piece, so tiles meet without seams. */
+function strandTile(mesh: Float32Array, i0: number, i1: number, kind: number, o: { q: number; T: number; end: number; yarn: number[]; ink: Ink | null }): Tile | null {
+  const { q, T, end } = o
+  const first = kind ? i0 * 2 + 1 : (i0 - LEAD) * 2
+  const past = kind ? i1 * 2 + 3 : (i1 - LEAD) * 2 + 2
+  let x0 = 1e9
+  let y0 = 1e9
+  let x1 = -1e9
+  let y1 = -1e9
+  for (let k = first; k < past; k += 2) for (let v = 0; v < 4; v++) {
+    const at = (k * 4 + v) * STRIDE
+    x0 = Math.min(x0, mesh[at])
+    x1 = Math.max(x1, mesh[at])
+    y0 = Math.min(y0, mesh[at + 1])
+    y1 = Math.max(y1, mesh[at + 1])
+  }
+  x0 = Math.floor(x0 * q)
+  y0 = Math.floor(y0 * q)
+  const w = Math.ceil(x1 * q) - x0
+  const h = Math.ceil(y1 * q) - y0
+  if (!(w > 0 && h > 0)) return null
+  const step = kind ? 4 : 1
+  const d = new Uint8ClampedArray(w * h * step)
+  const { deep, pale, loose } = dye(o.yarn, 0.22)
+  const [y0r, y0g, y0b] = o.yarn
+  const ink = (x: number, y: number) => {
+    const m = o.ink!
+    const u = ((x - m.box[0]) / m.box[2]) * m.w - 0.5
+    const v = ((y - m.box[1]) / m.box[3]) * m.h - 0.5
+    const a = Math.floor(u)
+    const b = Math.floor(v)
+    if (a < 0 || b < 0 || a >= m.w - 1 || b >= m.h - 1) return 0
+    const f = u - a
+    const g = v - b
+    const at = b * m.w + a
+    return ((m.a[at] * (1 - f) + m.a[at + 1] * f) * (1 - g) + (m.a[at + m.w] * (1 - f) + m.a[at + m.w + 1] * f) * g) / 255
+  }
+  // The strand's shader, one pixel at a time.
+  let S0 = 0
+  let bend = 0
+  let mx = 0
+  let my = 0
+  let dx = 0
+  let dy = 0
+  let under = false
+  const plot = (at: number, x: number, y: number, vt: number) => {
+    const rx = x - mx
+    const ry = y - my
+    if (!kind) {
+      let a = FALL[Math.min(512, Math.abs(vt) * 512) | 0]
+      if (end < 1e5) a *= ease(0.1, 1.2, end - S0 - ((rx - 0.2 * T) * dx + (ry - 0.36 * T) * dy) / T)
+      if (under) a *= 1 - ink(x, y)
+      const b = d[at] / 255
+      d[at] = 255 * (a + b * (1 - a))
+      return
+    }
+    let ax = rx * dx + ry * dy
+    let ay = ry * dx - rx * dy
+    if (Math.abs(bend) * T > 0.004) {
+      const rad = 1 / bend
+      const sg = Math.sign(bend)
+      const away = (rad - ay) * sg
+      const far = Math.sqrt(ax * ax + (ay - rad) * (ay - rad))
+      ay = rad - sg * far
+      ax = rad * Math.atan((ax * sg) / Math.max(1e-3, away))
+    }
+    const S = S0 + ax / T
+    const t = ay / (T * 0.5)
+    const at1 = Math.abs(t)
+    const left = end - S
+    const th = Math.asin(Math.max(-1, Math.min(1, t))) * 0.6366 - S * 1.55
+    const ply = Math.floor(th)
+    const v = th - ply
+    const pz = Math.sqrt(Math.max(0, 1 - (2 * v - 1) * (2 * v - 1)))
+    const cut = left > 1.2 ? 1 : ease(-0.02, 0.1, left - 0.3 * (1 - Math.sqrt(Math.max(0, 1 - t * t))) - 0.34 * vn(t * 6, 3) - 0.3 * vn(t * 19, 5))
+    if (!cut) return
+    const rim = 0.9 + 0.1 * pz + (vn(S * 16, t > 0 ? 3 : 9) - 0.5) * 0.07
+    const px = 1.7 / q / T
+    const body = 1 - ease(rim - px, rim + px, at1)
+    let a = body
+    if (at1 > 0.86 && body < 1) a = Math.max(body, fuzz(S, Math.max(0, Math.min(1, (at1 - 0.92) / 0.62)), t > 0 ? 2 : 40) * 0.75 * (1 - body))
+    a *= cut
+    if (a < 0.004) return
+    let shade = 1
+    if (under) {
+      a *= 1 - ink(x, y)
+      let sh = 0
+      for (let i = 1; i <= 4; i++) sh += ink(x - 0.09 * T * i, y - 0.153 * T * i)
+      shade = 1 - 0.58 * Math.max(0, Math.min(1, sh * 0.32))
+    }
+    let r = loose[0]
+    let g = loose[1]
+    let b = loose[2]
+    if (body > 0) {
+      const tt = Math.max(-0.999, Math.min(0.999, t))
+      const b1 = (2 * v - 1) * 0.62
+      const up = Math.sqrt(1 - tt * tt)
+      const across = tt + b1 * 0.72
+      const along = -b1 * 0.7
+      const nx = -dy * across + dx * along
+      const ny = dx * across + dy * along
+      const nz = up + 0.18
+      const fib = fibre(v, ply, S)
+      const w = ((nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]) / Math.sqrt(nx * nx + ny * ny + nz * nz) + (fib - 0.5) * 0.5) * 0.62 + 0.4
+      const m = (0.86 + 0.24 * fib) * (0.66 + 0.34 * ease(0, 0.7, pz)) * (0.8 + 0.2 * Math.sqrt(up))
+      const cre = ease(0, 0.8, pz)
+      const lw = (Math.max(0, Math.min(1, w)) * 512) | 0
+      const near = TOWARDS_YARN[lw] * (0.5 + 0.5 * cre)
+      const high = TOWARDS_PALE[lw] * cre
+      const cr = deep[0] + (y0r - deep[0]) * near
+      const cg = deep[1] + (y0g - deep[1]) * near
+      const cb = deep[2] + (y0b - deep[2]) * near
+      r += ((cr + (pale[0] - cr) * high) * m - r) * body
+      g += ((cg + (pale[1] - cg) * high) * m - g) * body
+      b += ((cb + (pale[2] - cb) * high) * m - b) * body
+    }
+    over(d, at * 4, r * shade * 255, g * shade * 255, b * shade * 255, a)
+  }
+  const tri = (k: number, p: number, s: number, u: number) => {
+    const c0 = k * 4
+    const ids = [(c0 + p) * STRIDE, (c0 + s) * STRIDE, (c0 + u) * STRIDE]
+    const ys = ids.map((i) => mesh[i + 1] * q - y0)
+    const lo = Math.max(0, Math.ceil(Math.min(ys[0], ys[1], ys[2]) - 0.5))
+    const hi = Math.min(h - 1, Math.ceil(Math.max(ys[0], ys[1], ys[2]) - 0.5) - 1)
+    for (let y = lo; y <= hi; y++) {
+      const yc = y + 0.5
+      let xa = 0
+      let xb = 0
+      let ta = 0
+      let tb = 0
+      let hits = 0
+      for (let e = 0; e < 3; e++) {
+        let i = e
+        let j = (e + 1) % 3
+        if (ys[i] <= yc === ys[j] <= yc) continue
+        // Always walk an edge from its upper end, so the two pieces that share it agree on every pixel.
+        if (ys[i] > ys[j]) [i, j] = [j, i]
+        const m = (yc - ys[i]) / (ys[j] - ys[i])
+        const xi = mesh[ids[i]] * q - x0
+        const x = xi + (mesh[ids[j]] * q - x0 - xi) * m
+        const t = mesh[ids[i] + 10] + (mesh[ids[j] + 10] - mesh[ids[i] + 10]) * m
+        if (hits++) { xb = x; tb = t } else { xa = x; ta = t }
+      }
+      if (hits < 2) continue
+      if (xa > xb) { [xa, xb] = [xb, xa]; [ta, tb] = [tb, ta] }
+      const stop = Math.min(w, Math.ceil(xb - 0.5))
+      for (let x = Math.max(0, Math.ceil(xa - 0.5)); x < stop; x++) plot(y * w + x, (x + 0.5 + x0) / q, (yc + y0) / q, ta + ((tb - ta) * (x + 0.5 - xa)) / (xb - xa || 1))
+    }
+  }
+  for (let k = first; k < past; k += 2) {
+    const c0 = k * 4 * STRIDE
+    S0 = mesh[c0 + 2]
+    bend = mesh[c0 + 3]
+    mx = mesh[c0 + 4]
+    my = mesh[c0 + 5]
+    dx = mesh[c0 + 6]
+    dy = mesh[c0 + 7]
+    under = !!o.ink && mesh[c0 + 9] > 0.5
+    tri(k, 0, 1, 2)
+    tri(k, 2, 1, 3)
+  }
+  return { x: x0, y: y0, w, h, d }
+}
+
+/** Source over destination, neither premultiplied. */
+function over(d: Uint8ClampedArray, i: number, r: number, g: number, b: number, a: number) {
+  const was = d[i + 3] / 255
+  if (a > 0.998 || was === 0) {
+    d[i] = r
+    d[i + 1] = g
+    d[i + 2] = b
+    d[i + 3] = a * 255
+    return
+  }
+  const keep = was * (1 - a)
+  const sum = a + keep
+  d[i] = (r * a + d[i] * keep) / sum
+  d[i + 1] = (g * a + d[i + 1] * keep) / sum
+  d[i + 2] = (b * a + d[i + 2] * keep) / sum
+  d[i + 3] = sum * 255
+}
+
+/** Lays a tile (four bytes a pixel, or one for a shadow) over part of a picture that starts at (x0, y0). */
+function lay(d: Uint8ClampedArray, x0: number, y0: number, w: number, h: number, t: Tile) {
+  const l = Math.max(x0, t.x)
+  const r = Math.min(x0 + w, t.x + t.w)
+  const b = Math.min(y0 + h, t.y + t.h)
+  const whole = new Uint32Array(d.buffer)
+  const from = t.d.length === t.w * t.h * 4 ? new Uint32Array(t.d.buffer) : null
+  for (let y = Math.max(y0, t.y); y < b; y++) {
+    let i = ((y - y0) * w + l - x0) * 4
+    let j = (y - t.y) * t.w + l - t.x
+    for (let x = l; x < r; x++, i += 4, j++) {
+      if (from) {
+        const a = from[j] >>> 24
+        if (a === 255) whole[i >> 2] = from[j]
+        else if (a) over(d, i, t.d[j * 4], t.d[j * 4 + 1], t.d[j * 4 + 2], a / 255)
+      } else if (t.d[j]) over(d, i, 25.5, 5.1, 33.2, t.d[j] / 255)
+    }
+  }
+}
+
+/** Side of the picture of loose fibres round the ball. */
+const HALO = 360
+const WRAPS = Array.from({ length: 17 }, (_, i) => {
+  const z = ((i * 0.6180339 + 0.21) % 1) * 2 - 1
+  const a = i * 2.39996 + 0.7
+  const r = Math.sqrt(1 - z * z)
+  const v = [r * Math.cos(a), r * Math.sin(a), z]
+  // Two directions square to the axis, to measure round it.
+  let e = Math.abs(z) < 0.8 ? [v[1], -v[0], 0] : [0, v[2], -v[1]]
+  const l = Math.hypot(e[0], e[1], e[2])
+  e = e.map((c) => c / l)
+  return { v, e, f: [v[1] * e[2] - v[2] * e[1], v[2] * e[0] - v[0] * e[2], v[0] * e[1] - v[1] * e[0]], tilt: Math.sin(i * 4) * 0.12, half: 0.15 + 0.2 * ((i * 0.37) % 1) }
+})
+
+/** The ball's surface on the six faces of a cube, for strands w radians wide. Call until it returns true. */
+function bakeSkin(s: Skin, rows: number) {
+  const { N, w, map } = s
+  const stop = Math.min(N * 6, s.row + rows)
+  for (; s.row < stop; s.row++) {
+    const face = Math.floor(s.row / N)
+    // Two looks at each spot, averaged, so the seams between strands stay smooth.
+    for (let c = 0; c < N * 2; c++) {
+      const v = ((s.row % N) + 0.25 + (c & 1) * 0.5) * (2 / N) - 1
+      const u = ((c >> 1) + 0.25 + (c & 1) * 0.5) * (2 / N) - 1
+      const l = 1 / Math.sqrt(1 + u * u + v * v)
+      const m = face & 1 ? -l : l
+      const x = face < 2 ? m : u * l
+      const y = face < 2 ? u * l : face < 4 ? m : v * l
+      const z = face < 4 ? v * l : m
+      let ao = 1
+      let lat = 0
+      let k = WRAPS[0]
+      for (let i = 0; i < 17; i++) {
+        k = WRAPS[i]
+        lat = Math.asin(Math.max(-1, Math.min(1, x * k.v[0] + y * k.v[1] + z * k.v[2])))
+        const half = Math.max(w * 1.5, Math.floor((i > 15 ? 9 : k.half) / w) * w)
+        const e = Math.abs(lat + k.tilt) - half
+        if (e < 0) break
+        ao *= 0.55 + 0.45 * ease(0, w * 0.85, e)
+      }
+      const turn = (lat + 3) / w
+      const wrap = Math.floor(turn)
+      const t = (turn - wrap - 0.5) * 2
+      const d = Math.sin(lat)
+      const g = 1 / (Math.cos(lat) || 1e-4)
+      const nx = (k.v[0] - x * d) * g
+      const ny = (k.v[1] - y * d) * g
+      const nz = (k.v[2] - z * d) * g
+      const S = (Math.atan2(x * k.f[0] + y * k.f[1] + z * k.f[2], x * k.e[0] + y * k.e[1] + z * k.e[2]) * Math.cos(lat)) / w + wrap * 3.7
+      const th = Math.asin(t) * 0.6366 - S * 1.55
+      const ply = Math.floor(th)
+      const pv = th - ply
+      const pz = Math.sqrt(Math.max(0, 1 - (2 * pv - 1) * (2 * pv - 1)))
+      const b = (2 * pv - 1) * 0.55
+      const round = Math.sqrt(1 - t * t)
+      const p = round + 0.35
+      const n = t * 0.82 + b * 0.6
+      const e = -b * 0.6
+      const qx = x * p + nx * n + (ny * z - nz * y) * e
+      const qy = y * p + ny * n + (nz * x - nx * z) * e
+      const qz = z * p + nz * n + (nx * y - ny * x) * e
+      const size = 0.31 / Math.sqrt(qx * qx + qy * qy + qz * qz)
+      const fib = fibre(pv, ply, S)
+      const at = (s.row * N + (c >> 1)) * 7
+      map[at] += qx * size
+      map[at + 1] += qy * size
+      map[at + 2] += qz * size
+      map[at + 3] += (fib - 0.5) * 0.155 + 0.2
+      map[at + 4] += ease(0, 0.8, pz) / 2
+      map[at + 5] += (ao / 2) * (0.42 + 0.58 * ease(0, 0.6, round)) * (0.72 + 0.28 * ease(0, 0.6, pz)) * (0.86 + 0.24 * fib)
+      map[at + 6] += Math.abs(t) / 2
+    }
+  }
+  if (s.row < N * 6) return false
+  const reach = 1 + 0.42 * w
+  if (!s.halo[0]) for (let y = 0; y < HALO; y++) for (let x = 0; x < HALO; x++) {
+    const vx = ((x + 0.5) / HALO) * 2 * reach - reach
+    const vy = ((y + 0.5) / HALO) * 2 * reach - reach
+    const d = Math.sqrt(vx * vx + vy * vy)
+    if (d > 0.94 && d < reach) s.halo[y * HALO + x] = fuzz((Math.atan2(vy, vx) + 3.2) / w, Math.max(0, (d - 0.96) / (0.42 * w)), 5) * 0.75
+  }
+  s.halo[0] = 1
+  return true
+}
+
+/** The ball, centred at (cx, cy) in an empty picture w pixels square; r is its radius in pixels. */
+function ballPicture(d: Uint32Array, w: number, cx: number, cy: number, r: number, rot: Float32Array, s: Skin, yarn: number[]) {
+  const { N, map, halo } = s
+  const { deep, pale, loose } = dye(yarn, 0.18)
+  const [dr, dg, db] = deep
+  const [pr, pg, pb] = pale
+  const yr = yarn[0] - dr
+  const yg = yarn[1] - dg
+  const yb = yarn[2] - db
+  const [r0, r1, r2, r3, r4, r5, r6, r7, r8] = rot
+  const lx = LIGHT[0] * r0 + LIGHT[1] * r1 + LIGHT[2] * r2
+  const ly = LIGHT[0] * r3 + LIGHT[1] * r4 + LIGHT[2] * r5
+  const lz = LIGHT[0] * r6 + LIGHT[1] * r7 + LIGHT[2] * r8
+  const reach = 1 + 0.42 * s.w
+  const grid = HALO / 2 / reach
+  const soft = 1.1 / r
+  const half = N / 2
+  const top = N - 1.001
+  const row = N * 7
+  for (let y = 0; y < w; y++) {
+    const vy = (y + 0.5 - cy) / r
+    for (let x = 0; x < w; x++) {
+      const vx = (x + 0.5 - cx) / r
+      const r2d = vx * vx + vy * vy
+      if (r2d < reach * reach) {
+        const rr = Math.sqrt(r2d)
+        let al = 0
+        let R = loose[0]
+        let G = loose[1]
+        let B = loose[2]
+        if (rr < 1 + soft) {
+          const k = rr > 0.9995 ? 0.9995 / rr : 1
+          const px = vx * k
+          const py = vy * k
+          const pz = Math.sqrt(1 - px * px - py * py)
+          const ox = px * r0 + py * r1 + pz * r2
+          const oy = px * r3 + py * r4 + pz * r5
+          const oz = px * r6 + py * r7 + pz * r8
+          const mx = Math.abs(ox)
+          const my = Math.abs(oy)
+          const mz = Math.abs(oz)
+          let face = 0
+          let u = 0
+          let v = 0
+          if (mx >= my && mx >= mz) { face = ox < 0 ? 1 : 0; u = oy / mx; v = oz / mx }
+          else if (my >= mz) { face = oy < 0 ? 3 : 2; u = ox / my; v = oz / my }
+          else { face = oz < 0 ? 5 : 4; u = ox / mz; v = oy / mz }
+          let fu = (u + 1) * half - 0.5
+          let fv = (v + 1) * half - 0.5
+          fu = fu < 0 ? 0 : fu > top ? top : fu
+          fv = fv < 0 ? 0 : fv > top ? top : fv
+          const iu = fu | 0
+          const iv = fv | 0
+          const a = fu - iu
+          const b = fv - iv
+          const at = ((face * N + iv) * N + iu) * 7
+          const dn = at + row
+          const w3 = a * b
+          const w1 = a - w3
+          const w2 = b - w3
+          const w0 = 1 - a - w2
+          const nx = map[at] * w0 + map[at + 7] * w1 + map[dn] * w2 + map[dn + 7] * w3
+          const ny = map[at + 1] * w0 + map[at + 8] * w1 + map[dn + 1] * w2 + map[dn + 8] * w3
+          const nz = map[at + 2] * w0 + map[at + 9] * w1 + map[dn + 2] * w2 + map[dn + 9] * w3
+          const base = map[at + 3] * w0 + map[at + 10] * w1 + map[dn + 3] * w2 + map[dn + 10] * w3
+          const cre = map[at + 4] * w0 + map[at + 11] * w1 + map[dn + 4] * w2 + map[dn + 11] * w3
+          let m = map[at + 5] * w0 + map[at + 12] * w1 + map[dn + 5] * w2 + map[dn + 12] * w3
+          if (rr > 0.9) {
+            const rim = 0.985 - 0.035 * map[at + 6] * ease(0.75, 1, rr)
+            al = 1 - ease(rim - soft, rim + soft, rr)
+          } else al = 1
+          let e = pz > 0.75 ? 1 : pz / 0.75
+          m *= 0.62 + 0.38 * e * e * (3 - 2 * e)
+          e = (px * 0.55 + py * 0.8 + 0.1) / 1.1
+          if (e > 0) m *= 1 - 0.3 * e * e * (3 - 2 * e)
+          let lit = nx * lx + ny * ly + nz * lz + base
+          lit = lit < 0 ? 0 : lit > 1 ? 1 : lit
+          const l = (lit * 512) | 0
+          const near = TOWARDS_YARN[l] * (0.5 + 0.5 * cre)
+          const high = TOWARDS_PALE[l] * cre
+          const cr = dr + yr * near
+          const cg = dg + yg * near
+          const cb = db + yb * near
+          R += ((cr + (pr - cr) * high) * m - R) * al
+          G += ((cg + (pg - cg) * high) * m - G) * al
+          B += ((cb + (pb - cb) * high) * m - B) * al
+          if (R > 1) R = 1
+          if (G > 1) G = 1
+          if (B > 1) B = 1
+        }
+        if (rr > 0.95 && al < 1) {
+          const f = halo[(((vy + reach) * grid) | 0) * HALO + (((vx + reach) * grid) | 0)] * (1 - al)
+          if (f > al) al = f
+        }
+        d[y * w + x] = ((al * 255 + 0.5) << 24) | ((B * 255) << 16) | ((G * 255) << 8) | (R * 255)
+      }
+    }
+  }
+}
+// #endregion
+
+/** Height of one band, in canvas pixels. */
+const BAND = 320
+/** Pieces in one tile. LEAD must be a whole number of tiles, so shadows keep their place in the order. */
+const TILE = 6
+
+/** Draws the yarn with 2D canvases: still bands down the page, repainted only where yarn was laid or taken back, and one small canvas for the ball. */
+function createWool(host: HTMLElement, yarn: number[]) {
+  type Band = { el: HTMLCanvasElement; y: number; on: boolean; box: number[] | null }
+  let mesh: Float32Array = new Float32Array(0)
+  let n = 0
+  let T = 20
+  let q = 1
+  let W = 0
+  let R0 = 1
+  let ink: Ink | null = null
+  let bands: Band[] = []
+  let tiles: (Tile | null | undefined)[][] = [[], []]
+  let bounds = new Int32Array(0)
+  let skins: Skin[] = []
+  let shown = { end: -1, last: -1, cut: 1e6 }
+  let low = 0
+  let timer = 0
+  const ball = document.createElement("canvas")
+  // The ball's shadow, drawn once and stretched to size: it is soft enough.
+  const shadow = document.createElement("canvas")
+  shadow.width = shadow.height = 128
+  const sg = shadow.getContext("2d")!
+  const sp = sg.createImageData(128, 128)
+  for (let i = 0; i < 16384; i++) {
+    const d = Math.sqrt(((i & 127) - 63.5) ** 2 + ((i >> 7) - 63.5) ** 2) * (1.3 / 64)
+    sp.data.set([25, 5, 33, Math.pow(1 - ease(0.35, 1.3, d), 1.6) * 159], i * 4)
+  }
+  sg.putImageData(sp, 0, 0)
+  const px = () => ({ q, T, end: 1e6, yarn, ink })
+  const chunk = (kind: number, k: number) => {
+    const have = tiles[kind][k]
+    if (have !== undefined) return have
+    return (tiles[kind][k] = strandTile(mesh, k * TILE, Math.min(n - 2, k * TILE + TILE - 1), kind, px()))
+  }
+  const LEVEL = Math.log(1.12)
+  const levelOf = (r: number) => Math.max(0, Math.round(Math.log(R0 / r) / LEVEL))
+  const skin = (i: number) => {
+    if (skins[i]) return skins[i]
+    const r = R0 * Math.exp(-i * LEVEL)
+    const N = Math.max(24, Math.min(160, Math.ceil(r * q * 1.7)))
+    return (skins[i] = { w: (T / r) * 1.02, N, map: new Float32Array(N * N * 42), halo: new Float32Array(HALO * HALO), row: 0 })
+  }
+  const ready = (s?: Skin) => !!s && s.row >= s.N * 6 && s.halo[0] > 0
+
+  /** Marks part of the page, in canvas pixels, to be painted again. */
+  const mark = (l: number, t: number, r: number, b: number) => {
+    for (const band of bands) {
+      const c = [Math.max(0, l), Math.max(0, t - band.y), Math.min(band.el.width || 1e9, r), Math.min(BAND, b - band.y)]
+      if (c[2] <= c[0] || c[3] <= c[1] || !band.on) continue
+      band.box = band.box ? [Math.min(band.box[0], c[0]), Math.min(band.box[1], c[1]), Math.max(band.box[2], c[2]), Math.max(band.box[3], c[3])] : c
+    }
+  }
+  const markPieces = (a: number, b: number) => {
+    for (let k = Math.floor(Math.max(0, a) / TILE); k <= Math.floor(Math.min(n - 2, b) / TILE); k++)
+      for (let kind = 0; kind < 2; kind++) {
+        const at = (k * 2 + kind) * 4
+        if (bounds[at + 2] > bounds[at]) mark(bounds[at], bounds[at + 1], bounds[at + 2], bounds[at + 3])
+      }
+  }
+  const paint = (band: Band) => {
+    const [l, t, r, b] = band.box!
+    band.box = null
+    const g = band.el.getContext("2d")!
+    const w = r - l
+    const h = b - t
+    const pic = g.createImageData(w, h)
+    const y = band.y + t
+    const put = (kind: number, k: number, upto: number) => {
+      const i0 = k * TILE
+      const at = (k * 2 + kind) * 4
+      if (i0 > upto || i0 > n - 2 || (!kind && i0 < LEAD)) return
+      if (bounds[at] >= r || bounds[at + 2] <= l || bounds[at + 1] >= y + h || bounds[at + 3] <= y) return
+      const i1 = Math.min(n - 2, i0 + TILE - 1)
+      // The tile at the ball is only partly laid, and the last few end in loose fibres.
+      const own = i1 > upto || (shown.cut < 1e5 && i1 > n - 4 * GRAIN)
+      const tile = own ? strandTile(mesh, i0, Math.min(i1, upto), kind, { ...px(), end: shown.cut }) : chunk(kind, k)
+      if (tile) lay(pic.data, l, y, w, h, tile)
+    }
+    for (let k = 0; k * TILE <= shown.end; k++) {
+      put(0, k + LEAD / TILE, shown.last)
+      put(1, k, shown.end)
+    }
+    g.putImageData(pic, l, t)
+  }
+
+  /** Gets the next tiles and ball surfaces ready while nothing else is happening, a few milliseconds at a time. */
+  const ahead = () => {
+    timer = 0
+    const until = performance.now() + 5
+    const from = levelOf(low || R0)
+    while (performance.now() < until) {
+      let i = Math.max(0, from - 1)
+      while (i <= from + 2 && ready(skins[i])) i++
+      if (i <= from + 2) { bakeSkin(skin(i), 8); continue }
+      let k = Math.floor(Math.max(0, shown.end) / TILE)
+      const max = Math.floor((n - 2) / TILE)
+      while (k <= max && tiles[1][k] !== undefined && (tiles[0][k] !== undefined || k * TILE < LEAD)) k++
+      if (k > max) return
+      chunk(1, k)
+      if (k * TILE >= LEAD) chunk(0, k)
+    }
+    timer = window.setTimeout(ahead, 0)
+  }
+
+  return {
+    setInk(a: Uint8ClampedArray, w: number, h: number, box: number[]) {
+      ink = { a, w, h, box }
+    },
+    setYarn(verts: Float32Array, size: { W: number; H: number; T: number; R: number }) {
+      mesh = verts
+      n = verts.length / 8 / STRIDE + 1
+      W = size.W
+      T = size.T
+      const wide = Math.min(1.5, window.devicePixelRatio || 1)
+      if (wide !== q || R0 !== size.R) skins = []
+      q = wide
+      R0 = size.R
+      tiles = [[], []]
+      const count = Math.floor((n - 2) / TILE) + 1
+      bounds = new Int32Array(count * 8)
+      for (let k = 0; k < count; k++) for (let kind = 0; kind < 2; kind++) {
+        let l = 1e9
+        let t = 1e9
+        let r = -1e9
+        let b = -1e9
+        for (let i = k * TILE; i <= Math.min(n - 2, k * TILE + TILE - 1); i++) {
+          const at = (kind ? i * 2 + 1 : (i - LEAD) * 2) * 4 * STRIDE
+          if (at < 0) continue
+          for (let v = 0; v < 4; v++) {
+            l = Math.min(l, mesh[at + v * STRIDE])
+            r = Math.max(r, mesh[at + v * STRIDE])
+            t = Math.min(t, mesh[at + v * STRIDE + 1])
+            b = Math.max(b, mesh[at + v * STRIDE + 1])
+          }
+        }
+        if (r > l) bounds.set([Math.floor(l * q), Math.floor(t * q), Math.ceil(r * q), Math.ceil(b * q)], (k * 2 + kind) * 4)
+      }
+      const rows = Math.ceil((size.H * q) / BAND)
+      while (bands.length > rows) bands.pop()!.el.remove()
+      while (bands.length < rows) {
+        const el = document.createElement("canvas")
+        el.width = el.height = 0
+        host.insertBefore(el, ball.parentNode ? ball : null)
+        bands.push({ el, y: 0, on: false, box: null })
+      }
+      if (!ball.parentNode) host.appendChild(ball)
+      bands.forEach((b, i) => {
+        b.y = i * BAND
+        b.on = false
+        b.el.style.cssText = "top:" + b.y / q + "px;width:" + Math.ceil(W * q) / q + "px;height:" + BAND / q + "px"
+      })
+      shown = { end: -1, last: -1, cut: 1e6 }
+      if (!timer) timer = window.setTimeout(ahead, 0)
+    },
+    draw(f: { to: number; last: number; end: number; h: number; top: number; ball: { x: number; y: number; r: number; rot: Float32Array } | null }) {
+      const cut = f.end
+      // While the ball hides the end of the yarn, lay it a whole tile at a time.
+      const to = f.ball && f.to >= 0 && f.ball.r > T * 1.3 ? Math.floor((f.to + 1) / TILE) * TILE - 1 : f.to
+      if (shown.end !== to || shown.cut !== cut) {
+        const a = Math.min(shown.end, to)
+        const b = Math.max(shown.end, to)
+        shown = { end: to, last: to < f.to ? to : f.last, cut }
+        markPieces(cut < 1e5 || a > n - 4 * GRAIN ? Math.min(a, n - 4 * GRAIN) : a, b)
+      }
+      for (const b of bands) {
+        const near = b.y + BAND > f.top * q && b.y < (f.top + f.h) * q
+        if (near && !b.on) {
+          b.on = true
+          b.el.width = Math.ceil(W * q)
+          b.el.height = BAND
+          b.box = [0, 0, b.el.width, BAND]
+        } else if (b.on && (b.y + BAND < (f.top - f.h) * q || b.y > (f.top + f.h * 2) * q)) {
+          // Far away: give the memory back.
+          b.on = false
+          b.box = null
+          b.el.width = b.el.height = 0
+        }
+        if (near && b.box) paint(b)
+      }
+      ball.style.display = f.ball ? "block" : "none"
+      if (f.ball) {
+        const { x, y, r, rot } = f.ball
+        low = r
+        let i = levelOf(r)
+        if (!ready(skins[i])) {
+          // Use the nearest surface that is ready; only the very first ball has to wait for one.
+          let j = -1
+          skins.forEach((s, k) => { if (ready(s) && (j < 0 || Math.abs(k - i) < Math.abs(j - i))) j = k })
+          if (j < 0) while (!bakeSkin(skin(i), 64));
+          else i = j
+        }
+        const s = skins[i]
+        const R = r * q
+        const reach = Math.ceil(R * (1 + 0.42 * s.w)) + 1
+        const side = Math.ceil((reach + Math.max(reach, R * 1.68)) / 16) * 16
+        const l = Math.floor(x * q) - reach
+        const t = Math.floor(y * q) - reach
+        if (ball.width !== side) {
+          ball.width = ball.height = side
+          ball.style.width = ball.style.height = side / q + "px"
+        }
+        const g = ball.getContext("2d")!
+        const pic = g.createImageData(reach * 2 + 1, reach * 2 + 1)
+        ballPicture(new Uint32Array(pic.data.buffer), pic.width, x * q - l, y * q - t, R, rot, s, yarn)
+        g.clearRect(0, 0, side, side)
+        g.putImageData(pic, 0, 0)
+        // Its shadow, slipped in underneath.
+        g.globalCompositeOperation = "destination-over"
+        const far = R * 1.3
+        g.drawImage(shadow, x * q - l + R * 0.2 - far, y * q - t + R * 0.36 - far, far * 2, far * 2)
+        ball.style.transform = "translate(" + l / q + "px," + t / q + "px)"
+      } else if (f.end < 1e5) ball.width = ball.height = 0
+      if (!timer) timer = window.setTimeout(ahead, 0)
+    },
+    /** Whether the ball has a surface to show yet. */
+    ready: () => ready(skins[0]),
+    stop() {
+      clearTimeout(timer)
+      host.replaceChildren()
+    },
+  }
+}
+
 function createRenderer(canvas: HTMLCanvasElement) {
   const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false })
   if (!gl) return null
@@ -738,12 +1414,12 @@ export function YarnUnwindScroll({
 }: YarnUnwindScrollProps) {
   const rootRef = useRef(null as HTMLElement | null)
   const canvasRef = useRef(null as HTMLCanvasElement | null)
+  const woolRef = useRef(null as HTMLDivElement | null)
   const h1Ref = useRef(null as HTMLHeadingElement | null)
   const s1Ref = useRef(null as HTMLParagraphElement | null)
   const s2Ref = useRef(null as HTMLParagraphElement | null)
   const ctaRef = useRef(null as HTMLAnchorElement | null)
   const [phase, setPhase] = useState("wait" as "wait" | "ready")
-  const [flat, setFlat] = useState(null as { d: string; w: number; h: number; t: number } | null)
   const key = lines.join("\n") + "|" + steps.join("\n") + "|" + word + "|" + intro + "|" + height
 
   useEffect(() => {
@@ -751,11 +1427,12 @@ export function YarnUnwindScroll({
     const canvas = canvasRef.current!
     const h1 = h1Ref.current!
     const still = window.matchMedia(REDUCE)
+    const color = hexToRgb(yarn)
     let gpu = createRenderer(canvas)
+    let wool = gpu ? null : createWool(woolRef.current!, color)
     let dead = false
     let raf = 0
     let seen = true
-    const color = hexToRgb(yarn)
 
     // Geometry, rebuilt on layout.
     let W = 0
@@ -844,13 +1521,6 @@ export function YarnUnwindScroll({
       tip = Math.min(n - 1, was * (n - 1))
       rolled = -1
 
-      if (!gpu) {
-        let d = ""
-        for (let i = 0; i < n; i += 3) d += (i ? "L" : "M") + X[i].toFixed(1) + " " + Y[i].toFixed(1)
-        setFlat({ d, w: W, h: rootH, t: T })
-        return
-      }
-
       // The headline's ink, so the yarn can go behind letters that are ordinary page text.
       const hb = box(h1)
       const pad = em * 0.3
@@ -871,12 +1541,17 @@ export function YarnUnwindScroll({
         const base = (lb.t + lb.b) / 2 + (met.fontBoundingBoxAscent - met.fontBoundingBoxDescent) / 2
         el.querySelectorAll<HTMLElement>(".yus-ch").forEach((ch) => g.fillText(ch.textContent || "", lb.l + ch.offsetLeft - el.offsetLeft, base - inkBox[1]))
       })
-      gpu.setInk(mask)
+      gpu?.setInk(mask)
       const px = g.getImageData(0, 0, mask.width, mask.height).data
       const inkAt = (x: number, y: number) => {
         const a = Math.round(x * dpr)
         const b = Math.round((y - inkBox[1]) * dpr)
         return a >= 0 && b >= 0 && a < mask.width && b < mask.height ? px[(b * mask.width + a) * 4 + 3] : 0
+      }
+      if (wool) {
+        const a = new Uint8ClampedArray(mask.width * mask.height)
+        for (let i = 0; i < a.length; i++) a[i] = px[i * 4 + 3]
+        wool.setInk(a, mask.width, mask.height, inkBox)
       }
       const touch = new Uint8Array(n)
       for (let i = 1; i < Math.min(n - 1, rest + 1); i++) {
@@ -885,19 +1560,22 @@ export function YarnUnwindScroll({
         const l = Math.hypot(dx, dy) || 1
         for (let k = -3; k <= 3 && !touch[i]; k++) if (inkAt(X[i] - (dy / l) * k * T * 0.19, Y[i] + (dx / l) * k * T * 0.19) > 60) touch[i] = 1
       }
-      gpu.setYarn(meshOf(X, Y, T, ds, GRAIN, weave(touch)))
+      const mesh = meshOf(X, Y, T, ds, GRAIN, weave(touch))
+      if (wool) wool.setYarn(mesh, { W, H: rootH, T, R: R0 })
+      else gpu?.setYarn(mesh)
       cvH = Math.min(rootH, Math.ceil(view * 1.4))
+      dirty = true
+      if (!gpu) return
       const q = Math.min(2, window.devicePixelRatio || 1)
       canvas.width = Math.round(W * q)
       canvas.height = Math.round(cvH * q)
       canvas.style.width = W + "px"
       canvas.style.height = cvH + "px"
-      dirty = true
     }
 
     const frame = (now: number) => {
       raf = 0
-      if (dead || !gpu || !n) return
+      if (dead || !n) return
       const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016)
       last = now
       const rr = root.getBoundingClientRect()
@@ -969,7 +1647,9 @@ export function YarnUnwindScroll({
         lastTop = rr.top
         canvas.style.transform = "translateY(" + top + "px)"
         const gone = tip >= n - 1.5
-        gpu.draw({ from: a, to: tip > 0 ? Math.min(b, end) : -1, last: end, end: gone ? tip / GRAIN : 1e6, w: W, h: cvH, top, T, yarn: color, shade: 0.5, inkBox, ball: !gone && (started || calm) ? { x: bx, y: by, r, rot } : null })
+        const shot = { from: a, to: tip > 0 ? Math.min(b, end) : -1, last: end, end: gone ? tip / GRAIN : 1e6, w: W, h: cvH, top, T, yarn: color, shade: 0.5, inkBox, ball: !gone && (started || calm) ? { x: bx, y: by, r, rot } : null }
+        if (wool) wool.draw(shot)
+        else gpu?.draw(shot)
       }
       if (moving && seen) raf = requestAnimationFrame(frame)
       else last = 0
@@ -979,12 +1659,28 @@ export function YarnUnwindScroll({
       if (!raf && !dead && seen) raf = requestAnimationFrame(frame)
     }
 
-    const onLost = (e: Event) => e.preventDefault()
-    const onBack = () => {
-      gpu = createRenderer(canvas)
-      layout()
-      wake()
+    // If the graphics card is lost and does not come back, carry on without it.
+    let wait = 0
+    const swap = () => {
+      if (dead || wool) return
+      gpu = null
+      canvas.style.display = "none"
+      wool = createWool(woolRef.current!, color)
+      again()
     }
+    const onLost = (e: Event) => {
+      e.preventDefault()
+      wait = window.setTimeout(swap, 1500)
+    }
+    const again = () => { if (gate) { layout(); wake() } }
+    const onBack = () => {
+      clearTimeout(wait)
+      if (wool) return
+      gpu = createRenderer(canvas)
+      if (gpu) again()
+      else swap()
+    }
+    let gate = false
     let ro: ResizeObserver | null = null
     let io: IntersectionObserver | null = null
 
@@ -1008,7 +1704,6 @@ export function YarnUnwindScroll({
     }, { rootMargin: "20%" })
     io.observe(root)
     // Weaving needs the real letters, so wait for the font, but not for long.
-    let gate = false
     const go = () => {
       if (!gate) { gate = true; begin() }
     }
@@ -1022,7 +1717,7 @@ export function YarnUnwindScroll({
       }
     }
     fontReady().then(go)
-    const relayout = () => { if (gate) { layout(); wake() } }
+    const relayout = again
     document.fonts.addEventListener("loadingdone", relayout)
 
     window.addEventListener("scroll", wake, { passive: true, capture: true })
@@ -1032,6 +1727,9 @@ export function YarnUnwindScroll({
     still.addEventListener("change", relayout)
     return () => {
       dead = true
+      clearTimeout(wait)
+      wool?.stop()
+      canvas.style.display = ""
       cancelAnimationFrame(raf)
       clearTimeout(late)
       ro?.disconnect()
@@ -1052,12 +1750,8 @@ export function YarnUnwindScroll({
     <section ref={rootRef} className={"yus-root yus-" + phase + " " + className} style={{ "--yus-h": h, "--yus-w": fit } as React.CSSProperties}>
       <link rel="stylesheet" href={FONT_HREF} />
       <style>{CSS}</style>
-      {flat && (
-        <svg className="yus-flat" viewBox={"0 0 " + flat.w + " " + flat.h} aria-hidden="true">
-          <path d={flat.d} fill="none" stroke={yarn} strokeWidth={flat.t} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      )}
       <canvas ref={canvasRef} aria-hidden="true" />
+      <div ref={woolRef} className="yus-wool" aria-hidden="true" />
       <div className="yus-sec yus-hero">
         <h1 ref={h1Ref} className="yus-h1" aria-label={lines.join(" ")}>
           {lines.map((line, i) => (

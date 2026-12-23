@@ -20,7 +20,9 @@ assert.doesNotMatch(css, /`|\$\{|@import/)
 assert.match(css, /canvas[^}]*max-width:none/)
 assert.match(src, /prefers-reduced-motion: reduce/)
 assert.match(src, /new IntersectionObserver/)
-assert.match(src, /setFlat\(\{/, "a flat line without WebGL2")
+assert.match(src, /gpu \? null : createWool\(/, "the same wool without WebGL2")
+assert.doesNotMatch(src, /setFlat|<svg/)
+assert.match(css, /min-height:max\(calc\(var\(--ysf-h\)\*\.46\),min\(29\.5cqw,calc\(var\(--ysf-h\) - 330px\)\)\)/, "short frames fit the whole footer")
 assert.match(src, /webglcontextlost[\s\S]*webglcontextrestored/)
 assert.doesNotMatch(src, /pointermove|mousemove/, "laid yarn stays put")
 assert.ok(existsSync(at(`media/${slug}/cover.png`)) && existsSync(at(`media/${slug}/thumb.webp`)), "cover and thumb")
@@ -53,4 +55,20 @@ for (const [name, pts, T, W] of routes) {
   assert.ok(mesh.every(Number.isFinite), name + ": the mesh has a hole")
 }
 for (const [name, pts, , W] of routes) assert.ok(pts.slice(1).every(([x]) => x > 0 && x < W), name + " leaves the footer")
+
+// Without WebGL2 the same wool is painted on 2D canvases. Both yarn pieces carry the same painter.
+const woolOf = (t) => t.slice(t.indexOf("// #region wool"), t.indexOf("const BAND ="))
+const other = readFileSync(at("components/yarn-unwind-scroll/yarn-unwind-scroll.tsx"), "utf8").replace(/\r\n/g, "\n")
+assert.ok(woolOf(src).length > 1000)
+assert.equal(woolOf(src), woolOf(other), "the painter has drifted from yarn-unwind-scroll")
+const pure = src.slice(src.indexOf("// #region wool"), src.indexOf("// #endregion", src.indexOf("// #region wool")))
+const shared = src.match(/^const (?:STRIDE|LEAD|GRAIN)\b.*$/gm)?.join("\n") ?? ""
+const wool = new Function(stripTypeScriptTypes(shared + "\n" + pure) + ";return{strandTile}")()
+{
+  const T = 30
+  const line = resample([[20, 60], [120, 64], [240, 56], [360, 60]], T / 7)
+  const mesh = meshOf(line.x, line.y, T, T / 7, 7, new Uint8Array(line.x.length))
+  const tile = wool.strandTile(mesh, 30, 35, 1, { q: 1, T, end: 1e6, yarn: [0.93, 0.18, 0.42], ink: null })
+  assert.ok(tile, "a piece of yarn paints something")
+}
 console.log("yarn-signature-footer: ok")
