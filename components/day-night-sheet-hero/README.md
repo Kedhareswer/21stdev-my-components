@@ -6,12 +6,13 @@ Your name stands in a daytime sky with a clear ribbed sheet lying on top. Throug
 - **Real rib optics.** Each rib magnifies the strip beneath it, and the last few ribs at either edge still catch the daylight.
 - **The name sits in the scene.** Bright clouds drift in front of the lower part of the letters.
 - **Reduced motion:** the sheet and sky hold still. Dragging still works.
-- **Without WebGL2** it shows the day picture with the name as text.
+- **It opens by itself:** the sheet slides in from the left and settles over the first letters.
+- **Without WebGL2** (or if the graphics context is lost) a 2D canvas draws the same sky, ribs, glow and shadow, and it still moves and drags. The clouds hold still there.
 
 ```tsx
 import DayNightSheetHero from "@/components/ui/day-night-sheet-hero"
 
-<DayNightSheetHero height={720} />
+<DayNightSheetHero height="min(100svh, 720px)" />
 
 <DayNightSheetHero name="Ada" line="I design calm software." ctaLabel="See my work" ctaHref="/work" />
 ```
@@ -28,6 +29,6 @@ import DayNightSheetHero from "@/components/ui/day-night-sheet-hero"
 | `line`, `ctaLabel`, `ctaHref` | none | Optional line and button; the sheet stays clear of them |
 | `height` | `"100svh"` | |
 
-Images from another domain must send CORS headers, because they are drawn with WebGL2.
+Images from another domain must send CORS headers, because they are drawn on a canvas.
 
 React only. Font: Archivo, from Google Fonts.
