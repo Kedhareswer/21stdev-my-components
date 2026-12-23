@@ -26,7 +26,7 @@ assert.doesNotMatch(src, /pointermove|mousemove/, "laid yarn stays put")
 assert.ok(existsSync(at(`media/${slug}/cover.png`)) && existsSync(at(`media/${slug}/thumb.webp`)), "cover and thumb")
 
 const region = src.slice(src.indexOf("// #region path"), src.indexOf("// #endregion"))
-const lib = new Function(stripTypeScriptTypes(region) + ";return{GLYPHS,lettersOf,writeWord,routeOf,resample,scheduleOf,lookup,weave,meshOf}")()
+const lib = new Function(stripTypeScriptTypes(region) + ";return{GLYPHS,lettersOf,writeWord,routeOf,resample,sizesOf,scheduleOf,lookup,weave,meshOf}")()
 const { GLYPHS, lettersOf, writeWord, routeOf, resample, meshOf } = lib
 
 for (const c of "abcdefghijklmnopqrstuvwxyz") assert.ok(GLYPHS[c]?.length > 3, "no glyph for " + c)
@@ -41,12 +41,25 @@ for (const [W, H, em] of [[1440, 900, 219], [1024, 768, 155], [390, 844, 59]])
     const T = Math.max(8, em * 0.15)
     const lh = W < 641 ? 1.3 : 1
     const rows = [[0.05, 0.9], [0.3, 0.95], [0.14, 0.76]].map(([l, r], i) => box(l * W, H * 0.085 + em * lh * i, r * W, H * 0.085 + em * lh * (i + 1)))
-    const { pts, rest, word: at } = routeOf({ R: em * 0.5, W, H, T, rows, em, s1: box(W * 0.4, H * 1.4, W * 0.9, H * 1.6), s2: box(W * 0.05, H * 2.2, W * 0.7, H * 2.4), cta: box(W * 0.4, H * 3.8, W * 0.6, H * 3.87), word })
+    const { pts, rest, word: at } = routeOf({ R: Math.max(T * 2.4, Math.min(em * 0.45, W * 0.12), W < 641 ? W * 0.17 : 0), W, H, T, rows, em, s1: box(W * 0.4, H * 1.4, W * 0.9, H * 1.6), s2: box(W * 0.05, H * 2.2, W * 0.7, H * 2.4), cta: box(W * 0.4, H * 3.8, W * 0.6, H * 3.87), word })
     routes.push([word + " at " + W, pts, T, W])
     // The ball's place only ever moves on as the page scrolls, and it reaches the last sample.
     const line = resample(pts, T / 7)
-    const plan = lib.scheduleOf(line.y, line.marks[rest], line.marks[at], H, H * 3, H * 3)
-    for (let i = line.marks[rest] + 1; i < plan.length; i++) assert.ok(plan[i] >= plan[i - 1] - 1e-3, "schedule goes back at " + i)
+    const [a, n] = [line.marks[rest], line.x.length]
+    const R0 = Math.max(T * 2.4, Math.min(em * 0.45, W * 0.12), W < 641 ? W * 0.17 : 0)
+    const R = lib.sizesOf(line.x, W, T, R0, a, T / 7)
+    for (let i = a; i < n; i++) assert.ok(Math.min(line.x[i], W - line.x[i]) - R[i] > -1, `${word} at ${W}: ball over the side at sample ${i}`)
+    const { plan, from, to } = lib.scheduleOf(line.y, R, a, line.marks[at], H, H * 3, H * 3)
+    for (const q of [plan, from, to]) for (let i = a + 1; i < n; i++) assert.ok(q[i] >= q[i - 1] - 2e-3, `${word} at ${W}: schedule goes back at ${i}`)
+    // And it never leaps: no bit of scroll lays a whole row of yarn at once.
+    for (let s = 0; s < H * 3 - 12; s += 6) for (const q of [plan, from, to]) assert.ok((lib.lookup(q, a, s + 12) - lib.lookup(q, a, s)) * (T / 7) < W, `${word} at ${W}: leap at scroll ${s}`)
+    // At rest, or as far behind as a hard scroll can leave it, the whole ball is on screen.
+    for (let s = 0; s <= H * 3; s += 7)
+      for (const q of [plan, from, to]) {
+        const i = Math.round(lib.lookup(q, a, s))
+        const over = Math.max(line.y[i] + R[i] - s - H, s - line.y[i] + R[i])
+        assert.ok(over < 1, `${word} at ${W}: ball ${over.toFixed(0)}px off screen at scroll ${s}`)
+      }
     assert.equal(lib.lookup(plan, line.marks[rest], 0), line.marks[rest])
     assert.equal(lib.lookup(plan, line.marks[rest], H * 3), plan.length - 1)
   }

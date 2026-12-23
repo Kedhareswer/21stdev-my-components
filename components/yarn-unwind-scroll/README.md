@@ -3,7 +3,7 @@
 A ball of wool rolls in, threads itself over and under the letters of the headline, then rolls down the page as you scroll. It curls beside one line, loops into a row under the next, gets smaller as the yarn leaves it, and runs out exactly as it finishes writing the closing word.
 
 - **Really woven.** The headline is ordinary page text. The yarn passes behind some letters and in front of others, with a shadow at each crossing.
-- **Tied to the scroll.** Scroll down and the ball lays yarn, scroll up and it winds back on. The ball eases after the page and hurries when it nears an edge, so it catches up quickly after a hard scroll.
+- **Tied to the scroll.** Scroll down and the ball lays yarn, scroll up and it winds back on. The ball eases after the page and hurries as it nears an edge, so the whole ball stays on screen however hard you scroll. Jump straight to another part of the page and it picks up from there.
 - **Laid yarn stays put.** Nothing wiggles, and the pointer doesn't move it.
 - **Any word, any headline.** The path is worked out from the real text boxes, with its own route on phones. The word is one unbroken line, so `t` has no bar and `i` and `j` have no dot.
 - **Reduced motion:** the whole length is already laid out, and there is no ball.

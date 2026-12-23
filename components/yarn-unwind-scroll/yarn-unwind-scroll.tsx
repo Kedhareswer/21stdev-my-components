@@ -130,8 +130,8 @@ type Route = { pts: Pt[]; rest: number; word: number }
 function routeOf(o: { R: number; W: number; H: number; T: number; rows: Box[]; em: number; s1: Box; s2: Box; cta: Box; word: string }): Route {
   const { R, W, H, T, rows, em, s1, s2 } = o
   const phone = W < 641
-  const inL = R * (phone ? 0.86 : 0.95) + T * 0.6
-  const inR = W - inL
+  const inL = R * (phone ? 1.02 : 0.95) + T * 0.6
+  const inR = phone ? W - R * 0.86 - T * 0.6 : W - inL
   const pts: Pt[] = []
   const clampX = (x: number) => Math.max(T * 1.1, Math.min(W - T * 1.1, x))
   // Through the headline, one row at a time, turning round at each end.
@@ -173,8 +173,8 @@ function routeOf(o: { R: number; W: number; H: number; T: number; rows: Box[]; e
     pts.push([cx + Math.cos(a) * g, cy + Math.sin(a) * g])
   }
   if (phone) {
-    pts.push([inR - T, cy + cr * 1.9], [inR + T, (s1.t + u1) / 2])
-    for (let k = 0; k <= 4; k++) pts.push([inR - R * 0.4 - ((inR - R * 0.4 - s1.l - T) * k) / 4, u1 + (k % 2 ? 1 : -1) * T * 0.35])
+    pts.push([inR - T, cy + cr * 1.9], [inR, (s1.t + u1) / 2])
+    for (let k = 0; k <= 4; k++) pts.push([inR - R * 0.4 - ((inR - R * 0.7 - inL) * k) / 4, u1 + (k % 2 ? 1 : -1) * T * 0.35])
     pts.push([inL, u1 + R * 1.3], [W * 0.5, (u1 + H * 2.02) / 2])
   } else {
     pts.push([cx - cr * 1.5, cy + cr * 0.4], [cx - cr * 0.9, u1 - T], [(cx + s1.l) / 2, u1 + T * 0.7])
@@ -195,7 +195,7 @@ function routeOf(o: { R: number; W: number; H: number; T: number; rows: Box[]; e
   // Out at the left and into the word.
   const top = H * 3
   const word = writeWord(o.word, { l: W * (phone ? 0.08 : 0.1), r: W * (phone ? 0.92 : 0.9), t: top + H * 0.12, b: o.cta.t - H * 0.11 })
-  pts.push([inL, ly + r * 1.5], [inL, (ly + r + word[0][1]) / 2], [Math.max(T, word[0][0] - W * 0.05), word[0][1] + T * 1.1])
+  pts.push([inL, ly + r * 1.5], [inL, (ly + r + word[0][1]) / 2], [phone ? word[0][0] - W * 0.01 : Math.max(T, word[0][0] - W * 0.05), word[0][1] + T * 1.1])
   const at = pts.length
   pts.push(...word)
   return { pts, rest, word: at }
@@ -277,8 +277,47 @@ function resample(pts: Pt[], ds: number) {
   return { x: Float32Array.from(ex), y: Float32Array.from(ey), marks: marks.map((m) => to[m]) }
 }
 
-/** For each sample from `rest` on, the scroll offset at which the ball should be there. Always increasing. */
-function scheduleOf(y: Float32Array, rest: number, word: number, view: number, wordTop: number, end: number) {
+/** The ball's radius at each sample: it shrinks as the yarn leaves it, a little early where the line runs close to a side. */
+function sizesOf(x: Float32Array, W: number, T: number, R: number, rest: number, ds: number) {
+  const n = x.length
+  const r = new Float32Array(n)
+  for (let i = 0; i < n; i++) r[i] = T * 0.42 + (R - T * 0.42) * Math.cbrt(Math.max(0, Math.min(1, (n - 1 - i) / Math.max(1, n - 1 - rest))))
+  for (let i = n - 1, room = Infinity; i >= rest; i--) {
+    room = Math.min(room + ds * 0.06, Math.max(T * 0.42, Math.min(x[i], W - x[i]) - 2))
+    r[i] = Math.min(r[i], room)
+  }
+  // It never grows back.
+  for (let i = 1; i < n; i++) r[i] = Math.min(r[i], r[i - 1])
+  return r
+}
+
+/** Smooth a rising curve again and again while holding it between two others, so no part of it runs flat. */
+function settle(p: Float32Array, lo: (i: number) => number, hi: (i: number) => number, a: number, passes: number) {
+  const z = p.length - 1
+  const run = Math.max(1, Math.round((z - a) / 40))
+  const q = p.slice()
+  for (let pass = 0; pass <= passes; pass++) {
+    if (pass) {
+      const o = q.slice()
+      const get = (i: number) => (i < a ? 2 * o[a] - o[Math.min(z, 2 * a - i)] : i > z ? 2 * o[z] - o[Math.max(a, 2 * z - i)] : o[i])
+      let sum = 0
+      for (let i = a - run; i <= a + run; i++) sum += get(i)
+      for (let i = a; i <= z; i++) {
+        q[i] = sum / (2 * run + 1)
+        sum += get(i + run + 1) - get(i - run)
+      }
+    }
+    for (let i = a; i <= z; i++) q[i] = Math.max(lo(i), Math.min(hi(i), q[i]))
+  }
+  return q
+}
+
+/**
+ * For each sample from `rest` on, the scroll offset at which the ball should be there (`plan`), and the
+ * offsets between which it may be there with the whole ball on screen (`from` to `to`). All three only
+ * ever increase, so the ball never has to leap from one part of the line to another.
+ */
+function scheduleOf(y: Float32Array, r: Float32Array, rest: number, word: number, view: number, wordTop: number, end: number) {
   const n = y.length
   const p = new Float32Array(n)
   const y0 = y[rest]
@@ -305,8 +344,20 @@ function scheduleOf(y: Float32Array, rest: number, word: number, view: number, w
   const b = Math.max(a + 1, p[word])
   for (let i = rest; i <= word; i++) p[i] = ((p[i] - a) / (b - a)) * pw * 0.94 + ((i - rest) / (word - rest)) * pw * 0.06
   for (let i = word + 1; i < n; i++) p[i] = pw + ((end * 0.985 - pw) * (i - word)) / (n - 1 - word)
-  for (let i = 0; i < rest; i++) p[i] = (i - rest) * 1e-3
-  return p
+  // Scrolled back past `low` the ball, or some yarn before it, is under the screen; past `high`, over the top of it.
+  const low = new Float32Array(n)
+  const high = new Float32Array(n)
+  const pad = view * 0.015
+  for (let i = rest, m = -Infinity; i < n; i++) low[i] = m = Math.max(m, y[i] + r[i] + pad - view)
+  for (let i = n - 1, m = Infinity; i >= rest; i--) high[i] = m = Math.min(m, y[i] - r[i] - pad)
+  // On a screen too short for the word, there is no such range: go by the lower edge.
+  for (let i = rest; i < n; i++) high[i] = Math.max(high[i], low[i] + 1)
+  const mix = (i: number, k: number) => low[i] + (high[i] - low[i]) * k
+  const plan = settle(p, (i) => mix(i, 0.26), (i) => mix(i, 0.74), rest, 200)
+  const from = settle(plan.map((v, i) => low[i] + (v - low[i]) * 0.3), (i) => low[i], (i) => low[i] + (plan[i] - low[i]) * 0.9, rest, 120)
+  const to = settle(plan.map((v, i) => high[i] + (v - high[i]) * 0.3), (i) => high[i] + (plan[i] - high[i]) * 0.9, (i) => high[i], rest, 120)
+  for (let i = 0; i < rest; i++) plan[i] = from[i] = to[i] = (i - rest) * 1e-3
+  return { plan, from, to }
 }
 
 /** The (fractional) sample whose scheduled offset is `v`. */
@@ -718,12 +769,18 @@ export function YarnUnwindScroll({
     let R0 = 80
     let X = new Float32Array(0)
     let Y = X
+    let size = X
     let plan = X
+    let from = X
+    let to = X
     let inkBox = [0, 0, 1, 1]
 
     // Motion.
     let tip = 0
     let started = 0
+    let held = false
+    let lead = 0
+    let lastScroll = 0
     let last = 0
     let dirty = true
     let rolled = -1
@@ -754,11 +811,6 @@ export function YarnUnwindScroll({
       }
     }
 
-    const radiusAt = (i: number) => {
-      const left = Math.max(0, Math.min(1, (n - 1 - i) / Math.max(1, n - 1 - rest)))
-      return T * 0.42 + (R0 - T * 0.42) * Math.cbrt(left)
-    }
-
     const layout = () => {
       const rr = root.getBoundingClientRect()
       W = root.clientWidth
@@ -787,7 +839,8 @@ export function YarnUnwindScroll({
       Y = line.y
       n = X.length
       rest = line.marks[route.rest]
-      plan = scheduleOf(Y, rest, line.marks[route.word], view, (rootH * 3) / 4, Math.max(1, rootH - view))
+      size = sizesOf(X, W, T, R0, rest, ds)
+      ;({ plan, from, to } = scheduleOf(Y, size, rest, line.marks[route.word], view, (rootH * 3) / 4, Math.max(1, rootH - view)))
       tip = Math.min(n - 1, was * (n - 1))
       rolled = -1
 
@@ -850,6 +903,10 @@ export function YarnUnwindScroll({
       const rr = root.getBoundingClientRect()
       const scroll = Math.max(0, Math.min(rootH - view, -rr.top))
       const calm = still.matches
+      const moved = Math.max(-0.15 * view, Math.min(0.15 * view, scroll - lastScroll))
+      lastScroll = scroll
+      lead += (moved - lead) * 0.55
+      if (Math.abs(lead) < 0.5) lead = 0
       let moving = false
 
       // Where the ball should be, and how it gets there.
@@ -859,20 +916,25 @@ export function YarnUnwindScroll({
         const e = t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2
         const want = e < 1 ? e * lookup(plan, rest, scroll) : lookup(plan, rest, scroll)
         // The nearer the ball is to an edge of the screen, the faster it catches up.
-        const spot = (Y[Math.min(n - 1, Math.round(tip))] - scroll) / view
-        const rush = e < 1 ? 0 : Math.max(0, Math.min(1, Math.max((spot - 0.72) / 0.2, (0.24 - spot) / 0.2)))
-        let step = (want - tip) * (1 - Math.exp(-dt / (e < 1 ? 0.12 : 0.42 - 0.37 * rush)))
+        const at = Math.max(rest, Math.min(n - 1, Math.round(tip)))
+        const stray = (scroll - plan[at]) / ((scroll < plan[at] ? from[at] - plan[at] : to[at] - plan[at]) || 1)
+        const rush = e < 1 ? 0 : Math.max(0, Math.min(1, stray / 0.8))
+        let step = (want - tip) * (1 - Math.exp(-dt / (e < 1 ? 0.12 : 0.42 - 0.36 * rush)))
         const cap = (Math.max(2600, W * 2.6) * (1 + 4 * rush) * dt) / ds
         step = Math.max(-cap * 1.6, Math.min(cap, step))
         tip += step
-        // Never let a fast flick leave the ball behind, off either edge of the screen.
-        if (e >= 1) {
-          tip = Math.max(tip, lookup(plan, rest, scroll - view * 0.42))
-          tip = Math.min(tip, lookup(plan, rest, scroll + view * 0.16))
+        // However hard the scroll, keep the whole ball on screen, once it has rolled in and caught up.
+        // The page can move on before this frame is shown, so allow for about one more frame of the same scroll.
+        const least = lookup(to, rest, scroll)
+        const most = lookup(from, rest, scroll)
+        if (e >= 1 && tip >= least && tip <= most) held = true
+        if (held) {
+          const soon = scroll + lead
+          tip = Math.max(least, Math.min(most, Math.max(lookup(to, rest, soon), Math.min(lookup(from, rest, soon), tip))))
         }
         if (Math.abs(want - tip) < 0.05) tip = want
         else moving = true
-        if (e < 1) moving = true
+        if (e < 1 || lead) moving = true
       }
 
       const top = Math.round(Math.max(0, Math.min(rootH - cvH, -rr.top - (cvH - view) / 2)))
@@ -886,7 +948,7 @@ export function YarnUnwindScroll({
       a = Math.max(0, a - 4)
       b = Math.min(end + 1, b + 4)
 
-      const r = radiusAt(tip)
+      const r = size[end] + (size[end + 1] - size[end]) * f
       const bx = X[end] + (X[end + 1] - X[end]) * f
       const by = Y[end] + (Y[end + 1] - Y[end]) * f
       if (rolled >= 0 && rolled !== tip) {
