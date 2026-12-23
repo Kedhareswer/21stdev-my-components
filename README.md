@@ -10,7 +10,7 @@
 [![Live previews](https://img.shields.io/badge/Live_previews-kedhar--components.pages.dev-f97316?style=for-the-badge)](https://kedhar-components.pages.dev/)
 [![Portfolio](https://img.shields.io/badge/Portfolio-kedhar.pages.dev-4f46e5?style=for-the-badge)](https://kedhar.pages.dev/?ref=21st.dev)
 
-![Pieces](https://img.shields.io/badge/pieces-358-111?style=flat-square)
+![Pieces](https://img.shields.io/badge/pieces-360-111?style=flat-square)
 ![Templates](https://img.shields.io/badge/full--page_templates-75-111?style=flat-square)
 ![React](https://img.shields.io/badge/React_18-TypeScript-3178c6?style=flat-square&logo=react&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind_CSS-v4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
@@ -26,7 +26,7 @@
 
 The authoring repo behind my [21st.dev profile](https://21st.dev/@kedhareswer). If a piece is live there, its source is here. If it isn't here, it isn't public.
 
-**358 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 75 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
+**360 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 75 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
 
 This repo is the source and 21st.dev is the distribution channel. Every publish is a commit, so nothing gets hand-edited downstream and any version is one `git log` away.
 
@@ -77,14 +77,14 @@ This repo is the source and 21st.dev is the distribution channel. Every publish 
 | Preloaders & loaders | 38 |
 | Hero sections | 38 |
 | Navigation & headers | 9 |
-| Footers | 30 |
+| Footers | 31 |
 | Carousels & sliders | 33 |
 | Galleries & showcases | 15 |
-| Scroll & reveal effects | 19 |
+| Scroll & reveal effects | 20 |
 | Buttons, forms & micro-interactions | 28 |
 | Cards, lists & content sections | 33 |
 | Backgrounds, shaders & visual effects | 40 |
-| **Total** | **358** |
+| **Total** | **360** |
 
 The full list, with a one-line description and links for every piece, is in [the catalog](#catalog) below.
 
@@ -388,7 +388,7 @@ Navbars, mega headers, menus and dropdowns.
 </details>
 
 <details>
-<summary><b>Footers</b> — 30</summary>
+<summary><b>Footers</b> — 31</summary>
 
 Closing sections, from quiet link grids to full illustrated scenes.
 
@@ -424,6 +424,7 @@ Closing sections, from quiet link grids to full illustrated scenes.
 | **Tuck Pile Footer** | A dark closing footer with one physical idea: a loose pile of snapshots, a handwritten note and a chalk sketch, tucked behind the link panel like… | [Demo](https://kedhar-components.pages.dev/#tuck-pile-footer) · [21st](https://21st.dev/@kedhareswer/components/tuck-pile-footer) · [Source](components/tuck-pile-footer) |
 | **Vale Waitlist Footer** | A closing footer that ends the page in a painted highland valley. | [Demo](https://kedhar-components.pages.dev/#vale-waitlist-footer) · [21st](https://21st.dev/@kedhareswer/components/vale-waitlist-footer) · [Source](components/vale-waitlist-footer) |
 | **Wild Hunt Footer** | A poster-red site footer under a romantic painting. | [Demo](https://kedhar-components.pages.dev/#wild-hunt-footer) · [21st](https://21st.dev/@kedhareswer/components/wild-hunt-footer) · [Source](components/wild-hunt-footer) |
+| **Yarn Signature Footer** | A ball of yarn rolls in, lays the divider and signs your name across the footer. | [Demo](https://kedhar-components.pages.dev/#yarn-signature-footer) · [Source](components/yarn-signature-footer) |
 
 </details>
 
@@ -496,7 +497,7 @@ Image walls, lookbooks and product showrooms.
 </details>
 
 <details>
-<summary><b>Scroll & reveal effects</b> — 19</summary>
+<summary><b>Scroll & reveal effects</b> — 20</summary>
 
 Scroll-scrubbed stories, pinned sequences, peels and curtain reveals.
 
@@ -521,6 +522,7 @@ Scroll-scrubbed stories, pinned sequences, peels and curtain reveals.
 | **Tiger Tear Reveal** | A scroll-driven poster hero. | [Demo](https://kedhar-components.pages.dev/#tiger-tear-reveal) · [21st](https://21st.dev/@kedhareswer/components/tiger-tear-reveal) · [Source](components/tiger-tear-reveal) |
 | **Tile Scrollbar** | A scrollbar built out of tiles on a tilted tray. | [Demo](https://kedhar-components.pages.dev/#tile-scrollbar) · [21st](https://21st.dev/@kedhareswer/components/tile-scrollbar) · [Source](components/tile-scrollbar) |
 | **Tilt Stack Scroll** | Full-bleed photo cards that stack as the page scrolls. | [Demo](https://kedhar-components.pages.dev/#tilt-stack-scroll) · [21st](https://21st.dev/@kedhareswer/components/tilt-stack-scroll) · [Source](components/tilt-stack-scroll) |
+| **Yarn Unwind Scroll** | A ball of wool weaves through the headline, unrolls down the page as you scroll and ends by writing your name. | [Demo](https://kedhar-components.pages.dev/#yarn-unwind-scroll) · [Source](components/yarn-unwind-scroll) |
 
 </details>
 

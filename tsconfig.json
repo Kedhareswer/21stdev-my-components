@@ -372,7 +372,9 @@
       "@/components/ui/lenticular-card-row": ["./components/lenticular-card-row/lenticular-card-row.tsx"],
       "@/components/ui/day-night-sheet-hero": ["./components/day-night-sheet-hero/day-night-sheet-hero.tsx"],
       "@/components/ui/sequin-wall-hero": ["./components/sequin-wall-hero/sequin-wall-hero.tsx"],
-      "@/components/ui/reeded-gradient-hero": ["./components/reeded-gradient-hero/reeded-gradient-hero.tsx"]
+      "@/components/ui/reeded-gradient-hero": ["./components/reeded-gradient-hero/reeded-gradient-hero.tsx"],
+      "@/components/ui/yarn-unwind-scroll": ["./components/yarn-unwind-scroll/yarn-unwind-scroll.tsx"],
+      "@/components/ui/yarn-signature-footer": ["./components/yarn-signature-footer/yarn-signature-footer.tsx"]
     }
   },
   "include": ["components", "dev", "vite.config.ts"]
