@@ -1587,6 +1587,13 @@ export function YarnUnwindScroll({
       if (Math.abs(lead) < 0.5) lead = 0
       let moving = false
 
+      // Without WebGL the ball's surface is made a little at a time while the headline rises; the ball waits for it.
+      const bare = !calm && !!wool && !wool.ready()
+      if (bare) {
+        moving = true
+        if (started && !tip) started = Math.max(started, now - 650)
+      }
+
       // Where the ball should be, and how it gets there.
       if (calm) tip = n - 1
       else if (started) {
@@ -1647,7 +1654,7 @@ export function YarnUnwindScroll({
         lastTop = rr.top
         canvas.style.transform = "translateY(" + top + "px)"
         const gone = tip >= n - 1.5
-        const shot = { from: a, to: tip > 0 ? Math.min(b, end) : -1, last: end, end: gone ? tip / GRAIN : 1e6, w: W, h: cvH, top, T, yarn: color, shade: 0.5, inkBox, ball: !gone && (started || calm) ? { x: bx, y: by, r, rot } : null }
+        const shot = { from: a, to: tip > 0 ? Math.min(b, end) : -1, last: end, end: gone ? tip / GRAIN : 1e6, w: W, h: cvH, top, T, yarn: color, shade: 0.5, inkBox, ball: !gone && !bare && (started || calm) ? { x: bx, y: by, r, rot } : null }
         if (wool) wool.draw(shot)
         else gpu?.draw(shot)
       }
