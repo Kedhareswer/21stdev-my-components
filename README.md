@@ -10,7 +10,7 @@
 [![Live previews](https://img.shields.io/badge/Live_previews-kedhar--components.pages.dev-f97316?style=for-the-badge)](https://kedhar-components.pages.dev/)
 [![Portfolio](https://img.shields.io/badge/Portfolio-kedhar.pages.dev-4f46e5?style=for-the-badge)](https://kedhar.pages.dev/?ref=21st.dev)
 
-![Pieces](https://img.shields.io/badge/pieces-355-111?style=flat-square)
+![Pieces](https://img.shields.io/badge/pieces-356-111?style=flat-square)
 ![Templates](https://img.shields.io/badge/full--page_templates-74-111?style=flat-square)
 ![React](https://img.shields.io/badge/React_18-TypeScript-3178c6?style=flat-square&logo=react&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind_CSS-v4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
@@ -26,7 +26,7 @@
 
 The authoring repo behind my [21st.dev profile](https://21st.dev/@kedhareswer). If a piece is live there, its source is here. If it isn't here, it isn't public.
 
-**355 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 74 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
+**356 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 74 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
 
 This repo is the source and 21st.dev is the distribution channel. Every publish is a commit, so nothing gets hand-edited downstream and any version is one `git log` away.
 
@@ -75,7 +75,7 @@ This repo is the source and 21st.dev is the distribution channel. Every publish 
 |---|---|
 | Templates & landing pages | 74 |
 | Preloaders & loaders | 38 |
-| Hero sections | 36 |
+| Hero sections | 37 |
 | Navigation & headers | 9 |
 | Footers | 30 |
 | Carousels & sliders | 33 |
@@ -84,7 +84,7 @@ This repo is the source and 21st.dev is the distribution channel. Every publish 
 | Buttons, forms & micro-interactions | 28 |
 | Cards, lists & content sections | 33 |
 | Backgrounds, shaders & visual effects | 40 |
-| **Total** | **355** |
+| **Total** | **356** |
 
 The full list, with a one-line description and links for every piece, is in [the catalog](#catalog) below.
 
@@ -320,7 +320,7 @@ Intro screens and loading states that hand off cleanly to the page underneath.
 </details>
 
 <details>
-<summary><b>Hero sections</b> — 36</summary>
+<summary><b>Hero sections</b> — 37</summary>
 
 Above-the-fold openers. Most are full-bleed and take a `height` prop.
 
@@ -352,6 +352,7 @@ Above-the-fold openers. Most are full-bleed and take a `height` prop.
 | **Polaroid Zine Hero** | An editorial zine page as a hero: a cream sheet with a taped typewritten slip, a centre print whose subject is cut out of its own frame, five… | [Demo](https://kedhar-components.pages.dev/#polaroid-zine-hero) · [Source](components/polaroid-zine-hero) |
 | **Pop Burst CRT Hero** | A poster-style landing hero. | [Demo](https://kedhar-components.pages.dev/#pop-burst-crt-hero) · [Source](components/pop-burst-crt-hero) |
 | **Pulse Stripe Hero** | A landing-page opener in three beats. | [Demo](https://kedhar-components.pages.dev/#pulse-stripe-hero) · [21st](https://21st.dev/@kedhareswer/components/pulse-stripe-hero) · [Source](components/pulse-stripe-hero) |
+| **Sequin Wall Hero** | A curtain of flip sequins that writes your name. Brush it and the sequins turn over, then the letters repair themselves. | [Demo](https://kedhar-components.pages.dev/#sequin-wall-hero) · [Source](components/sequin-wall-hero) |
 | **Serum Dive Scroll Hero** | A pinned, scroll-driven product story for a serum, told in six scenes. | [Demo](https://kedhar-components.pages.dev/#serum-dive-scroll-hero) · [21st](https://21st.dev/@kedhareswer/components/serum-dive-scroll-hero) · [Source](components/serum-dive-scroll-hero) |
 | **Silk Mesh Shader Hero** | A full-bleed hero painted by one WebGL fragment shader. | [Demo](https://kedhar-components.pages.dev/#silk-mesh-shader-hero) · [21st](https://21st.dev/@kedhareswer/components/silk-mesh-shader-hero) · [Source](components/silk-mesh-shader-hero) |
 | **Sketch City Hero** | A travel landing hero on warm paper. | [Demo](https://kedhar-components.pages.dev/#sketch-city-hero) · [21st](https://21st.dev/@kedhareswer/components/sketch-city-hero) · [Source](components/sketch-city-hero) |

@@ -369,7 +369,8 @@
       "@/components/ui/waypoint-onboarding": ["./components/waypoint-onboarding/waypoint-onboarding.tsx"],
       "@/components/ui/pop-burst-crt-hero": ["./components/pop-burst-crt-hero/pop-burst-crt-hero.tsx"],
       "@/components/ui/lenticular-card-row": ["./components/lenticular-card-row/lenticular-card-row.tsx"],
-      "@/components/ui/day-night-sheet-hero": ["./components/day-night-sheet-hero/day-night-sheet-hero.tsx"]
+      "@/components/ui/day-night-sheet-hero": ["./components/day-night-sheet-hero/day-night-sheet-hero.tsx"],
+      "@/components/ui/sequin-wall-hero": ["./components/sequin-wall-hero/sequin-wall-hero.tsx"]
     }
   },
   "include": ["components", "dev", "vite.config.ts"]
