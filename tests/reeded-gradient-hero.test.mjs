@@ -14,7 +14,7 @@ assert.deepEqual([...src.matchAll(/^import .*?from ["']([^"']+)["']/gm)].map((m)
 assert.ok(readFileSync(at("tsconfig.json"), "utf8").includes(`"@/components/ui/${slug}"`))
 assert.match(src, /^"use client"/)
 assert.match(src, /height = "100svh"/)
-assert.match(demo, /height=\{\d+\}/)
+assert.match(demo, /height="min\(100svh, 720px\)"/, "fits a short preview frame, never grows huge in a tall one")
 assert.doesNotMatch(src + demo, /\bh-full\b|use(Ref|State|Memo)</)
 for (const name of ["ReededGradient", "LiquidNav", "ReededGradientHero"]) assert.match(src, new RegExp(`export function ${name}\\(`))
 assert.match(src, /export default ReededGradientHero/)
@@ -28,10 +28,12 @@ assert.match(css, /:focus-visible/)
 assert.match(src, /new IntersectionObserver/)
 assert.match(src, /COMPILE_STATUS\)\) return null/, "a failed shader falls back")
 assert.match(src, /webglcontextlost[\s\S]*webglcontextrestored/)
+assert.match(src, /const lost = [\s\S]{0,200}pick\(false\)/, "a lost context carries on in 2D")
+assert.match(src, /ref=\{plain\}[\s\S]*ref=\{glass\}/, "2D needs a canvas that never held WebGL")
 assert.ok(existsSync(at(`media/${slug}/cover.png`)) && existsSync(at(`media/${slug}/thumb.webp`)), "cover and thumb")
 
 const region = src.slice(src.indexOf("// #region maths"), src.indexOf("// #endregion"))
-const m = new Function(stripTypeScriptTypes(region) + ";return{depth,bendFor,ribsFor,pillAt,blend,COPY_AT}")()
+const m = new Function(stripTypeScriptTypes(region) + ";return{depth,bendFor,ribsFor,pillAt,blend,COPY_AT,hairline,paintRibs}")()
 
 // tone: light on top, dark at the bottom, never reversing
 assert.ok(m.depth(0) < 0.01 && m.depth(1) > 0.93)
@@ -48,4 +50,30 @@ assert.equal(m.pillAt(145, joins, 20, 8, 22), 20)
 assert.equal(m.pillAt(90, joins, 20, 8, 22), 8)
 assert.equal(m.pillAt(-1, joins, 20, 8, 22), 0)
 assert.ok(m.blend(20, 23, 4) >= 23)
+
+// the 2D picture: light on top, deep below, hairlines on the ribs, and it moves
+const W = 1440
+const H = 176
+const look = { ribs: 125, bend: 1, copy: 0.21, time: 0, intro: 9, live: 0, pull: 1, lifts: new Float32Array(125), light: [1, 1, 1], left: [0.02, 0.19, 0.24], middle: [0.03, 0.15, 0.2], right: [0.05, 0.12, 0.17] }
+const paint = (o) => {
+  const out = new Uint32Array(W * H)
+  m.paintRibs(out, W, H, { ...look, ...o })
+  return out
+}
+const red = (a, x, y) => a[y * W + x] & 255
+const rest = paint({})
+assert.ok(rest.every((p) => p >>> 24 === 255), "every pixel painted")
+assert.ok(red(rest, 723, 0) > 245 && red(rest, 723, H - 1) < 30)
+for (let y = 1; y < H; y++) assert.ok(red(rest, 723, y) <= red(rest, 723, y - 1))
+const edge = Math.floor((63 * W) / 125 + 0.5) - 1
+assert.ok(red(rest, edge, 80) > red(rest, edge - m.hairline(W, 125), 80) + 4, "hairline")
+assert.ok(paint({ intro: 0 }).every((p) => p === 0xffffffff), "the opening starts on the light tone")
+const differs = (a, b) => a.some((p, i) => p !== b[i])
+assert.ok(differs(paint({ live: 1, time: 5 }), paint({ live: 1, time: 9 })), "drifts")
+const lifts = new Float32Array(125)
+lifts[60] = 1
+const bent = paint({ lifts })
+const mid = Math.floor((60.5 * W) / 125)
+assert.ok(red(bent, mid - 5, 80) - red(bent, mid + 3, 80) > 8, "a rib under the pointer slants")
+for (let y = 0; y < H; y++) assert.equal(bent[y * W + 200], rest[y * W + 200], "ribs far away rest")
 console.log("reeded-gradient-hero: ok")

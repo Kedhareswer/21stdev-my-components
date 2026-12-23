@@ -7,13 +7,13 @@ A waitlist hero behind fluted glass. A gradient falls from white through grey to
 - **Liquid nav.** The pills melt into each other. Hover, tap or tab to a link and its pill swells, then flows on to the next one.
 - **The copy stays readable.** The dark is tied to where the copy starts, so white text never lands on the pale part, at any size.
 - **Reduced motion:** one still frame, nothing moves.
-- **No WebGL2:** the same gradient and ribs in plain CSS.
+- **No WebGL2, a failed shader or a lost context:** the same picture, drawn on a 2D canvas. The opening, the drift and the bending ribs all stay; the slow drift runs at about 30 frames a second to spare the processor.
 - It draws only while on screen.
 
 ```tsx
 import ReededGradientHero from "@/components/ui/reeded-gradient-hero"
 
-<ReededGradientHero height={720} />
+<ReededGradientHero height="min(100svh, 720px)" />
 
 <ReededGradientHero
   title="Plans into *Progress*"
@@ -79,4 +79,4 @@ import { ReededGradient, LiquidNav } from "@/components/ui/reeded-gradient-hero"
 
 On phones the links move to their own row under the mark and the button.
 
-React only, drawn with WebGL2. Fonts: Manrope, Newsreader and Inter, from Google Fonts.
+React only, drawn with WebGL2, or a 2D canvas where that is missing. Fonts: Manrope, Newsreader and Inter, from Google Fonts.

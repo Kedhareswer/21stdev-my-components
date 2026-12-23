@@ -53,9 +53,111 @@ const blend = (a: number, b: number, k: number) => {
   const h = clamp(0.5 + (0.5 * (b - a)) / k, 0, 1)
   return a + (b - a) * h + k * h * (1 - h)
 }
+
+// Everything one frame of the gradient needs. Colours are 0 to 1, `lifts` is one value per rib.
+type Rgb = [number, number, number]
+type Look = {
+  ribs: number
+  bend: number
+  copy: number
+  time: number
+  intro: number
+  live: number
+  pull: number
+  lifts: Float32Array
+  light: Rgb
+  left: Rgb
+  middle: Rgb
+  right: Rgb
+}
+const hairline = (w: number, ribs: number) => Math.max(1, Math.round((w / ribs) * 0.174))
+
+// The shader below in plain arithmetic, for browsers without WebGL2. Every line here
+// mirrors one there: change both. A rib has one position across the box, so its colours
+// are a single ramp: worked out once per rib, then copied to its pixels.
+const STEPS = 2048
+const LOW = -0.2262
+const SPAN = 1.2137 - LOW
+const FINE = 512
+const tones = { ready: false, deep: new Float32Array(STEPS + 1), edge: new Float32Array(STEPS + 1) }
+const paintRibs = (out: Uint32Array, w: number, h: number, a: Look) => {
+  const { ribs, time, live, lifts } = a
+  const { deep, edge } = tones
+  if (!tones.ready)
+    for (let i = 0; i <= STEPS; i++) {
+      const v = LOW + (i / STEPS) * SPAN
+      deep[i] = depth(v)
+      edge[i] = 0.094 * (1 - smooth(0.47, 1.02, v)) + 0.05 * (1 - smooth(0.2, 0.56, v)) + 0.009
+    }
+  tones.ready = true
+  const fall = new Float32Array(h)
+  const free = new Float32Array(h)
+  for (let r = 0; r < h; r++) {
+    fall[r] = Math.pow((r + 0.5) / h, a.bend)
+    free[r] = smooth(0.02, 0.3, (r + 0.5) / h)
+  }
+  const [lr, lg, lb] = a.light.map((n) => n * 255)
+  const stops = new Float64Array([...a.left, ...a.middle, ...a.right].map((n) => n * 255))
+  const glass = new Uint32Array(Math.max(h, FINE + 1))
+  const shine = new Uint32Array(glass.length)
+  const line = hairline(w, ribs)
+  const sway = live * 0.16 * Math.sin(time * 0.19)
+  for (let i = 0; i < ribs; i++) {
+    const x0 = Math.floor((i * w) / ribs + 0.5)
+    const x1 = Math.floor(((i + 1) * w) / ribs + 0.5)
+    const x2 = x1 - line
+    const x = (i + 0.5) / ribs
+    const c = x - 0.5
+    const side = smooth(a.copy, a.copy + 0.3, Math.abs(c))
+    const wave = Math.sin(x * 5.2 + time * 0.31) * 0.6 + Math.sin(x * 9.1 - time * 0.23 + 1.7) * 0.4
+    const drift = live * ((0.045 + 0.055 * side) * wave + 0.045 * (1 - side) + 0.005 * Math.sin(i * 0.7 - time * 0.6))
+    const noise = Math.sin(i * 127.1) * 43758.5453
+    const p = clamp((a.intro - Math.abs(c) * 1.3 - (noise - Math.floor(noise)) * 0.16) / 2.3, 0, 1)
+    const base = ((-0.05 * c - 0.0146) * c - 0.2297) * c * c - 0.0179 * c
+    const rise = 1.3 * Math.pow(1 - p, 3)
+    const gain = 1 + live * 1.2 * Math.pow(0.5 + 0.5 * Math.sin(x * 6 - time * 0.37), 6)
+    const slope = lifts[Math.min(ribs - 1, i + 1)] - lifts[Math.max(0, i - 1)]
+    const slant = a.pull * (lifts[i] * 0.075 + slope * 0.2 * Math.min(1, ribs / 125))
+    // at rest the ramp follows the rows; a bent rib needs every tone within reach
+    const bent = Math.abs(slant) > 0.0015
+    const n = bent ? FINE + 1 : h
+    for (let s = 0; s < n; s++) {
+      const v = bent ? LOW + (s / FINE) * SPAN : fall[s] + base + free[s] * drift - rise
+      const t = (v - LOW) / SPAN
+      const at = t <= 0 ? 0 : t >= 1 ? STEPS : (t * STEPS + 0.5) | 0
+      const k = deep[at]
+      const e = edge[at] * gain
+      const q = clamp(x + 0.1729 * (v - 1) + sway, 0, 1) * 2
+      const from = q < 1 ? 0 : 3
+      const f = q < 1 ? q : q - 1
+      const cr = lr + (stops[from] + (stops[from + 3] - stops[from]) * f - lr) * k
+      const cg = lg + (stops[from + 1] + (stops[from + 4] - stops[from + 1]) * f - lg) * k
+      const cb = lb + (stops[from + 2] + (stops[from + 5] - stops[from + 2]) * f - lb) * k
+      glass[s] = (255 << 24) | ((cb + 0.5) << 16) | ((cg + 0.5) << 8) | (cr + 0.5)
+      shine[s] = (255 << 24) | ((cb + (lb - cb) * e + 0.5) << 16) | ((cg + (lg - cg) * e + 0.5) << 8) | (cr + (lr - cr) * e + 0.5)
+    }
+    for (let r = 0; r < h; r++) {
+      const end = r * w + x1
+      const hair = r * w + x2
+      let o = r * w + x0
+      if (bent) {
+        const v = fall[r] + base + free[r] * drift
+        const reach = (free[r] * (1 - 0.6 * (1 - side) * smooth(0.5, 0.6, v)) * slant * FINE) / SPAN
+        const step = (reach * 2) / (x1 - x0)
+        let s = ((v - rise - LOW) / SPAN) * FINE - reach + step / 2 + 0.5
+        for (; o < end; o++, s += step) out[o] = (o < hair ? glass : shine)[s <= 0 ? 0 : s >= FINE ? FINE : s | 0]
+      } else {
+        const g = glass[r]
+        const e = shine[r]
+        for (; o < hair; o++) out[o] = g
+        for (; o < end; o++) out[o] = e
+      }
+    }
+  }
+}
 // #endregion
 
-const rgb = (hex: string): [number, number, number] => {
+const rgb = (hex: string): Rgb => {
   let h = hex.replace("#", "")
   if (h.length === 3) h = h.replace(/./g, "$&$&")
   const n = parseInt(h.slice(0, 6), 16)
@@ -124,12 +226,15 @@ void main(){
   o=vec4(col+(grain(gl_FragCoord.xy)-.5)/255.,1.);
 }`
 
-function makeScene(canvas: HTMLCanvasElement) {
+type Scene = { size: (w: number, h: number, dpr: number) => void; draw: (a: Look) => void; free: () => void }
+
+function makeScene(canvas: HTMLCanvasElement): Scene | null {
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "low-power" })
-  if (!gl) return null
+  if (!gl || gl.isContextLost()) return null
   const prog = gl.createProgram()!
   for (const [type, text] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as [number, string][]) {
-    const sh = gl.createShader(type)!
+    const sh = gl.createShader(type)
+    if (!sh) return null
     gl.shaderSource(sh, text)
     gl.compileShader(sh)
     if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) return null
@@ -147,11 +252,26 @@ function makeScene(canvas: HTMLCanvasElement) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
   const at: Record<string, WebGLUniformLocation | null> = {}
   const loc = (n: string) => (n in at ? at[n] : (at[n] = gl.getUniformLocation(prog, n)))
+  const set = (n: string, v: number) => gl.uniform1f(loc(n), v)
   return {
-    set: (n: string, v: number) => gl.uniform1f(loc(n), v),
-    rgb: (n: string, hex: string) => gl.uniform3fv(loc(n), rgb(hex)),
-    lift: (d: Float32Array) => gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, d.length, 1, 0, gl.RED, gl.FLOAT, d),
-    draw: () => {
+    size: (w, h, dpr) => {
+      canvas.width = Math.max(1, Math.round(w * dpr))
+      canvas.height = Math.max(1, Math.round(h * dpr))
+    },
+    draw: (a) => {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, a.lifts.length, 1, 0, gl.RED, gl.FLOAT, a.lifts)
+      set("uRibs", a.ribs)
+      set("uLine", hairline(canvas.width, a.ribs))
+      set("uBend", a.bend)
+      set("uCopy", a.copy)
+      set("uTime", a.time)
+      set("uIntro", a.intro)
+      set("uLive", a.live)
+      set("uPull", a.pull)
+      gl.uniform3fv(loc("uLight"), a.light)
+      gl.uniform3fv(loc("uLeft"), a.left)
+      gl.uniform3fv(loc("uMid"), a.middle)
+      gl.uniform3fv(loc("uRight"), a.right)
       gl.viewport(0, 0, canvas.width, canvas.height)
       gl.uniform2f(loc("uSize"), canvas.width, canvas.height)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
@@ -161,6 +281,29 @@ function makeScene(canvas: HTMLCanvasElement) {
       gl.deleteVertexArray(vao)
       gl.deleteProgram(prog)
     },
+  }
+}
+
+// The same picture without WebGL2. Full width, so ribs and hairlines stay crisp, but a
+// fifth of the height: down a rib the tones are smooth, and the browser stretches them.
+function makeFlatScene(canvas: HTMLCanvasElement): Scene | null {
+  const ctx = canvas.getContext("2d", { alpha: false })
+  if (!ctx) return null
+  let image = null as ImageData | null
+  let out = new Uint32Array(0)
+  return {
+    size: (w, h, dpr) => {
+      canvas.width = Math.max(1, Math.round(w * dpr))
+      canvas.height = Math.round(clamp(h / 5, 100, 240))
+      image = ctx.createImageData(canvas.width, canvas.height)
+      out = new Uint32Array(image.data.buffer)
+    },
+    draw: (a) => {
+      if (!image) return
+      paintRibs(out, canvas.width, canvas.height, a)
+      ctx.putImageData(image, 0, 0)
+    },
+    free: () => {},
   }
 }
 
@@ -201,52 +344,76 @@ export function ReededGradient({
 }: ReededGradientProps) {
   const { light, left, middle, right } = { ...PALETTE, ...palette }
   const box = React.useRef(null as HTMLDivElement | null)
-  const canvas = React.useRef(null as HTMLCanvasElement | null)
-  const [flat, setFlat] = React.useState(true)
+  const glass = React.useRef(null as HTMLCanvasElement | null)
+  const plain = React.useRef(null as HTMLCanvasElement | null)
+  // "css" is only for before the first frame, or a browser with no canvas at all
+  const [mode, setMode] = React.useState("css" as "css" | "webgl" | "canvas")
   const opts = React.useRef({ light, left, middle, right, speed, pull, rib, copyTop, copyWidth, paused })
   opts.current = { light, left, middle, right, speed, pull, rib, copyTop, copyWidth, paused }
   const redraw = React.useRef(() => {})
 
+  // Start on the light tone, so the dark never flashes up before the opening.
+  useIsoLayout(() => {
+    if (!isStill()) setMode("canvas")
+  }, [])
+
   React.useEffect(() => {
     const el = box.current!
-    const cv = canvas.current!
+    const cv = glass.current!
     const media = window.matchMedia("(prefers-reduced-motion: reduce)")
-    let scene = makeScene(cv)
+    let scene = null as Scene | null
+    let onCpu = false
     let raf = 0
     let last = 0
     let seen = true
     let time = 0
     let opening = intro ? 0 : 9
     let live = 0
+    let stirred = false
     let w = 0
     let h = 0
     let lifts = new Float32Array(1)
     let mouse = null as { x: number; y: number } | null
-    setFlat(!scene)
+
+    const resize = () => {
+      w = el.clientWidth
+      h = el.clientHeight
+      if (w && h) scene?.size(w, h, Math.min(2, window.devicePixelRatio || 1))
+    }
+    // Two canvases, because one that has held WebGL can never be drawn on in 2D.
+    const pick = (gl: boolean) => {
+      scene = gl ? makeScene(cv) : null
+      onCpu = !scene
+      scene = scene || makeFlatScene(plain.current!)
+      setMode(!scene ? "css" : onCpu ? "canvas" : "webgl")
+      resize()
+    }
 
     const paint = () => {
-      if (!scene || !w) return
+      if (!scene || !w || !h) return
       const o = opts.current
       const still = media.matches
-      const n = ribsFor(w, h, o.rib)
-      if (lifts.length !== n) lifts = new Float32Array(n)
-      scene.lift(lifts)
-      scene.set("uRibs", n)
-      scene.set("uLine", Math.max(1, Math.round(((w / n) * 0.174 * cv.width) / w)))
-      scene.set("uBend", bendFor(o.copyTop))
-      scene.set("uCopy", o.copyWidth / 2)
-      scene.set("uTime", time)
-      scene.set("uIntro", still ? 9 : opening)
-      scene.set("uLive", still ? 0 : smooth(0, 1, live))
-      scene.set("uPull", still ? 0 : o.pull)
-      scene.rgb("uLight", o.light)
-      scene.rgb("uLeft", o.left)
-      scene.rgb("uMid", o.middle)
-      scene.rgb("uRight", o.right)
-      scene.draw()
+      const ribs = ribsFor(w, h, o.rib)
+      if (lifts.length !== ribs) lifts = new Float32Array(ribs)
+      scene.draw({
+        ribs,
+        lifts,
+        time,
+        bend: bendFor(o.copyTop),
+        copy: o.copyWidth / 2,
+        intro: still ? 9 : opening,
+        live: still ? 0 : smooth(0, 1, live),
+        pull: still ? 0 : o.pull,
+        light: rgb(o.light),
+        left: rgb(o.left),
+        middle: rgb(o.middle),
+        right: rgb(o.right),
+      })
     }
     const frame = (now: number) => {
       raf = 0
+      // On the processor the slow drift only needs half the frames; motion you cause gets them all.
+      if (onCpu && opening > 3.2 && !stirred && now - last < 30) return wake()
       const real = last ? clamp((now - last) / 1000, 0, 0.6) : 0
       const dt = Math.min(real, 0.05)
       last = now
@@ -258,11 +425,13 @@ export function ReededGradient({
       const n = lifts.length
       const spread = Math.max(5, n * 0.075)
       const amount = mouse ? smooth(0.05, 0.35, mouse.y) : 0
+      stirred = amount > 0
       for (let i = 0; i < n; i++) {
         const d = mouse ? (i + 0.5 - mouse.x * n) / spread : 0
         const want = amount * Math.exp(-d * d)
         // quick enough to follow a hand, slow to let go, so a sweep leaves a wake
         lifts[i] += (want - lifts[i]) * (1 - Math.exp(-dt / (want > lifts[i] ? 0.32 : 1.15)))
+        if (lifts[i] > 0.004) stirred = true
       }
       paint()
       wake()
@@ -280,13 +449,10 @@ export function ReededGradient({
     }
 
     const size = new ResizeObserver(() => {
-      w = el.clientWidth
-      h = el.clientHeight
-      const dpr = Math.min(2, window.devicePixelRatio || 1)
-      cv.width = Math.max(1, Math.round(w * dpr))
-      cv.height = Math.max(1, Math.round(h * dpr))
+      resize()
       paint()
     })
+    pick(true)
     size.observe(el)
     const view = new IntersectionObserver(([e]) => {
       seen = e.isIntersecting
@@ -308,13 +474,15 @@ export function ReededGradient({
     const leave = () => (mouse = null)
     const lift = (e: PointerEvent) => e.pointerType !== "mouse" && leave()
     const lost = (e: Event) => {
+      // carry on in 2D from the same moment, and go back if the browser gives WebGL back
       e.preventDefault()
-      scene = null
-      setFlat(true)
+      pick(false)
+      paint()
+      restart()
     }
     const back = () => {
-      scene = makeScene(cv)
-      setFlat(!scene)
+      pick(true)
+      paint()
       restart()
     }
     window.addEventListener("pointermove", move, { passive: true })
@@ -341,7 +509,7 @@ export function ReededGradient({
 
   React.useEffect(() => redraw.current(), [light, left, middle, right, pull, rib, copyTop, copyWidth])
 
-  // The same tone curve as CSS, for before the first frame and without WebGL2.
+  // The same tone curve as CSS, for before the first frame and without scripts.
   const fallback = React.useMemo(() => {
     const g = bendFor(copyTop)
     const stops = Array.from({ length: 13 }, (_, i) => rgba(light, 1 - depth(Math.pow(i / 12, g) - 0.02)) + " " + ((i / 12) * 100).toFixed(1) + "%")
@@ -353,11 +521,12 @@ export function ReededGradient({
       ref={box}
       aria-hidden="true"
       className={"rgh-glass " + className}
-      style={{ position: "relative", overflow: "hidden", height, background: intro && !flat ? light : fallback, ...style }}
+      style={{ position: "relative", overflow: "hidden", height, background: intro && mode !== "css" ? light : fallback, ...style }}
     >
       <style>{CSS}</style>
-      {flat && <span className="rgh-flat" style={{ "--rib": (rib || 11.52) + "px", "--l": light } as React.CSSProperties} />}
-      <canvas ref={canvas} style={{ visibility: flat ? "hidden" : "visible" }} />
+      {mode === "css" && <span className="rgh-flat" style={{ "--rib": (rib || 11.52) + "px", "--l": light } as React.CSSProperties} />}
+      <canvas ref={plain} style={{ visibility: mode === "canvas" ? "visible" : "hidden" }} />
+      <canvas ref={glass} style={{ visibility: mode === "webgl" ? "visible" : "hidden" }} />
     </div>
   )
 }
@@ -490,9 +659,11 @@ export function LiquidNav({
     }
     const frame = (now: number) => {
       raf = 0
-      const dt = last ? clamp((now - last) / 1000, 0, 0.05) : 0
+      const real = last ? clamp((now - last) / 1000, 0, 0.6) : 0
+      const dt = Math.min(real, 0.05)
       last = now
-      if (!held.current) open = Math.min(9, open + dt)
+      // real time, so a slow machine isn't left with thin, half-grown pills
+      if (!held.current) open = Math.min(9, open + real)
       const to = on >= 0 ? { l: joins[on], r: joins[on + 1] } : null
       const ease = (tau: number) => 1 - Math.exp(-dt / tau)
       let busy = open < 1.4
