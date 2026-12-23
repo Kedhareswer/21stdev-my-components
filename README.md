@@ -10,8 +10,8 @@
 [![Live previews](https://img.shields.io/badge/Live_previews-kedhar--components.pages.dev-f97316?style=for-the-badge)](https://kedhar-components.pages.dev/)
 [![Portfolio](https://img.shields.io/badge/Portfolio-kedhar.pages.dev-4f46e5?style=for-the-badge)](https://kedhar.pages.dev/?ref=21st.dev)
 
-![Pieces](https://img.shields.io/badge/pieces-356-111?style=flat-square)
-![Templates](https://img.shields.io/badge/full--page_templates-74-111?style=flat-square)
+![Pieces](https://img.shields.io/badge/pieces-357-111?style=flat-square)
+![Templates](https://img.shields.io/badge/full--page_templates-75-111?style=flat-square)
 ![React](https://img.shields.io/badge/React_18-TypeScript-3178c6?style=flat-square&logo=react&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind_CSS-v4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
 ![shadcn](https://img.shields.io/badge/shadcn-compatible-000?style=flat-square)
@@ -26,7 +26,7 @@
 
 The authoring repo behind my [21st.dev profile](https://21st.dev/@kedhareswer). If a piece is live there, its source is here. If it isn't here, it isn't public.
 
-**356 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 74 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
+**357 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 75 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
 
 This repo is the source and 21st.dev is the distribution channel. Every publish is a commit, so nothing gets hand-edited downstream and any version is one `git log` away.
 
@@ -73,7 +73,7 @@ This repo is the source and 21st.dev is the distribution channel. Every publish 
 
 | Category | Count |
 |---|---|
-| Templates & landing pages | 74 |
+| Templates & landing pages | 75 |
 | Preloaders & loaders | 38 |
 | Hero sections | 37 |
 | Navigation & headers | 9 |
@@ -84,7 +84,7 @@ This repo is the source and 21st.dev is the distribution channel. Every publish 
 | Buttons, forms & micro-interactions | 28 |
 | Cards, lists & content sections | 33 |
 | Backgrounds, shaders & visual effects | 40 |
-| **Total** | **356** |
+| **Total** | **357** |
 
 The full list, with a one-line description and links for every piece, is in [the catalog](#catalog) below.
 
@@ -188,7 +188,7 @@ The full authoring and publishing workflow is in [CONTRIBUTING.md](CONTRIBUTING.
 Every piece in the repo, grouped by what it's for. **Demo** opens the live preview, **21st** opens its page on 21st.dev (install it from there), **Source** opens the folder, **Code** downloads a runnable template.
 
 <details>
-<summary><b>Templates & landing pages</b> — 74</summary>
+<summary><b>Templates & landing pages</b> — 75</summary>
 
 Full pages: studio and agency sites, SaaS and AI-agent landings, portfolios, résumés, restaurants, product launches. Templates with a **Code** link download as a runnable Vite + React + Tailwind project.
 
@@ -241,6 +241,7 @@ Full pages: studio and agency sites, SaaS and AI-agent landings, portfolios, ré
 | **Mosaic Prompt Template** | A complete landing page for an app builder you talk to: a hero with a composer, six features and three plans, over one living WebGL sky that… | [Demo](https://kedhar-components.pages.dev/#mosaic-prompt-template) · [21st](https://21st.dev/community/templates/ai-app-builder-landing-page-template) · [Source](components/mosaic-prompt-template) · [Code](https://kedhar-components.pages.dev/source/mosaic-prompt-template.zip) |
 | **Not Alone Campaign Template** | A mental-health awareness page for a youth ministry, a school, a students' union or a charity, printed like a zine. | [Demo](https://kedhar-components.pages.dev/#not-alone-campaign-template) · [Source](components/not-alone-campaign-template) · [Code](https://kedhar-components.pages.dev/source/not-alone-campaign-template.zip) |
 | **Onward Summit Template** | A complete one-day event page in one component. | [Demo](https://kedhar-components.pages.dev/#onward-summit-template) · [21st](https://21st.dev/community/templates/event-landing-page-template) · [Source](components/onward-summit-template) · [Code](https://kedhar-components.pages.dev/source/onward-summit-template.zip) |
+| **Open Sentence Template** | A one-page personal site written as a letter: point at a project in the text and the lines part to show it playing. | [Demo](https://kedhar-components.pages.dev/#open-sentence-template) · [Source](components/open-sentence-template) · [Code](https://kedhar-components.pages.dev/source/open-sentence-template.zip) |
 | **Oriel Studio Template** | A complete design-studio website told as a film: nine full-screen scenes, one on screen at a time, joined by deliberate cuts. | [Demo](https://kedhar-components.pages.dev/#oriel-studio-template) · [21st](https://21st.dev/community/templates/design-studio-website-template) · [Source](components/oriel-studio-template) · [Code](https://kedhar-components.pages.dev/source/oriel-studio-template.zip) |
 | **Overstory Studio Landing** | A complete landing page for a design and engineering studio that works with SaaS startups. | [Demo](https://kedhar-components.pages.dev/#overstory-studio-landing) · [21st](https://21st.dev/community/templates/design-studio-agency-landing-page) · [Source](components/overstory-studio-landing) · [Code](https://kedhar-components.pages.dev/source/overstory-studio-landing.zip) |
 | **Photo Album Scroll Template** | A landing page for a calm, ad-free photo album app. | [Demo](https://kedhar-components.pages.dev/#photo-album-scroll-template) · [21st](https://21st.dev/community/templates/photo-album-scroll-website-template) · [Source](components/photo-album-scroll-template) · [Code](https://kedhar-components.pages.dev/source/photo-album-scroll-template.zip) |

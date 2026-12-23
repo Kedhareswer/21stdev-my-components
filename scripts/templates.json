@@ -71,6 +71,7 @@
     { "slug": "bubble-wire-news-template" },
     { "slug": "redline-review-template" },
     { "slug": "afterimage-folio-template", "cover": "media/afterimage-folio-template/template-cover.jpg" },
-    { "slug": "pixel-park-template", "cover": "media/pixel-park-template/template-cover.jpg" }
+    { "slug": "pixel-park-template", "cover": "media/pixel-park-template/template-cover.jpg" },
+    { "slug": "open-sentence-template" }
   ]
 }
