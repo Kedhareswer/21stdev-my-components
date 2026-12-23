@@ -30,6 +30,6 @@ import YarnSignatureFooter from "@/components/ui/yarn-signature-footer"
 | `duration` | `5` | Seconds the yarn takes to run out |
 | `height` | `"100svh"` | Minimum height; the footer grows if it needs to |
 
-Colours follow a `.dark` class on any parent.
+The colours are the same in light and dark themes. To change them, set `--ysf-field`, `--ysf-ink` and `--ysf-on` in the component.
 
 React only, drawn with WebGL2, or on 2D canvases without it. Fonts: Caprasimo and Figtree, from Google Fonts. Goes with Yarn Unwind Scroll.

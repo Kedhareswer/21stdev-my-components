@@ -30,6 +30,6 @@ import YarnUnwindScroll from "@/components/ui/yarn-unwind-scroll"
 | `yarn` | `#ee2f6b` | Yarn colour (hex) |
 | `height` | `"100svh"` | One screen. The piece is four screens tall |
 
-Colours follow a `.dark` class on any parent. To change them, set `--yus-field`, `--yus-ink` and `--yus-on` in the component.
+The colours are the same in light and dark themes. To change them, set `--yus-field`, `--yus-ink` and `--yus-on` in the component.
 
 React only, drawn with WebGL2, or on 2D canvases without it. Fonts: Caprasimo and Figtree, from Google Fonts. Goes with Yarn Signature Footer.

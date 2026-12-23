@@ -32,7 +32,6 @@ const FONT_HREF = "https://fonts.googleapis.com/css2?family=Caprasimo&family=Fig
 
 const CSS =
   ".yus-root{--yus-field:#f7c43c;--yus-ink:#2b1650;--yus-on:#fff6dc;position:relative;box-sizing:border-box;width:100%;overflow:clip;container-type:inline-size;background:var(--yus-field);color:var(--yus-ink);font-family:Figtree,ui-sans-serif,system-ui,sans-serif;font-weight:500;-webkit-font-smoothing:antialiased}" +
-  ":where(.dark) .yus-root{--yus-field:#21113f;--yus-ink:#f7c43c;--yus-on:#21113f}" +
   ".yus-root :where(*){box-sizing:border-box}" +
   ".yus-root canvas,.yus-wool{position:absolute;left:0;top:0;max-width:none;pointer-events:none;z-index:2}" +
   ".yus-wool{width:100%;height:100%}" +
