@@ -10,8 +10,8 @@
 [![Live previews](https://img.shields.io/badge/Live_previews-kedhar--components.pages.dev-f97316?style=for-the-badge)](https://kedhar-components.pages.dev/)
 [![Portfolio](https://img.shields.io/badge/Portfolio-kedhar.pages.dev-4f46e5?style=for-the-badge)](https://kedhar.pages.dev/?ref=21st.dev)
 
-![Pieces](https://img.shields.io/badge/pieces-360-111?style=flat-square)
-![Templates](https://img.shields.io/badge/full--page_templates-75-111?style=flat-square)
+![Pieces](https://img.shields.io/badge/pieces-361-111?style=flat-square)
+![Templates](https://img.shields.io/badge/full--page_templates-76-111?style=flat-square)
 ![React](https://img.shields.io/badge/React_18-TypeScript-3178c6?style=flat-square&logo=react&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind_CSS-v4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
 ![shadcn](https://img.shields.io/badge/shadcn-compatible-000?style=flat-square)
@@ -26,7 +26,7 @@
 
 The authoring repo behind my [21st.dev profile](https://21st.dev/@kedhareswer). If a piece is live there, its source is here. If it isn't here, it isn't public.
 
-**360 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 75 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
+**361 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 76 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
 
 This repo is the source and 21st.dev is the distribution channel. Every publish is a commit, so nothing gets hand-edited downstream and any version is one `git log` away.
 
@@ -73,7 +73,7 @@ This repo is the source and 21st.dev is the distribution channel. Every publish 
 
 | Category | Count |
 |---|---|
-| Templates & landing pages | 75 |
+| Templates & landing pages | 76 |
 | Preloaders & loaders | 38 |
 | Hero sections | 38 |
 | Navigation & headers | 9 |
@@ -84,7 +84,7 @@ This repo is the source and 21st.dev is the distribution channel. Every publish 
 | Buttons, forms & micro-interactions | 28 |
 | Cards, lists & content sections | 33 |
 | Backgrounds, shaders & visual effects | 40 |
-| **Total** | **360** |
+| **Total** | **361** |
 
 The full list, with a one-line description and links for every piece, is in [the catalog](#catalog) below.
 
@@ -188,7 +188,7 @@ The full authoring and publishing workflow is in [CONTRIBUTING.md](CONTRIBUTING.
 Every piece in the repo, grouped by what it's for. **Demo** opens the live preview, **21st** opens its page on 21st.dev (install it from there), **Source** opens the folder, **Code** downloads a runnable template.
 
 <details>
-<summary><b>Templates & landing pages</b> — 75</summary>
+<summary><b>Templates & landing pages</b> — 76</summary>
 
 Full pages: studio and agency sites, SaaS and AI-agent landings, portfolios, résumés, restaurants, product launches. Templates with a **Code** link download as a runnable Vite + React + Tailwind project.
 
@@ -256,6 +256,7 @@ Full pages: studio and agency sites, SaaS and AI-agent landings, portfolios, ré
 | **Sidebar Portfolio Template** | A complete one-page portfolio in a single file. | [Demo](https://kedhar-components.pages.dev/#sidebar-portfolio-template) · [21st](https://21st.dev/community/templates/developer-portfolio-template-with-sticky-sidebar) · [Source](components/sidebar-portfolio-template) · [Code](https://kedhar-components.pages.dev/source/sidebar-portfolio-template.zip) |
 | **Slab Skate Shop Template** | A one-page skate shop. | [Demo](https://kedhar-components.pages.dev/#slab-skate-shop-template) · [21st](https://21st.dev/community/templates/skateboard-shop-e-commerce-landing-page) · [Source](components/slab-skate-shop-template) · [Code](https://kedhar-components.pages.dev/source/slab-skate-shop-template.zip) |
 | **Stencil Labs Template** | A complete studio / incubator site on one hairline grid. | [Demo](https://kedhar-components.pages.dev/#stencil-labs-template) · [21st](https://21st.dev/community/templates/startup-accelerator-website-template-with-stencil-type) · [Source](components/stencil-labs-template) · [Code](https://kedhar-components.pages.dev/source/stencil-labs-template.zip) |
+| **Stepwall Studio Template** | A studio site built on a wall seven blocks wide: it rises as you arrive, breaks up every section and closes to change pages. | [Demo](https://kedhar-components.pages.dev/#stepwall-studio-template) · [Source](components/stepwall-studio-template) · [Code](https://kedhar-components.pages.dev/source/stepwall-studio-template.zip) |
 | **Sticker Hello Portfolio** | A whole designer portfolio template with a sense of humour. | [Demo](https://kedhar-components.pages.dev/#sticker-hello-portfolio) · [21st](https://21st.dev/community/templates/designer-portfolio-template-with-stickers) · [Source](components/sticker-hello-portfolio) · [Code](https://kedhar-components.pages.dev/source/sticker-hello-portfolio.zip) |
 | **Stipple Orb Landing** | A complete landing page for a platform where you back people instead of companies. | [Demo](https://kedhar-components.pages.dev/#stipple-orb-landing) · [21st](https://21st.dev/community/templates/investing-platform-landing-page) · [Source](components/stipple-orb-landing) · [Code](https://kedhar-components.pages.dev/source/stipple-orb-landing.zip) |
 | **Summit Teams Template** | A complete dark SaaS landing page for a team-management product, set against alpine light: a framed mountain hero, a logo marquee, a four-step… | [Demo](https://kedhar-components.pages.dev/#summit-teams-template) · [21st](https://21st.dev/community/templates/team-management-saas-landing-page) · [Source](components/summit-teams-template) · [Code](https://kedhar-components.pages.dev/source/summit-teams-template.zip) |
