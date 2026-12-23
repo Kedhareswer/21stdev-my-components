@@ -10,7 +10,7 @@
 [![Live previews](https://img.shields.io/badge/Live_previews-kedhar--components.pages.dev-f97316?style=for-the-badge)](https://kedhar-components.pages.dev/)
 [![Portfolio](https://img.shields.io/badge/Portfolio-kedhar.pages.dev-4f46e5?style=for-the-badge)](https://kedhar.pages.dev/?ref=21st.dev)
 
-![Pieces](https://img.shields.io/badge/pieces-353-111?style=flat-square)
+![Pieces](https://img.shields.io/badge/pieces-355-111?style=flat-square)
 ![Templates](https://img.shields.io/badge/full--page_templates-74-111?style=flat-square)
 ![React](https://img.shields.io/badge/React_18-TypeScript-3178c6?style=flat-square&logo=react&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind_CSS-v4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
@@ -26,7 +26,7 @@
 
 The authoring repo behind my [21st.dev profile](https://21st.dev/@kedhareswer). If a piece is live there, its source is here. If it isn't here, it isn't public.
 
-**353 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 74 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
+**355 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 74 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
 
 This repo is the source and 21st.dev is the distribution channel. Every publish is a commit, so nothing gets hand-edited downstream and any version is one `git log` away.
 
@@ -75,16 +75,16 @@ This repo is the source and 21st.dev is the distribution channel. Every publish 
 |---|---|
 | Templates & landing pages | 74 |
 | Preloaders & loaders | 38 |
-| Hero sections | 35 |
+| Hero sections | 36 |
 | Navigation & headers | 9 |
 | Footers | 30 |
-| Carousels & sliders | 32 |
+| Carousels & sliders | 33 |
 | Galleries & showcases | 15 |
 | Scroll & reveal effects | 19 |
 | Buttons, forms & micro-interactions | 28 |
 | Cards, lists & content sections | 33 |
 | Backgrounds, shaders & visual effects | 40 |
-| **Total** | **353** |
+| **Total** | **355** |
 
 The full list, with a one-line description and links for every piece, is in [the catalog](#catalog) below.
 
@@ -320,7 +320,7 @@ Intro screens and loading states that hand off cleanly to the page underneath.
 </details>
 
 <details>
-<summary><b>Hero sections</b> — 35</summary>
+<summary><b>Hero sections</b> — 36</summary>
 
 Above-the-fold openers. Most are full-bleed and take a `height` prop.
 
@@ -332,6 +332,7 @@ Above-the-fold openers. Most are full-bleed and take a `height` prop.
 | **Cloud Ledge Hero** | A full-viewport landing hero for an independent designer. | [Demo](https://kedhar-components.pages.dev/#cloud-ledge-hero) · [21st](https://21st.dev/@kedhareswer/components/cloud-ledge-hero) · [Source](components/cloud-ledge-hero) |
 | **Comeback Poster** | A full-bleed hero laid out like a printed gig poster. | [Demo](https://kedhar-components.pages.dev/#comeback-poster) · [21st](https://21st.dev/@kedhareswer/components/comeback-poster) · [Source](components/comeback-poster) |
 | **Cover Bleed Hero** | A magazine-cover hero for physical products. | [Demo](https://kedhar-components.pages.dev/#cover-bleed-hero) · [21st](https://21st.dev/@kedhareswer/components/cover-bleed-hero) · [Source](components/cover-bleed-hero) |
+| **Day and Night Sheet Hero** | A name in a daytime sky under a clear ribbed sheet you can drag. Through the sheet it is night. | [Demo](https://kedhar-components.pages.dev/#day-night-sheet-hero) · [Source](components/day-night-sheet-hero) |
 | **Event Horizon Hero** | A lensed black hole on dark water, with the name bent into an arc over the ring. | [Demo](https://kedhar-components.pages.dev/#event-horizon-hero) · [Source](components/event-horizon-hero) |
 | **Film Ridge Gallery Hero** | A dark gallery hero. | [Demo](https://kedhar-components.pages.dev/#film-ridge-gallery-hero) · [21st](https://21st.dev/@kedhareswer/components/film-ridge-gallery-hero) · [Source](components/film-ridge-gallery-hero) |
 | **Glass Headline Hero** | A hero section whose headline is thick refractive glass. | [Demo](https://kedhar-components.pages.dev/#glass-headline-hero) · [21st](https://21st.dev/@kedhareswer/components/glass-headline-hero) · [Source](components/glass-headline-hero) |
@@ -424,7 +425,7 @@ Closing sections, from quiet link grids to full illustrated scenes.
 </details>
 
 <details>
-<summary><b>Carousels & sliders</b> — 32</summary>
+<summary><b>Carousels & sliders</b> — 33</summary>
 
 Drag, flick or keyboard. Several are drawn on a single WebGL canvas.
 
@@ -449,6 +450,7 @@ Drag, flick or keyboard. Several are drawn on a single WebGL canvas.
 | **Isometric Lift Carousel** | A minimal 3D photo carousel. | [Demo](https://kedhar-components.pages.dev/#isometric-lift-carousel) · [21st](https://21st.dev/@kedhareswer/components/isometric-lift-carousel) · [Source](components/isometric-lift-carousel) |
 | **Journal Spread Carousel** | A 3D page-flip carousel for a scrapbook or travel journal. | [Demo](https://kedhar-components.pages.dev/#journal-spread-carousel) · [21st](https://21st.dev/@kedhareswer/components/journal-spread-carousel) · [Source](components/journal-spread-carousel) |
 | **Lens Zoom Carousel** | A full-bleed image carousel where the next picture lands like a fast zoom pull: out of a soft, magnified blur with two fading ghost copies… | [Demo](https://kedhar-components.pages.dev/#lens-zoom-carousel) · [21st](https://21st.dev/@kedhareswer/components/lens-zoom-carousel) · [Source](components/lens-zoom-carousel) |
+| **Lenticular Card Row** | A sliding row of flat ribbed cards, each turning into its second picture as it passes the middle. | [Demo](https://kedhar-components.pages.dev/#lenticular-card-row) · [Source](components/lenticular-card-row) |
 | **Paper Curl Carousel** | An image carousel where every slide is a printed sheet. | [Demo](https://kedhar-components.pages.dev/#paper-curl-carousel) · [21st](https://21st.dev/@kedhareswer/components/paper-curl-carousel) · [Source](components/paper-curl-carousel) |
 | **Particle Dissolve Carousel** | An image carousel made of dust. | [Demo](https://kedhar-components.pages.dev/#particle-dissolve-carousel) · [21st](https://21st.dev/@kedhareswer/components/particle-dissolve-carousel) · [Source](components/particle-dissolve-carousel) |
 | **Polaroid Line Carousel** | Instant photos pegged to a sagging string. | [Demo](https://kedhar-components.pages.dev/#polaroid-line-carousel) · [21st](https://21st.dev/@kedhareswer/components/polaroid-line-carousel) · [Source](components/polaroid-line-carousel) |
