@@ -41,8 +41,22 @@ const codeUrl = (slug: string) => (slug in __UPDATED__ ? REPO + slug : null)
 // slug -> README catalog section, and each piece's public 21st.dev page (vite.config.ts).
 declare const __CATEGORIES__: Record<string, string>
 declare const __LINKS21__: { components: Record<string, string>; templates: Record<string, string> }
+// #region kind
 const TEMPLATES = "Templates & landing pages"
-const categoryOf = (slug: string) => __CATEGORIES__[slug] ?? "Other"
+// The folder name decides what is a template, whatever the README says or has
+// not said yet, so a piece still being built never shows up under Components.
+const isTemplate = (slug: string) => /-(template|landing|portfolio)$/.test(slug)
+// Kinds a new folder's name gives away before it has its README row.
+const KIND_BY_ENDING: Record<string, string> = {
+  hero: "Hero sections",
+  footer: "Footers",
+  preloader: "Preloaders & loaders",
+  loader: "Preloaders & loaders",
+}
+const kindOf = (slug: string, catalog: Record<string, string>) =>
+  isTemplate(slug) ? TEMPLATES : (catalog[slug] ?? KIND_BY_ENDING[slug.split("-").pop() ?? ""] ?? "Other")
+// #endregion
+const categoryOf = (slug: string) => kindOf(slug, __CATEGORIES__)
 const link21 = (slug: string) =>
   slug in __LINKS21__.templates
     ? "https://21st.dev/community/templates/" + __LINKS21__.templates[slug]
@@ -65,7 +79,7 @@ const components = [...new Set(demos.map((d) => d.slug))]
   }))
 
 // The component kinds, in README order, with how many of each.
-const kinds = [...new Set(Object.values(__CATEGORIES__).concat("Other"))]
+const kinds = [...new Set(Object.values(__CATEGORIES__).concat(Object.values(KIND_BY_ENDING), "Other"))]
   .filter((k) => k !== TEMPLATES)
   .map((k) => ({ kind: k, count: components.filter((c) => !c.template && c.category === k).length }))
   .filter((k) => k.count > 0)

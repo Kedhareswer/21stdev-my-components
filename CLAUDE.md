@@ -28,6 +28,8 @@ http://localhost:5173/#<slug>/strict       # demo-strict.tsx
 http://localhost:5173/?dark#<slug>         # the dark check 21st requires
 ```
 
+The index has two tabs, **Templates** and **Components**, and a piece must only ever show under the right one. A full page or multi-section site is a template: its slug ends in `-template` (also accepted: `-landing`, `-portfolio`), and nothing else may use those endings. `dev/main.tsx` sorts by that ending, so it is right from the first save. Before a piece is committed it also gets its row in the matching README catalog section, templates under "Templates & landing pages". After adding, renaming or removing a piece, run `node tests/catalog-kinds.test.mjs` and look at both tabs.
+
 Index cards use `media/<slug>/thumb.webp` (640 × 400, cropped from the cover) when it exists, else the name. Add one when a component gets its cover.
 
 ## Layout invariants
