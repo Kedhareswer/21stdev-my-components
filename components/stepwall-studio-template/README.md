@@ -44,7 +44,7 @@ The first frame of each `video` should match its `poster`, because one takes ove
 ## Good to know
 
 - The wall is raw WebGL2 and draws only while it is on screen. Without WebGL2 a still picture stands in.
-- The project page lives inside the component. It adds nothing to the browser history, so the browser's Back button leaves the site.
+- The project page lives inside the component and shares the page's address, so a project can't be linked to directly.
 - The figures in the three diagrams are measured live from the page being viewed.
 - The rest of the copy (method, offers, stages) is written in the component file.
 
