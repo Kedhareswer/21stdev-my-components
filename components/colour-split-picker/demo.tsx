@@ -3,5 +3,5 @@
 import ColourSplitPicker from "@/components/ui/colour-split-picker"
 
 export default function ColourSplitPickerDemo() {
-  return <ColourSplitPicker height={720} />
+  return <ColourSplitPicker height="min(100svh, 720px)" />
 }
