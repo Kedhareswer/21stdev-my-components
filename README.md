@@ -10,7 +10,7 @@
 [![Live previews](https://img.shields.io/badge/Live_previews-kedhar--components.pages.dev-f97316?style=for-the-badge)](https://kedhar-components.pages.dev/)
 [![Portfolio](https://img.shields.io/badge/Portfolio-kedhar.pages.dev-4f46e5?style=for-the-badge)](https://kedhar.pages.dev/?ref=21st.dev)
 
-![Pieces](https://img.shields.io/badge/pieces-367-111?style=flat-square)
+![Pieces](https://img.shields.io/badge/pieces-368-111?style=flat-square)
 ![Templates](https://img.shields.io/badge/full--page_templates-76-111?style=flat-square)
 ![React](https://img.shields.io/badge/React_18-TypeScript-3178c6?style=flat-square&logo=react&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind_CSS-v4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
@@ -26,7 +26,7 @@
 
 The authoring repo behind my [21st.dev profile](https://21st.dev/@kedhareswer). If a piece is live there, its source is here. If it isn't here, it isn't public.
 
-**367 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 76 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
+**368 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 76 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
 
 This repo is the source and 21st.dev is the distribution channel. Every publish is a commit, so nothing gets hand-edited downstream and any version is one `git log` away.
 
@@ -79,12 +79,12 @@ This repo is the source and 21st.dev is the distribution channel. Every publish 
 | Navigation & headers | 9 |
 | Footers | 33 |
 | Carousels & sliders | 33 |
-| Galleries & showcases | 15 |
+| Galleries & showcases | 16 |
 | Scroll & reveal effects | 20 |
 | Buttons, forms & micro-interactions | 29 |
 | Cards, lists & content sections | 34 |
 | Backgrounds, shaders & visual effects | 40 |
-| **Total** | **367** |
+| **Total** | **368** |
 
 The full list, with a one-line description and links for every piece, is in [the catalog](#catalog) below.
 
@@ -477,7 +477,7 @@ Drag, flick or keyboard. Several are drawn on a single WebGL canvas.
 </details>
 
 <details>
-<summary><b>Galleries & showcases</b> — 15</summary>
+<summary><b>Galleries & showcases</b> — 16</summary>
 
 Image walls, lookbooks and product showrooms.
 
@@ -494,6 +494,7 @@ Image walls, lookbooks and product showrooms.
 | **Morph Gallery** | A photo gallery whose slides dissolve into each other through noise instead of cutting or cross-fading. | [Demo](https://kedhar-components.pages.dev/#morph-gallery) · [21st](https://21st.dev/@kedhareswer/components/morph-gallery) · [Source](components/morph-gallery) |
 | **Orbit Ring Gallery** | A portfolio ring. | [Demo](https://kedhar-components.pages.dev/#orbit-ring-gallery) · [Source](components/orbit-ring-gallery) |
 | **Orbit Screens Showcase** | A 3D work showcase built with three.js. | [Demo](https://kedhar-components.pages.dev/#orbit-screens-showcase) · [Source](components/orbit-screens-showcase) |
+| **Knit Photo Gallery** | Photos knitted from thick yarn: scroll and each one unravels to show the next, leaving a strip of its colour stacked at the top. | [Demo](https://kedhar-components.pages.dev/#knit-photo-gallery) · [21st](https://21st.dev/@kedhareswer/components/knit-photo-gallery) · [Source](components/knit-photo-gallery) |
 | **pinwheel-gallery** | A dark hero with a pinwheel of poster cards. | [Demo](https://kedhar-components.pages.dev/#pinwheel-gallery) · [21st](https://21st.dev/@kedhareswer/components/pinwheel-gallery) · [Source](components/pinwheel-gallery) |
 | **Runway Lookbook** | A fashion-house runway page. | [Demo](https://kedhar-components.pages.dev/#runway-lookbook) · [21st](https://21st.dev/@kedhareswer/components/runway-lookbook) · [Source](components/runway-lookbook) |
 | **spiral-ribbon-gallery** | A ribbon of photos wound into a helix that turns slowly in the dark. | [Demo](https://kedhar-components.pages.dev/#spiral-ribbon-gallery) · [21st](https://21st.dev/@kedhareswer/components/spiral-ribbon-gallery) · [Source](components/spiral-ribbon-gallery) |
