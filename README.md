@@ -10,7 +10,7 @@
 [![Live previews](https://img.shields.io/badge/Live_previews-kedhar--components.pages.dev-f97316?style=for-the-badge)](https://kedhar-components.pages.dev/)
 [![Portfolio](https://img.shields.io/badge/Portfolio-kedhar.pages.dev-4f46e5?style=for-the-badge)](https://kedhar.pages.dev/?ref=21st.dev)
 
-![Pieces](https://img.shields.io/badge/pieces-366-111?style=flat-square)
+![Pieces](https://img.shields.io/badge/pieces-367-111?style=flat-square)
 ![Templates](https://img.shields.io/badge/full--page_templates-76-111?style=flat-square)
 ![React](https://img.shields.io/badge/React_18-TypeScript-3178c6?style=flat-square&logo=react&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind_CSS-v4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
@@ -26,7 +26,7 @@
 
 The authoring repo behind my [21st.dev profile](https://21st.dev/@kedhareswer). If a piece is live there, its source is here. If it isn't here, it isn't public.
 
-**366 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 76 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
+**367 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 76 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
 
 This repo is the source and 21st.dev is the distribution channel. Every publish is a commit, so nothing gets hand-edited downstream and any version is one `git log` away.
 
@@ -77,14 +77,14 @@ This repo is the source and 21st.dev is the distribution channel. Every publish 
 | Preloaders & loaders | 38 |
 | Hero sections | 40 |
 | Navigation & headers | 9 |
-| Footers | 32 |
+| Footers | 33 |
 | Carousels & sliders | 33 |
 | Galleries & showcases | 15 |
 | Scroll & reveal effects | 20 |
 | Buttons, forms & micro-interactions | 29 |
 | Cards, lists & content sections | 34 |
 | Backgrounds, shaders & visual effects | 40 |
-| **Total** | **366** |
+| **Total** | **367** |
 
 The full list, with a one-line description and links for every piece, is in [the catalog](#catalog) below.
 
@@ -391,7 +391,7 @@ Navbars, mega headers, menus and dropdowns.
 </details>
 
 <details>
-<summary><b>Footers</b> — 32</summary>
+<summary><b>Footers</b> — 33</summary>
 
 Closing sections, from quiet link grids to full illustrated scenes.
 
@@ -399,6 +399,7 @@ Closing sections, from quiet link grids to full illustrated scenes.
 |---|---|---|
 | **Badge Strip Footer** | The bottom of the Bunkum Studio template, on its own. | [Demo](https://kedhar-components.pages.dev/#badge-strip-footer) · [21st](https://21st.dev/@kedhareswer/components/badge-strip-footer) · [Source](components/badge-strip-footer) |
 | **Beam Wordmark Footer** | A midnight-navy closing section with a slow diagonal shaft of light running across it, and the brand set as a giant wordmark cropped by the bottom… | [Demo](https://kedhar-components.pages.dev/#beam-wordmark-footer) · [21st](https://21st.dev/@kedhareswer/components/beam-wordmark-footer) · [Source](components/beam-wordmark-footer) |
+| **Curved Wordmark Footer** | A white closing section with a headline, a copyright line and a giant serif name that dips in the middle and rises from the outside in. | [Demo](https://kedhar-components.pages.dev/#curved-wordmark-footer) · [21st](https://21st.dev/@kedhareswer/components/curved-wordmark-footer) · [Source](components/curved-wordmark-footer) |
 | **Doodle Crew Footer** | A site footer drawn like the last page of a sketchbook. | [Demo](https://kedhar-components.pages.dev/#doodle-crew-footer) · [21st](https://21st.dev/@kedhareswer/components/doodle-crew-footer) · [Source](components/doodle-crew-footer) |
 | **Dune Haul Footer** | A soft, sun-baked site footer. | [Demo](https://kedhar-components.pages.dev/#dune-haul-footer) · [21st](https://21st.dev/@kedhareswer/components/dune-haul-footer) · [Source](components/dune-haul-footer) |
 | **Fruit Sticker Footer** | A cheerful sign-off for the end of a portfolio or site. | [Demo](https://kedhar-components.pages.dev/#fruit-sticker-footer) · [21st](https://21st.dev/@kedhareswer/components/fruit-sticker-footer) · [Source](components/fruit-sticker-footer) |
