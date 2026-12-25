@@ -15,6 +15,8 @@
        Vite resolves the same imports by pattern — see vite.config.ts. */
     "paths": {
       "@/components/ui/colour-split-picker": ["./components/colour-split-picker/colour-split-picker.tsx"],
+      "@/components/ui/red-thread-cover-hero": ["./components/red-thread-cover-hero/red-thread-cover-hero.tsx"],
+      "@/components/ui/flipbook-preloader-hero": ["./components/flipbook-preloader-hero/flipbook-preloader-hero.tsx"],
       "@/components/ui/open-sentence-template": ["./components/open-sentence-template/open-sentence-template.tsx"],
       "@/components/ui/bunkum-wordmark-hero": ["./components/bunkum-wordmark-hero/bunkum-wordmark-hero.tsx"],
       "@/components/ui/scrap-wall-archive": ["./components/scrap-wall-archive/scrap-wall-archive.tsx"],
@@ -126,6 +128,7 @@
       "@/components/ui/blueprint-ink-reveal": ["./components/blueprint-ink-reveal/blueprint-ink-reveal.tsx"],
       "@/components/ui/paper-curl-carousel": ["./components/paper-curl-carousel/paper-curl-carousel.tsx"],
       "@/components/ui/ink-flow-carousel": ["./components/ink-flow-carousel/ink-flow-carousel.tsx"],
+      "@/components/ui/glass-bento-grid": ["./components/glass-bento-grid/glass-bento-grid.tsx"],
       "@/components/ui/glass-headline-hero": ["./components/glass-headline-hero/glass-headline-hero.tsx"],
       "@/components/ui/mascot-portfolio-hero": ["./components/mascot-portfolio-hero/mascot-portfolio-hero.tsx"],
       "@/components/ui/sunlit-cutting-mat": ["./components/sunlit-cutting-mat/sunlit-cutting-mat.tsx"],
@@ -376,6 +379,7 @@
       "@/components/ui/reeded-gradient-hero": ["./components/reeded-gradient-hero/reeded-gradient-hero.tsx"],
       "@/components/ui/yarn-unwind-scroll": ["./components/yarn-unwind-scroll/yarn-unwind-scroll.tsx"],
       "@/components/ui/yarn-signature-footer": ["./components/yarn-signature-footer/yarn-signature-footer.tsx"],
+      "@/components/ui/sticky-reveal-footer": ["./components/sticky-reveal-footer/sticky-reveal-footer.tsx"],
       "@/components/ui/stepwall-studio-template": ["./components/stepwall-studio-template/stepwall-studio-template.tsx"]
     }
   },
