@@ -750,8 +750,18 @@ const FRAG = "#version 300 es\nprecision highp float;in vec2 v;out vec4 o;unifor
   // the slope of the picture, kept only along its crest, so every outline is one thin line
   "float l(vec2 q){return dot(textureLod(t,q,1.3).rgb,vec3(.3,.59,.11));}" +
   "vec2 g(vec2 q){vec2 x=vec2(px.x,0.),y=vec2(0.,px.y);return vec2(l(q+x)-l(q-x),l(q+y)-l(q-y));}" +
-  "void main(){vec2 q=(v-vec2(.5,0.))*fit+vec2(.5,0.);vec2 d=g(q);float m=length(d);vec2 n=d/max(m,1e-4)*px*1.15;" +
-  "float r=m-max(length(g(q+n)),length(g(q-n)));float k=smoothstep(-.12,.1,r/max(m,1e-4))*smoothstep(.05,.2,m);o=vec4(mix(paper,ink,k),1.);}"
+  // small type is too thin to outline, so thin strokes standing on a plain ground are inked solid
+  "float f(vec2 q){return dot(textureLod(t,q,0.).rgb,vec3(.3,.59,.11));}" +
+  "float s(vec2 q){float c=f(q),k=0.;for(int i=0;i<4;i++){float a=float(i)*.7854;vec2 e=vec2(cos(a),sin(a))*px*2.8;float x=f(q+e)-c,y=f(q-e)-c;k=max(k,max(min(x,y),min(-x,-y)));}return smoothstep(.32,.4,k);}" +
+  "void main(){vec2 q=(v-vec2(.5,0.))*fit+vec2(.5,0.);float c=f(q),lo=c,hi=c;" +
+  "for(int i=0;i<12;i++){float a=float(i)*.5236,z=f(q+vec2(cos(a),sin(a))*px*(i%2==0?3.:6.5));lo=min(lo,z);hi=max(hi,z);}" +
+  "if(hi-lo<.03){o=vec4(paper,1.);return;}" +
+  "vec2 d=g(q);float m=length(d);vec2 n=d/max(m,1e-4)*px*1.15;" +
+  "float r=m-max(length(g(q+n)),length(g(q-n)));float k=smoothstep(-.12,.1,r/max(m,1e-4))*smoothstep(.05,.14,m);" +
+  "float w=s(q);for(int i=0;i<8;i++){float a=float(i)*.7854+.39;w=max(w,s(q+vec2(cos(a),sin(a))*px*(i%2==0?1.8:3.8)));}" +
+  "float b=dot(textureLod(t,q,5.6).rgb,vec3(.3,.59,.11)),e=b-lo>hi-b?hi:lo,z=max(hi-lo,.28),h=abs(c-e)/z,u=0.,y=0.;" +
+  "for(int i=0;i<8;i++){float a=float(i)*.7854+.39;u+=1.-smoothstep(.08,.16,abs(f(q+vec2(cos(a),sin(a))*px*15.)-e));y=max(y,abs(dot(textureLod(t,q+vec2(cos(a),sin(a))*px*(i%2==0?1.5:4.),2.2).rgb,vec3(.3,.59,.11))-e));}w*=smoothstep(1.5,2.5,u)*(1.-smoothstep(.75,.84,y/z));" +
+  "o=vec4(mix(paper,ink,mix(k,smoothstep(.3,.75,h),w)),1.);}"
 
 /** Redraws a picture or a playing video as its own outlines, in the page's ink. */
 function runTrace(canvas: HTMLCanvasElement, source: () => HTMLVideoElement | HTMLImageElement | null, colors: () => string[]) {
@@ -797,7 +807,7 @@ function Plate({ project, dark, scroller }: { project: IsometricProject; dark: b
     const el = box.current!, frame = view.current!, sc = scroller.current as HTMLElement, root = el.closest(".ipt-root") as HTMLElement
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     let cut = 0.06, own: number | null = still ? 0.6 : null, raf = 0, last = 0, seen = false, dirty = true, shown = -1, held = false, dragged = false
-    let strokes: any = null
+    let strokes: any = null, frameAt = -1
     const colors = () => { const s = getComputedStyle(root); return [s.getPropertyValue("--paper").trim(), s.getPropertyValue("--ink").trim()] }
     const src = () => { const v = vid.current, i = img.current; return v && v.readyState >= 2 && v.currentTime > 0 ? v : i && i.complete && i.naturalWidth ? i : null }
     const put = () => {
@@ -817,7 +827,9 @@ function Plate({ project, dark, scroller }: { project: IsometricProject; dark: b
       cut = Math.abs(goal - cut) < 0.0006 || still ? goal : cut + (goal - cut) * (1 - Math.exp(-dt / (held ? 0.04 : 0.16)))
       put()
       const v = vid.current
-      if (seen && strokes && (dirty || (v && !v.paused))) dirty = !strokes.draw()
+      // a clip has fewer frames than the screen, so only a new one is worth redrawing
+      const at = v && !v.paused ? (v.getVideoPlaybackQuality ? v.getVideoPlaybackQuality().totalVideoFrames : now) : frameAt
+      if (seen && strokes && (dirty || at !== frameAt)) { dirty = !strokes.draw(); frameAt = at }
       if (seen && ((v && !v.paused) || was !== cut || dirty)) wake()
     }
     const wake = () => { if (!raf) raf = requestAnimationFrame(tick) }
