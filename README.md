@@ -10,8 +10,8 @@
 [![Live previews](https://img.shields.io/badge/Live_previews-kedhar--components.pages.dev-f97316?style=for-the-badge)](https://kedhar-components.pages.dev/)
 [![Portfolio](https://img.shields.io/badge/Portfolio-kedhar.pages.dev-4f46e5?style=for-the-badge)](https://kedhar.pages.dev/?ref=21st.dev)
 
-![Pieces](https://img.shields.io/badge/pieces-368-111?style=flat-square)
-![Templates](https://img.shields.io/badge/full--page_templates-76-111?style=flat-square)
+![Pieces](https://img.shields.io/badge/pieces-369-111?style=flat-square)
+![Templates](https://img.shields.io/badge/full--page_templates-77-111?style=flat-square)
 ![React](https://img.shields.io/badge/React_18-TypeScript-3178c6?style=flat-square&logo=react&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind_CSS-v4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
 ![shadcn](https://img.shields.io/badge/shadcn-compatible-000?style=flat-square)
@@ -26,7 +26,7 @@
 
 The authoring repo behind my [21st.dev profile](https://21st.dev/@kedhareswer). If a piece is live there, its source is here. If it isn't here, it isn't public.
 
-**368 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 76 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
+**369 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 77 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
 
 This repo is the source and 21st.dev is the distribution channel. Every publish is a commit, so nothing gets hand-edited downstream and any version is one `git log` away.
 
@@ -73,7 +73,7 @@ This repo is the source and 21st.dev is the distribution channel. Every publish 
 
 | Category | Count |
 |---|---|
-| Templates & landing pages | 76 |
+| Templates & landing pages | 77 |
 | Preloaders & loaders | 38 |
 | Hero sections | 40 |
 | Navigation & headers | 9 |
@@ -84,7 +84,7 @@ This repo is the source and 21st.dev is the distribution channel. Every publish 
 | Buttons, forms & micro-interactions | 29 |
 | Cards, lists & content sections | 34 |
 | Backgrounds, shaders & visual effects | 40 |
-| **Total** | **368** |
+| **Total** | **369** |
 
 The full list, with a one-line description and links for every piece, is in [the catalog](#catalog) below.
 
@@ -188,7 +188,7 @@ The full authoring and publishing workflow is in [CONTRIBUTING.md](CONTRIBUTING.
 Every piece in the repo, grouped by what it's for. **Demo** opens the live preview, **21st** opens its page on 21st.dev (install it from there), **Source** opens the folder, **Code** downloads a runnable template.
 
 <details>
-<summary><b>Templates & landing pages</b> — 76</summary>
+<summary><b>Templates & landing pages</b> — 77</summary>
 
 Full pages: studio and agency sites, SaaS and AI-agent landings, portfolios, résumés, restaurants, product launches. Templates with a **Code** link download as a runnable Vite + React + Tailwind project.
 
@@ -224,6 +224,7 @@ Full pages: studio and agency sites, SaaS and AI-agent landings, portfolios, ré
 | **Huggo Tape Template** | A loud, playful, scroll-told landing page for a tape brand, where the tape tells the story and physically connects the sections. | [Demo](https://kedhar-components.pages.dev/#huggo-tape-template) · [21st](https://21st.dev/community/templates/playful-brand-scroll-landing-page) · [Source](components/huggo-tape-template) · [Code](https://kedhar-components.pages.dev/source/huggo-tape-template.zip) |
 | **Ink Orbit SaaS Template** | A complete monochrome landing page for an AI product. | [Demo](https://kedhar-components.pages.dev/#ink-orbit-saas-template) · [21st](https://21st.dev/community/templates/ai-saas-landing-page-template-with-3d-hero) · [Source](components/ink-orbit-saas-template) · [Code](https://kedhar-components.pages.dev/source/ink-orbit-saas-template.zip) |
 | **Iris Folio Template** | A complete graphic-design portfolio drawn like a gouache cover. | [Demo](https://kedhar-components.pages.dev/#iris-folio-template) · [21st](https://21st.dev/community/templates/illustration-portfolio-template-with-painted-cover) · [Source](components/iris-folio-template) · [Code](https://kedhar-components.pages.dev/source/iris-folio-template.zip) |
+| **Isometric Portfolio Template** | A portfolio drawn like a technical drawing: your name is an isometric solid whose letters pull up, and it folds into the header as you scroll. | [Demo](https://kedhar-components.pages.dev/#isometric-portfolio-template) · [Source](components/isometric-portfolio-template) |
 | **Jewelcase Folio Template** | A long scrapbook-style portfolio for Kedhareswer, done in a Y2K print look. | [Demo](https://kedhar-components.pages.dev/#jewelcase-folio-template) · [21st](https://21st.dev/community/templates/y2k-graphic-designer-portfolio-template) · [Source](components/jewelcase-folio-template) · [Code](https://kedhar-components.pages.dev/source/jewelcase-folio-template.zip) |
 | **Kamm Trek Landing** | A complete landing page for a company that runs guided hut-to-hut treks, drawn as a Swiss topographic map that has come to life. | [Demo](https://kedhar-components.pages.dev/#kamm-trek-landing) · [21st](https://21st.dev/community/templates/hiking-tour-landing-page) · [Source](components/kamm-trek-landing) · [Code](https://kedhar-components.pages.dev/source/kamm-trek-landing.zip) |
 | **Keel Founders Template** | A one-page site for Kedhareswer's design and front-end practice for startups: a full-bleed hero, a context section, three service blocks, a… | [Demo](https://kedhar-components.pages.dev/#keel-founders-template) · [21st](https://21st.dev/community/templates/startup-design-studio-landing-page) · [Source](components/keel-founders-template) · [Code](https://kedhar-components.pages.dev/source/keel-founders-template.zip) |
