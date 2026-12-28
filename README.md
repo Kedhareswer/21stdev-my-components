@@ -10,7 +10,7 @@
 [![Live previews](https://img.shields.io/badge/Live_previews-kedhar--components.pages.dev-f97316?style=for-the-badge)](https://kedhar-components.pages.dev/)
 [![Portfolio](https://img.shields.io/badge/Portfolio-kedhar.pages.dev-4f46e5?style=for-the-badge)](https://kedhar.pages.dev/?ref=21st.dev)
 
-![Pieces](https://img.shields.io/badge/pieces-369-111?style=flat-square)
+![Pieces](https://img.shields.io/badge/pieces-371-111?style=flat-square)
 ![Templates](https://img.shields.io/badge/full--page_templates-77-111?style=flat-square)
 ![React](https://img.shields.io/badge/React_18-TypeScript-3178c6?style=flat-square&logo=react&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind_CSS-v4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
@@ -26,7 +26,7 @@
 
 The authoring repo behind my [21st.dev profile](https://21st.dev/@kedhareswer). If a piece is live there, its source is here. If it isn't here, it isn't public.
 
-**369 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 77 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
+**371 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 77 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
 
 This repo is the source and 21st.dev is the distribution channel. Every publish is a commit, so nothing gets hand-edited downstream and any version is one `git log` away.
 
@@ -75,16 +75,16 @@ This repo is the source and 21st.dev is the distribution channel. Every publish 
 |---|---|
 | Templates & landing pages | 77 |
 | Preloaders & loaders | 38 |
-| Hero sections | 40 |
+| Hero sections | 41 |
 | Navigation & headers | 9 |
 | Footers | 33 |
 | Carousels & sliders | 33 |
-| Galleries & showcases | 16 |
+| Galleries & showcases | 17 |
 | Scroll & reveal effects | 20 |
 | Buttons, forms & micro-interactions | 29 |
 | Cards, lists & content sections | 34 |
 | Backgrounds, shaders & visual effects | 40 |
-| **Total** | **369** |
+| **Total** | **371** |
 
 The full list, with a one-line description and links for every piece, is in [the catalog](#catalog) below.
 
@@ -362,6 +362,7 @@ Above-the-fold openers. Most are full-bleed and take a `height` prop.
 | **Serum Dive Scroll Hero** | A pinned, scroll-driven product story for a serum, told in six scenes. | [Demo](https://kedhar-components.pages.dev/#serum-dive-scroll-hero) · [21st](https://21st.dev/@kedhareswer/components/serum-dive-scroll-hero) · [Source](components/serum-dive-scroll-hero) |
 | **Silk Mesh Shader Hero** | A full-bleed hero painted by one WebGL fragment shader. | [Demo](https://kedhar-components.pages.dev/#silk-mesh-shader-hero) · [21st](https://21st.dev/@kedhareswer/components/silk-mesh-shader-hero) · [Source](components/silk-mesh-shader-hero) |
 | **Sketch City Hero** | A travel landing hero on warm paper. | [Demo](https://kedhar-components.pages.dev/#sketch-city-hero) · [21st](https://21st.dev/@kedhareswer/components/sketch-city-hero) · [Source](components/sketch-city-hero) |
+| **Smoke Headline Hero** | A storybook spread: smoke leaves the picture, crosses the fold as a night sky and writes the headline by hand. The next story blows it away and writes a new one. | [Demo](https://kedhar-components.pages.dev/#smoke-headline-hero) · [Source](components/smoke-headline-hero) |
 | **Sneaker Product Hero** | A product-detail section for one shoe in several colourways, with no site header of its own, so it drops under yours. | [Demo](https://kedhar-components.pages.dev/#sneaker-product-hero) · [21st](https://21st.dev/@kedhareswer/components/sneaker-product-hero) · [Source](components/sneaker-product-hero) |
 | **Splash Stencil Hero** | A preloader that hands off into a full-screen wordmark hero, with no fade between them, only more paint. | [Demo](https://kedhar-components.pages.dev/#splash-stencil-hero) · [21st](https://21st.dev/@kedhareswer/components/splash-stencil-hero) · [Source](components/splash-stencil-hero) |
 | **Split Gap Hero** | A centred hero whose headline breaks in two around a product, so the product becomes part of the sentence: "Ship interfaces. | [Demo](https://kedhar-components.pages.dev/#split-gap-hero) · [21st](https://21st.dev/@kedhareswer/components/split-gap-hero) · [Source](components/split-gap-hero) |
@@ -496,6 +497,7 @@ Image walls, lookbooks and product showrooms.
 | **Orbit Ring Gallery** | A portfolio ring. | [Demo](https://kedhar-components.pages.dev/#orbit-ring-gallery) · [Source](components/orbit-ring-gallery) |
 | **Orbit Screens Showcase** | A 3D work showcase built with three.js. | [Demo](https://kedhar-components.pages.dev/#orbit-screens-showcase) · [Source](components/orbit-screens-showcase) |
 | **Knit Photo Gallery** | Photos knitted from thick yarn: scroll and each one unravels to show the next, leaving a strip of its colour stacked at the top. | [Demo](https://kedhar-components.pages.dev/#knit-photo-gallery) · [21st](https://21st.dev/@kedhareswer/components/knit-photo-gallery) · [Source](components/knit-photo-gallery) |
+| **Floating Frames Gallery** | Loose pages fly out of a box of paper, turn into paintings on the way and are framed in wet crimson paint. Pull one down, throw it at another and they trade places. Choose one to see it up close. | [Demo](https://kedhar-components.pages.dev/#floating-frames-gallery) · [Source](components/floating-frames-gallery) |
 | **pinwheel-gallery** | A dark hero with a pinwheel of poster cards. | [Demo](https://kedhar-components.pages.dev/#pinwheel-gallery) · [21st](https://21st.dev/@kedhareswer/components/pinwheel-gallery) · [Source](components/pinwheel-gallery) |
 | **Runway Lookbook** | A fashion-house runway page. | [Demo](https://kedhar-components.pages.dev/#runway-lookbook) · [21st](https://21st.dev/@kedhareswer/components/runway-lookbook) · [Source](components/runway-lookbook) |
 | **spiral-ribbon-gallery** | A ribbon of photos wound into a helix that turns slowly in the dark. | [Demo](https://kedhar-components.pages.dev/#spiral-ribbon-gallery) · [21st](https://21st.dev/@kedhareswer/components/spiral-ribbon-gallery) · [Source](components/spiral-ribbon-gallery) |

@@ -15,6 +15,7 @@
        Vite resolves the same imports by pattern — see vite.config.ts. */
     "paths": {
       "@/components/ui/knit-photo-gallery": ["./components/knit-photo-gallery/knit-photo-gallery.tsx"],
+      "@/components/ui/floating-frames-gallery": ["./components/floating-frames-gallery/floating-frames-gallery.tsx"],
       "@/components/ui/curved-wordmark-footer": ["./components/curved-wordmark-footer/curved-wordmark-footer.tsx"],
       "@/components/ui/colour-split-picker": ["./components/colour-split-picker/colour-split-picker.tsx"],
       "@/components/ui/red-thread-cover-hero": ["./components/red-thread-cover-hero/red-thread-cover-hero.tsx"],
@@ -383,6 +384,7 @@
       "@/components/ui/yarn-unwind-scroll": ["./components/yarn-unwind-scroll/yarn-unwind-scroll.tsx"],
       "@/components/ui/yarn-signature-footer": ["./components/yarn-signature-footer/yarn-signature-footer.tsx"],
       "@/components/ui/sticky-reveal-footer": ["./components/sticky-reveal-footer/sticky-reveal-footer.tsx"],
+      "@/components/ui/smoke-headline-hero": ["./components/smoke-headline-hero/smoke-headline-hero.tsx"],
       "@/components/ui/stepwall-studio-template": ["./components/stepwall-studio-template/stepwall-studio-template.tsx"]
     }
   },
