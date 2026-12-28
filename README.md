@@ -10,8 +10,8 @@
 [![Live previews](https://img.shields.io/badge/Live_previews-kedhar--components.pages.dev-f97316?style=for-the-badge)](https://kedhar-components.pages.dev/)
 [![Portfolio](https://img.shields.io/badge/Portfolio-kedhar.pages.dev-4f46e5?style=for-the-badge)](https://kedhar.pages.dev/?ref=21st.dev)
 
-![Pieces](https://img.shields.io/badge/pieces-371-111?style=flat-square)
-![Templates](https://img.shields.io/badge/full--page_templates-77-111?style=flat-square)
+![Pieces](https://img.shields.io/badge/pieces-374-111?style=flat-square)
+![Templates](https://img.shields.io/badge/full--page_templates-78-111?style=flat-square)
 ![React](https://img.shields.io/badge/React_18-TypeScript-3178c6?style=flat-square&logo=react&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind_CSS-v4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
 ![shadcn](https://img.shields.io/badge/shadcn-compatible-000?style=flat-square)
@@ -26,7 +26,7 @@
 
 The authoring repo behind my [21st.dev profile](https://21st.dev/@kedhareswer). If a piece is live there, its source is here. If it isn't here, it isn't public.
 
-**371 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 77 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
+**374 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 78 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
 
 This repo is the source and 21st.dev is the distribution channel. Every publish is a commit, so nothing gets hand-edited downstream and any version is one `git log` away.
 
@@ -73,18 +73,18 @@ This repo is the source and 21st.dev is the distribution channel. Every publish 
 
 | Category | Count |
 |---|---|
-| Templates & landing pages | 77 |
+| Templates & landing pages | 78 |
 | Preloaders & loaders | 38 |
-| Hero sections | 41 |
+| Hero sections | 42 |
 | Navigation & headers | 9 |
-| Footers | 33 |
+| Footers | 34 |
 | Carousels & sliders | 33 |
 | Galleries & showcases | 17 |
 | Scroll & reveal effects | 20 |
 | Buttons, forms & micro-interactions | 29 |
 | Cards, lists & content sections | 34 |
 | Backgrounds, shaders & visual effects | 40 |
-| **Total** | **371** |
+| **Total** | **374** |
 
 The full list, with a one-line description and links for every piece, is in [the catalog](#catalog) below.
 
@@ -188,7 +188,7 @@ The full authoring and publishing workflow is in [CONTRIBUTING.md](CONTRIBUTING.
 Every piece in the repo, grouped by what it's for. **Demo** opens the live preview, **21st** opens its page on 21st.dev (install it from there), **Source** opens the folder, **Code** downloads a runnable template.
 
 <details>
-<summary><b>Templates & landing pages</b> — 77</summary>
+<summary><b>Templates & landing pages</b> — 78</summary>
 
 Full pages: studio and agency sites, SaaS and AI-agent landings, portfolios, résumés, restaurants, product launches. Templates with a **Code** link download as a runnable Vite + React + Tailwind project.
 
@@ -224,6 +224,7 @@ Full pages: studio and agency sites, SaaS and AI-agent landings, portfolios, ré
 | **Huggo Tape Template** | A loud, playful, scroll-told landing page for a tape brand, where the tape tells the story and physically connects the sections. | [Demo](https://kedhar-components.pages.dev/#huggo-tape-template) · [21st](https://21st.dev/community/templates/playful-brand-scroll-landing-page) · [Source](components/huggo-tape-template) · [Code](https://kedhar-components.pages.dev/source/huggo-tape-template.zip) |
 | **Ink Orbit SaaS Template** | A complete monochrome landing page for an AI product. | [Demo](https://kedhar-components.pages.dev/#ink-orbit-saas-template) · [21st](https://21st.dev/community/templates/ai-saas-landing-page-template-with-3d-hero) · [Source](components/ink-orbit-saas-template) · [Code](https://kedhar-components.pages.dev/source/ink-orbit-saas-template.zip) |
 | **Iris Folio Template** | A complete graphic-design portfolio drawn like a gouache cover. | [Demo](https://kedhar-components.pages.dev/#iris-folio-template) · [21st](https://21st.dev/community/templates/illustration-portfolio-template-with-painted-cover) · [Source](components/iris-folio-template) · [Code](https://kedhar-components.pages.dev/source/iris-folio-template.zip) |
+| **Iridescent Portfolio Template** | A complete portfolio site made of one liquid film that turns from your name into each project, word and page. | [Demo](https://kedhar-components.pages.dev/#iridescent-portfolio-template) · [Source](components/iridescent-portfolio-template) · [Code](https://kedhar-components.pages.dev/source/iridescent-portfolio-template.zip) |
 | **Isometric Portfolio Template** | A portfolio drawn like a technical drawing: your name is an isometric solid whose letters pull up, and it folds into the header as you scroll. | [Demo](https://kedhar-components.pages.dev/#isometric-portfolio-template) · [Source](components/isometric-portfolio-template) |
 | **Jewelcase Folio Template** | A long scrapbook-style portfolio for Kedhareswer, done in a Y2K print look. | [Demo](https://kedhar-components.pages.dev/#jewelcase-folio-template) · [21st](https://21st.dev/community/templates/y2k-graphic-designer-portfolio-template) · [Source](components/jewelcase-folio-template) · [Code](https://kedhar-components.pages.dev/source/jewelcase-folio-template.zip) |
 | **Kamm Trek Landing** | A complete landing page for a company that runs guided hut-to-hut treks, drawn as a Swiss topographic map that has come to life. | [Demo](https://kedhar-components.pages.dev/#kamm-trek-landing) · [21st](https://21st.dev/community/templates/hiking-tour-landing-page) · [Source](components/kamm-trek-landing) · [Code](https://kedhar-components.pages.dev/source/kamm-trek-landing.zip) |
@@ -323,7 +324,7 @@ Intro screens and loading states that hand off cleanly to the page underneath.
 </details>
 
 <details>
-<summary><b>Hero sections</b> — 40</summary>
+<summary><b>Hero sections</b> — 42</summary>
 
 Above-the-fold openers. Most are full-bleed and take a `height` prop.
 
@@ -349,6 +350,7 @@ Above-the-fold openers. Most are full-bleed and take a `height` prop.
 | **Ink Orbit Hero** | — | [Demo](https://kedhar-components.pages.dev/#ink-orbit-hero) · [21st](https://21st.dev/@kedhareswer/components/ink-orbit-hero) · [Source](components/ink-orbit-hero) |
 | **Lightwell Case Orbit** | A studio-portfolio hero. | [Demo](https://kedhar-components.pages.dev/#lightwell-case-orbit) · [21st](https://21st.dev/@kedhareswer/components/lightwell-case-orbit) · [Source](components/lightwell-case-orbit) |
 | **Mascot Portfolio Hero** | A full-bleed portfolio poster: a one-point-perspective grid room, a stacked display headline (`2026 ↘ UI / PORTFOLIO / DESIGN / WORK(S)*`) with a… | [Demo](https://kedhar-components.pages.dev/#mascot-portfolio-hero) · [21st](https://21st.dev/@kedhareswer/components/mascot-portfolio-hero) · [Source](components/mascot-portfolio-hero) |
+| **Metal Lettering Hero** | A hero whose headline is hand-drawn lettering cast in crinkled metal: drag across it and the colour scrapes off in a shower of sparks. | [Demo](https://kedhar-components.pages.dev/#metal-lettering-hero) · [Source](components/metal-lettering-hero) |
 | **pendulum-wipe-hero** | A fashion label's landing hero. | [Demo](https://kedhar-components.pages.dev/#pendulum-wipe-hero) · [21st](https://21st.dev/@kedhareswer/components/pendulum-wipe-hero) · [Source](components/pendulum-wipe-hero) |
 | **Pestle Pharmacy Hero** | A hero for an invented neighbourhood pharmacy that handles repeat prescriptions. | [Demo](https://kedhar-components.pages.dev/#pestle-pharmacy-hero) · [21st](https://21st.dev/@kedhareswer/components/pestle-pharmacy-hero) · [Source](components/pestle-pharmacy-hero) |
 | **Pinboard Portfolio Hero** | A full-bleed portfolio hero drawn as a lit studio wall: a stamped `PORT` / `FOLIO` lockup with the lower line mirrored on its baseline, two… | [Demo](https://kedhar-components.pages.dev/#pinboard-portfolio-hero) · [Source](components/pinboard-portfolio-hero) |
@@ -393,7 +395,7 @@ Navbars, mega headers, menus and dropdowns.
 </details>
 
 <details>
-<summary><b>Footers</b> — 33</summary>
+<summary><b>Footers</b> — 34</summary>
 
 Closing sections, from quiet link grids to full illustrated scenes.
 
@@ -411,6 +413,7 @@ Closing sections, from quiet link grids to full illustrated scenes.
 | **Halftone Wordmark Footer** | A site footer whose wordmark is set enormous and cropped by the bottom edge, printed as a field of halftone dots. | [Demo](https://kedhar-components.pages.dev/#halftone-wordmark-footer) · [21st](https://21st.dev/@kedhareswer/components/halftone-wordmark-footer) · [Source](components/halftone-wordmark-footer) |
 | **Jelly Glass Footer** | A black, film-grain footer with a giant wordmark lettered like cast jelly glass. | [Demo](https://kedhar-components.pages.dev/#jelly-glass-footer) · [Source](components/jelly-glass-footer) |
 | **Kiln Wordmark Footer** | A brick-red closing panel for a manufacturer with a sense of its own history. | [Demo](https://kedhar-components.pages.dev/#kiln-wordmark-footer) · [21st](https://21st.dev/@kedhareswer/components/kiln-wordmark-footer) · [Source](components/kiln-wordmark-footer) |
+| **Light Trails Footer** | A black footer where every letter of a bright name pours a trail of light onto its own link, and hovering a link sends a surge down its trail. | [Demo](https://kedhar-components.pages.dev/#light-trails-footer) · [Source](components/light-trails-footer) |
 | **Marker Wordmark Footer** | A black closing footer with one bold idea: a huge hand-lettered, marker-weight wordmark ("kedhar / eswer") whose letters are tilted and shifted… | [Demo](https://kedhar-components.pages.dev/#marker-wordmark-footer) · [21st](https://21st.dev/@kedhareswer/components/marker-wordmark-footer) · [Source](components/marker-wordmark-footer) |
 | **Meadow Rise Footer** | A closing call-to-action and site footer set in soft green hills. | [Demo](https://kedhar-components.pages.dev/#meadow-rise-footer) · [21st](https://21st.dev/@kedhareswer/components/meadow-rise-footer) · [Source](components/meadow-rise-footer) |
 | **Paper Plane Drawer Footer** | A site footer that is the front of a desk drawer. | [Demo](https://kedhar-components.pages.dev/#paper-plane-drawer-footer) · [21st](https://21st.dev/@kedhareswer/components/paper-plane-drawer-footer) · [Source](components/paper-plane-drawer-footer) |
