@@ -10,7 +10,7 @@
 [![Live previews](https://img.shields.io/badge/Live_previews-kedhar--components.pages.dev-f97316?style=for-the-badge)](https://kedhar-components.pages.dev/)
 [![Portfolio](https://img.shields.io/badge/Portfolio-kedhar.pages.dev-4f46e5?style=for-the-badge)](https://kedhar.pages.dev/?ref=21st.dev)
 
-![Pieces](https://img.shields.io/badge/pieces-374-111?style=flat-square)
+![Pieces](https://img.shields.io/badge/pieces-375-111?style=flat-square)
 ![Templates](https://img.shields.io/badge/full--page_templates-78-111?style=flat-square)
 ![React](https://img.shields.io/badge/React_18-TypeScript-3178c6?style=flat-square&logo=react&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind_CSS-v4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
@@ -26,7 +26,7 @@
 
 The authoring repo behind my [21st.dev profile](https://21st.dev/@kedhareswer). If a piece is live there, its source is here. If it isn't here, it isn't public.
 
-**374 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 78 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
+**375 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 78 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
 
 This repo is the source and 21st.dev is the distribution channel. Every publish is a commit, so nothing gets hand-edited downstream and any version is one `git log` away.
 
@@ -82,9 +82,9 @@ This repo is the source and 21st.dev is the distribution channel. Every publish 
 | Galleries & showcases | 17 |
 | Scroll & reveal effects | 20 |
 | Buttons, forms & micro-interactions | 29 |
-| Cards, lists & content sections | 34 |
+| Cards, lists & content sections | 35 |
 | Backgrounds, shaders & visual effects | 40 |
-| **Total** | **374** |
+| **Total** | **375** |
 
 The full list, with a one-line description and links for every piece, is in [the catalog](#catalog) below.
 
@@ -578,7 +578,7 @@ Small pieces with a lot of care in them: buttons, sign-up forms, checkout flows,
 </details>
 
 <details>
-<summary><b>Cards, lists & content sections</b> — 34</summary>
+<summary><b>Cards, lists & content sections</b> — 35</summary>
 
 Pricing, testimonials, FAQs, team rosters, 404 pages, charts and the rest of the page in between.
 
@@ -598,6 +598,7 @@ Pricing, testimonials, FAQs, team rosters, 404 pages, charts and the rest of the
 | **Focus Usage Card** | A usage-analytics card on warm paper: a big total, a change chip, and a stacked bar chart split by category. | [Demo](https://kedhar-components.pages.dev/#focus-usage-card) · [Source](components/focus-usage-card) |
 | **Glass Bento Grid** | Nine dark glass cards lit from inside: stats, a checklist, a habit grid, a token jar, a quote and a voice note. | [Demo](https://kedhar-components.pages.dev/#glass-bento-grid) · [Source](components/glass-bento-grid) |
 | **Glass Folder Cards** | A folder you can use, drawn as a physical object. | [Demo](https://kedhar-components.pages.dev/#glass-folder-cards) · [21st](https://21st.dev/@kedhareswer/components/glass-folder-cards) · [Source](components/glass-folder-cards) |
+| **Glowing Feature Cards** | Four black feature cards, each holding a large shape of light that morphs through its feature: ribbon to loader to spring, book to page to reply, sources to list to lens, bars to ring chart to landscape. Open one and it grows while the others make room. | [Demo](https://kedhar-components.pages.dev/#glowing-feature-cards) · [Source](components/glowing-feature-cards) |
 | **Holo Card** | A holographic foil trading card you tilt with the pointer. | [Demo](https://kedhar-components.pages.dev/#holo-card) · [21st](https://21st.dev/@kedhareswer/components/holo-card) · [Source](components/holo-card) |
 | **Infinite Pan Grid** | An endless wall of photo tiles that drifts slowly on a diagonal. | [Demo](https://kedhar-components.pages.dev/#infinite-pan-grid) · [Source](components/infinite-pan-grid) |
 | **Ink Orbit Pricing** | — | [Demo](https://kedhar-components.pages.dev/#ink-orbit-pricing) · [21st](https://21st.dev/@kedhareswer/components/ink-orbit-pricing) · [Source](components/ink-orbit-pricing) |
