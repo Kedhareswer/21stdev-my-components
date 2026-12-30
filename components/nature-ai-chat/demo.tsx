@@ -4,7 +4,7 @@ import NatureAiChat from "@/components/ui/nature-ai-chat"
 
 export default function NatureAiChatDemo() {
   return (
-    <div style={{ position: "relative" }}>
+    <div style={{ position: "relative", width: "100%" }}>
       <NatureAiChat height="100svh" />
       <a
         href="https://x.com/evancoutre/status/2138096474269655373"
