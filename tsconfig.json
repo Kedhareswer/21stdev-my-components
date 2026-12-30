@@ -382,6 +382,7 @@
       "@/components/ui/lenticular-card-row": ["./components/lenticular-card-row/lenticular-card-row.tsx"],
       "@/components/ui/day-night-sheet-hero": ["./components/day-night-sheet-hero/day-night-sheet-hero.tsx"],
       "@/components/ui/metal-lettering-hero": ["./components/metal-lettering-hero/metal-lettering-hero.tsx"],
+      "@/components/ui/pleated-image-compare": ["./components/pleated-image-compare/pleated-image-compare.tsx"],
       "@/components/ui/nature-ai-chat": ["./components/nature-ai-chat/nature-ai-chat.tsx"],
       "@/components/ui/filmstrip-hover-list": ["./components/filmstrip-hover-list/filmstrip-hover-list.tsx"],
       "@/components/ui/glowing-feature-cards": ["./components/glowing-feature-cards/glowing-feature-cards.tsx"],

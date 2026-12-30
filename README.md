@@ -10,7 +10,7 @@
 [![Live previews](https://img.shields.io/badge/Live_previews-kedhar--components.pages.dev-f97316?style=for-the-badge)](https://kedhar-components.pages.dev/)
 [![Portfolio](https://img.shields.io/badge/Portfolio-kedhar.pages.dev-4f46e5?style=for-the-badge)](https://kedhar.pages.dev/?ref=21st.dev)
 
-![Pieces](https://img.shields.io/badge/pieces-377-111?style=flat-square)
+![Pieces](https://img.shields.io/badge/pieces-378-111?style=flat-square)
 ![Templates](https://img.shields.io/badge/full--page_templates-78-111?style=flat-square)
 ![React](https://img.shields.io/badge/React_18-TypeScript-3178c6?style=flat-square&logo=react&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind_CSS-v4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
@@ -26,7 +26,7 @@
 
 The authoring repo behind my [21st.dev profile](https://21st.dev/@kedhareswer). If a piece is live there, its source is here. If it isn't here, it isn't public.
 
-**377 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 78 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
+**378 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 78 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
 
 This repo is the source and 21st.dev is the distribution channel. Every publish is a commit, so nothing gets hand-edited downstream and any version is one `git log` away.
 
@@ -78,13 +78,13 @@ This repo is the source and 21st.dev is the distribution channel. Every publish 
 | Hero sections | 42 |
 | Navigation & headers | 9 |
 | Footers | 34 |
-| Carousels & sliders | 33 |
+| Carousels & sliders | 34 |
 | Galleries & showcases | 18 |
 | Scroll & reveal effects | 20 |
 | Buttons, forms & micro-interactions | 30 |
 | Cards, lists & content sections | 35 |
 | Backgrounds, shaders & visual effects | 40 |
-| **Total** | **377** |
+| **Total** | **378** |
 
 The full list, with a one-line description and links for every piece, is in [the catalog](#catalog) below.
 
@@ -439,7 +439,7 @@ Closing sections, from quiet link grids to full illustrated scenes.
 </details>
 
 <details>
-<summary><b>Carousels & sliders</b> — 33</summary>
+<summary><b>Carousels & sliders</b> — 34</summary>
 
 Drag, flick or keyboard. Several are drawn on a single WebGL canvas.
 
@@ -467,6 +467,7 @@ Drag, flick or keyboard. Several are drawn on a single WebGL canvas.
 | **Lenticular Card Row** | A sliding row of flat ribbed cards, each turning into its second picture as it passes the middle. | [Demo](https://kedhar-components.pages.dev/#lenticular-card-row) · [Source](components/lenticular-card-row) |
 | **Paper Curl Carousel** | An image carousel where every slide is a printed sheet. | [Demo](https://kedhar-components.pages.dev/#paper-curl-carousel) · [21st](https://21st.dev/@kedhareswer/components/paper-curl-carousel) · [Source](components/paper-curl-carousel) |
 | **Particle Dissolve Carousel** | An image carousel made of dust. | [Demo](https://kedhar-components.pages.dev/#particle-dissolve-carousel) · [21st](https://21st.dev/@kedhareswer/components/particle-dissolve-carousel) · [Source](components/particle-dissolve-carousel) |
+| **Pleated Image Comparison** | A before/after slider made of one folded sheet of paper, with a photo on each side of the pleats. Pull it and the pleats turn over one after another; let go half way and they stay. | [Demo](https://kedhar-components.pages.dev/#pleated-image-compare) · [Source](components/pleated-image-compare) |
 | **Polaroid Line Carousel** | Instant photos pegged to a sagging string. | [Demo](https://kedhar-components.pages.dev/#polaroid-line-carousel) · [21st](https://21st.dev/@kedhareswer/components/polaroid-line-carousel) · [Source](components/polaroid-line-carousel) |
 | **RGB Glitch Carousel** | A full-bleed image carousel that cuts between pictures with a signal glitch: for a split second the picture tears into horizontal bands and its… | [Demo](https://kedhar-components.pages.dev/#rgb-glitch-carousel) · [21st](https://21st.dev/@kedhareswer/components/rgb-glitch-carousel) · [Source](components/rgb-glitch-carousel) |
 | **Rotating Flavor Slider** | A scroll-driven, full-bleed product slider for anything round photographed from above: cakes, pizzas, bowls, plates. | [Demo](https://kedhar-components.pages.dev/#rotating-flavor-slider) · [21st](https://21st.dev/@kedhareswer/components/rotating-flavor-slider) · [Source](components/rotating-flavor-slider) |
