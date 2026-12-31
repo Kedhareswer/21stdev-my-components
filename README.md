@@ -10,7 +10,7 @@
 [![Live previews](https://img.shields.io/badge/Live_previews-kedhar--components.pages.dev-f97316?style=for-the-badge)](https://kedhar-components.pages.dev/)
 [![Portfolio](https://img.shields.io/badge/Portfolio-kedhar.pages.dev-4f46e5?style=for-the-badge)](https://kedhar.pages.dev/?ref=21st.dev)
 
-![Pieces](https://img.shields.io/badge/pieces-381-111?style=flat-square)
+![Pieces](https://img.shields.io/badge/pieces-382-111?style=flat-square)
 ![Templates](https://img.shields.io/badge/full--page_templates-78-111?style=flat-square)
 ![React](https://img.shields.io/badge/React_18-TypeScript-3178c6?style=flat-square&logo=react&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind_CSS-v4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
@@ -26,7 +26,7 @@
 
 The authoring repo behind my [21st.dev profile](https://21st.dev/@kedhareswer). If a piece is live there, its source is here. If it isn't here, it isn't public.
 
-**381 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 78 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
+**382 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 78 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
 
 This repo is the source and 21st.dev is the distribution channel. Every publish is a commit, so nothing gets hand-edited downstream and any version is one `git log` away.
 
@@ -75,7 +75,7 @@ This repo is the source and 21st.dev is the distribution channel. Every publish 
 |---|---|
 | Templates & landing pages | 78 |
 | Preloaders & loaders | 38 |
-| Hero sections | 44 |
+| Hero sections | 45 |
 | Navigation & headers | 9 |
 | Footers | 35 |
 | Carousels & sliders | 34 |
@@ -84,7 +84,7 @@ This repo is the source and 21st.dev is the distribution channel. Every publish 
 | Buttons, forms & micro-interactions | 30 |
 | Cards, lists & content sections | 35 |
 | Backgrounds, shaders & visual effects | 40 |
-| **Total** | **381** |
+| **Total** | **382** |
 
 The full list, with a one-line description and links for every piece, is in [the catalog](#catalog) below.
 
@@ -324,7 +324,7 @@ Intro screens and loading states that hand off cleanly to the page underneath.
 </details>
 
 <details>
-<summary><b>Hero sections</b> — 44</summary>
+<summary><b>Hero sections</b> — 45</summary>
 
 Above-the-fold openers. Most are full-bleed and take a `height` prop.
 
@@ -347,6 +347,7 @@ Above-the-fold openers. Most are full-bleed and take a `height` prop.
 | **Halftone Flow Hero** | A SaaS hero card whose background is liquid marbling printed through a halftone screen. | [Demo](https://kedhar-components.pages.dev/#halftone-flow-hero) · [21st](https://21st.dev/@kedhareswer/components/halftone-flow-hero) · [Source](components/halftone-flow-hero) |
 | **Halo Arch Hero** | A portfolio intro told as one camera move. | [Demo](https://kedhar-components.pages.dev/#halo-arch-hero) · [21st](https://21st.dev/@kedhareswer/components/halo-arch-hero) · [Source](components/halo-arch-hero) |
 | **Halo Ring Hero** | A portfolio intro told as one camera move. | [Demo](https://kedhar-components.pages.dev/#halo-ring-hero) · [21st](https://21st.dev/@kedhareswer/components/halo-ring-hero) · [Source](components/halo-ring-hero) |
+| **Hand Behind Glass Hero** | A hero with a hand on the far side of coloured glass: sharp only where it touches, turning the lettering light where it passes. It pushes frosted, fluted, antique and milk panes into view and gives a thumbs up. | [Demo](https://kedhar-components.pages.dev/#hand-behind-glass-hero) · [Source](components/hand-behind-glass-hero) |
 | **Helix Ribbon Hero** | A portfolio hero on a flat red field. | [Demo](https://kedhar-components.pages.dev/#helix-ribbon-hero) · [21st](https://21st.dev/@kedhareswer/components/helix-ribbon-hero) · [Source](components/helix-ribbon-hero) |
 | **Ink Orbit Hero** | — | [Demo](https://kedhar-components.pages.dev/#ink-orbit-hero) · [21st](https://21st.dev/@kedhareswer/components/ink-orbit-hero) · [Source](components/ink-orbit-hero) |
 | **Lightwell Case Orbit** | A studio-portfolio hero. | [Demo](https://kedhar-components.pages.dev/#lightwell-case-orbit) · [21st](https://21st.dev/@kedhareswer/components/lightwell-case-orbit) · [Source](components/lightwell-case-orbit) |
