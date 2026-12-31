@@ -10,7 +10,7 @@
 [![Live previews](https://img.shields.io/badge/Live_previews-kedhar--components.pages.dev-f97316?style=for-the-badge)](https://kedhar-components.pages.dev/)
 [![Portfolio](https://img.shields.io/badge/Portfolio-kedhar.pages.dev-4f46e5?style=for-the-badge)](https://kedhar.pages.dev/?ref=21st.dev)
 
-![Pieces](https://img.shields.io/badge/pieces-380-111?style=flat-square)
+![Pieces](https://img.shields.io/badge/pieces-381-111?style=flat-square)
 ![Templates](https://img.shields.io/badge/full--page_templates-78-111?style=flat-square)
 ![React](https://img.shields.io/badge/React_18-TypeScript-3178c6?style=flat-square&logo=react&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind_CSS-v4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
@@ -26,7 +26,7 @@
 
 The authoring repo behind my [21st.dev profile](https://21st.dev/@kedhareswer). If a piece is live there, its source is here. If it isn't here, it isn't public.
 
-**380 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 78 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
+**381 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 78 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
 
 This repo is the source and 21st.dev is the distribution channel. Every publish is a commit, so nothing gets hand-edited downstream and any version is one `git log` away.
 
@@ -77,14 +77,14 @@ This repo is the source and 21st.dev is the distribution channel. Every publish 
 | Preloaders & loaders | 38 |
 | Hero sections | 44 |
 | Navigation & headers | 9 |
-| Footers | 34 |
+| Footers | 35 |
 | Carousels & sliders | 34 |
 | Galleries & showcases | 18 |
 | Scroll & reveal effects | 20 |
 | Buttons, forms & micro-interactions | 30 |
 | Cards, lists & content sections | 35 |
 | Backgrounds, shaders & visual effects | 40 |
-| **Total** | **380** |
+| **Total** | **381** |
 
 The full list, with a one-line description and links for every piece, is in [the catalog](#catalog) below.
 
@@ -397,7 +397,7 @@ Navbars, mega headers, menus and dropdowns.
 </details>
 
 <details>
-<summary><b>Footers</b> — 34</summary>
+<summary><b>Footers</b> — 35</summary>
 
 Closing sections, from quiet link grids to full illustrated scenes.
 
@@ -435,6 +435,7 @@ Closing sections, from quiet link grids to full illustrated scenes.
 | **Ticket Stub Footer** | A dark, hairline-ruled closing section for an ops product, with the brand printed on an orange ticket. | [Demo](https://kedhar-components.pages.dev/#ticket-stub-footer) · [21st](https://21st.dev/@kedhareswer/components/ticket-stub-footer) · [Source](components/ticket-stub-footer) |
 | **Tuck Pile Footer** | A dark closing footer with one physical idea: a loose pile of snapshots, a handwritten note and a chalk sketch, tucked behind the link panel like… | [Demo](https://kedhar-components.pages.dev/#tuck-pile-footer) · [21st](https://21st.dev/@kedhareswer/components/tuck-pile-footer) · [Source](components/tuck-pile-footer) |
 | **Vale Waitlist Footer** | A closing footer that ends the page in a painted highland valley. | [Demo](https://kedhar-components.pages.dev/#vale-waitlist-footer) · [21st](https://21st.dev/@kedhareswer/components/vale-waitlist-footer) · [Source](components/vale-waitlist-footer) |
+| **Water Lettering Footer** | A footer over a calm sea with your name written in dripping water. Drag through it and the water falls, makes waves, and the letters fill up again. | [Demo](https://kedhar-components.pages.dev/#water-lettering-footer) · [Source](components/water-lettering-footer) |
 | **Wild Hunt Footer** | A poster-red site footer under a romantic painting. | [Demo](https://kedhar-components.pages.dev/#wild-hunt-footer) · [21st](https://21st.dev/@kedhareswer/components/wild-hunt-footer) · [Source](components/wild-hunt-footer) |
 | **Yarn Signature Footer** | A ball of yarn rolls in, lays the divider and signs your name across the footer. | [Demo](https://kedhar-components.pages.dev/#yarn-signature-footer) · [Source](components/yarn-signature-footer) |
 
