@@ -10,7 +10,7 @@
 [![Live previews](https://img.shields.io/badge/Live_previews-kedhar--components.pages.dev-f97316?style=for-the-badge)](https://kedhar-components.pages.dev/)
 [![Portfolio](https://img.shields.io/badge/Portfolio-kedhar.pages.dev-4f46e5?style=for-the-badge)](https://kedhar.pages.dev/?ref=21st.dev)
 
-![Pieces](https://img.shields.io/badge/pieces-378-111?style=flat-square)
+![Pieces](https://img.shields.io/badge/pieces-379-111?style=flat-square)
 ![Templates](https://img.shields.io/badge/full--page_templates-78-111?style=flat-square)
 ![React](https://img.shields.io/badge/React_18-TypeScript-3178c6?style=flat-square&logo=react&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind_CSS-v4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
@@ -26,7 +26,7 @@
 
 The authoring repo behind my [21st.dev profile](https://21st.dev/@kedhareswer). If a piece is live there, its source is here. If it isn't here, it isn't public.
 
-**378 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 78 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
+**379 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 78 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
 
 This repo is the source and 21st.dev is the distribution channel. Every publish is a commit, so nothing gets hand-edited downstream and any version is one `git log` away.
 
@@ -75,7 +75,7 @@ This repo is the source and 21st.dev is the distribution channel. Every publish 
 |---|---|
 | Templates & landing pages | 78 |
 | Preloaders & loaders | 38 |
-| Hero sections | 42 |
+| Hero sections | 43 |
 | Navigation & headers | 9 |
 | Footers | 34 |
 | Carousels & sliders | 34 |
@@ -84,7 +84,7 @@ This repo is the source and 21st.dev is the distribution channel. Every publish 
 | Buttons, forms & micro-interactions | 30 |
 | Cards, lists & content sections | 35 |
 | Backgrounds, shaders & visual effects | 40 |
-| **Total** | **378** |
+| **Total** | **379** |
 
 The full list, with a one-line description and links for every piece, is in [the catalog](#catalog) below.
 
@@ -324,12 +324,13 @@ Intro screens and loading states that hand off cleanly to the page underneath.
 </details>
 
 <details>
-<summary><b>Hero sections</b> — 42</summary>
+<summary><b>Hero sections</b> — 43</summary>
 
 Above-the-fold openers. Most are full-bleed and take a `height` prop.
 
 | Component | What it is | Links |
 |---|---|---|
+| **Airbrush Gradient Hero** | A race car sprayed out of the dark in glittering paint dust. Sweep across it and it blows apart, then settles back | [Demo](https://kedhar-components.pages.dev/#airbrush-gradient-hero) · [Source](components/airbrush-gradient-hero) |
 | **Astro Bubble Hero** | — | [Demo](https://kedhar-components.pages.dev/#astro-bubble-hero) · [21st](https://21st.dev/@kedhareswer/components/astro-bubble-hero) · [Source](components/astro-bubble-hero) |
 | **Brushstroke Portfolio Hero** | A full-bleed portfolio poster: an editorial rule at the top and bottom, a letterspaced credit line, and `Portfolio` painted across the middle in… | [Demo](https://kedhar-components.pages.dev/#brushstroke-portfolio-hero) · [Source](components/brushstroke-portfolio-hero) |
 | **Bunkum Wordmark Hero** | The hero from Bunkum Studio Template as a standalone piece: a giant BUNKUM wordmark set as a grid of flat letters on a speckled ground. | [Demo](https://kedhar-components.pages.dev/#bunkum-wordmark-hero) · [21st](https://21st.dev/@kedhareswer/components/bunkum-wordmark-hero) · [Source](components/bunkum-wordmark-hero) |
