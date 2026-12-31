@@ -9,7 +9,6 @@ import * as React from "react"
  */
 
 export type WaterLetteringFooterLink = { label: string; href: string }
-export type WaterLetteringFooterColumn = { title: string; links: WaterLetteringFooterLink[] }
 
 export type WaterLetteringFooterColors = {
   /** The sky from the top down to the waterline. */
@@ -26,14 +25,11 @@ export type WaterLetteringFooterColors = {
 export type WaterLetteringFooterProps = {
   /** The name written in water. Capitals; up to 7 letters stay clear on a phone. */
   word?: string
-  /** Large closing line. Each entry is one line. */
-  headline?: string[]
+  /** A short row of links. */
+  links?: WaterLetteringFooterLink[]
   cta?: WaterLetteringFooterLink
-  columns?: WaterLetteringFooterColumn[]
   /** Name after the copyright sign. */
   owner?: string
-  topLabel?: string
-  topHref?: string
   /** Hex colours. Leave out the ones you want to keep. */
   colors?: { [part in keyof WaterLetteringFooterColors]?: string }
   /** Any CSS length. */
@@ -45,7 +41,7 @@ export type WaterLetteringFooterProps = {
 type Look = { word: string; colors: WaterLetteringFooterColors }
 
 const FONT_HREF = "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Rock+Salt&display=swap"
-const FACES = ['80px "Rock Salt"', '500 60px "Instrument Sans"']
+const FACES = ['80px "Rock Salt"', '500 16px "Instrument Sans"']
 
 /* ------------------------------------------------------------ shaders */
 
@@ -178,7 +174,7 @@ void main() {
     vec3 m = sky(vec2(p.x + (w - .5) * 90., L - y * 1.5 - 8. - (w2 - .5) * 60.));
     vec3 z = mix(m * .62 + tint * .18, deep, smoothstep(0., .62, q));
     float path = exp(-pow((p.x - sun.x) / (sun.z * (.55 + q * 1.5)), 2.));
-    z += glow * path * smoothstep(.52, .72, w * .5 + w2 * .5) * (1. - smoothstep(.1, .75, q)) * .85;
+    z += glow * path * smoothstep(.52, .72, w * .5 + w2 * .5) * (1. - smoothstep(.04, .4, q)) * .85;
     z = mix(z, lite, rim * (.3 + .6 * brk) * .9);
     c = mix(c, z, sea);
     al *= mix(1., mix(.55, 1., smoothstep(0., .3, q)), sea * (1. - rim));
@@ -334,13 +330,13 @@ const gutter = (W: number) => clamp(W * 0.04, 20, 64)
 
 type Plan = { word: Word; from: number[]; sea: number; sun: number[] }
 
-/** `head` is where the text above the word ends. */
-function plan(look: Look, W: number, H: number, head: number): Plan {
+/** `foot` is where the row under the word starts; the sea begins just above it. */
+function plan(look: Look, W: number, H: number, foot: number): Plan {
   const g = gutter(W)
-  const sea = H - Math.round(Math.max(88, H * 0.13))
-  const y = head + (W < 760 ? 20 : H * 0.012)
+  const sea = Math.round(Math.min(H * 0.87, foot - 20))
+  const y = Math.max(24, H * 0.07)
   const word: Word = { text: look.word || " ", x: 0, y: 0, size: 100, cap: 1.35, drop: 0.1, rot: -0.06, skew: 0.2, track: 0, fat: 0.04 }
-  const from = fitWord(word, g + W * 0.02, y, W - 2 * g - W * 0.04, sea - y - H * 0.045, W < 760 ? 0.45 : 0.7)
+  const from = fitWord(word, g + W * 0.02, y, W - 2 * g - W * 0.04, sea - y - H * 0.045, 0.5)
   return { word, from, sea, sun: [W * 0.62, sea - 4, Math.min(W * 0.1, H * 0.17)] }
 }
 
@@ -1114,44 +1110,35 @@ const COLORS: WaterLetteringFooterColors = {
   water: "#046a86",
   deep: "#01222e",
 }
-const HEADLINE = ["Have an idea?", "Let’s build it."]
 const CTA: WaterLetteringFooterLink = { label: "Start a project", href: "mailto:kedhareswer.12110626@gmail.com" }
-const COLUMNS: WaterLetteringFooterColumn[] = [
-  { title: "Pages", links: [{ label: "Work", href: "#work" }, { label: "About", href: "#about" }, { label: "Contact", href: "#contact" }] },
-  { title: "Elsewhere", links: [{ label: "GitHub", href: "https://github.com/Kedhareswer" }, { label: "21st.dev", href: "https://21st.dev/@kedhareswer" }, { label: "Portfolio", href: "https://kedhar.pages.dev" }] },
+const LINKS: WaterLetteringFooterLink[] = [
+  { label: "Work", href: "#work" },
+  { label: "About", href: "#about" },
+  { label: "GitHub", href: "https://github.com/Kedhareswer" },
 ]
 
 const CSS =
   '.wlf-root{position:relative;width:100%;min-height:400px;overflow:hidden;container-type:size;box-sizing:border-box;color:#fff;font:400 16px/1.4 "Instrument Sans",system-ui,sans-serif;touch-action:pan-y;-webkit-user-select:none;user-select:none}' +
   ".wlf-bed,.wlf-bed canvas{position:absolute;inset:0;width:100%;height:100%;display:block}" +
   ".wlf-bed canvas{animation:wlf-in .6s ease-out}@keyframes wlf-in{from{opacity:0}}" +
-  ".wlf-head,.wlf-legal{position:absolute;left:clamp(20px,4cqw,64px);right:clamp(20px,4cqw,64px);display:flex;justify-content:space-between;pointer-events:none}" +
-  ".wlf-head{top:clamp(28px,4.4cqw,64px);gap:24px 40px}" +
+  ".wlf-row{position:absolute;left:clamp(20px,4cqw,64px);right:clamp(20px,4cqw,64px);bottom:clamp(14px,1.8cqw,26px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px 20px;font-size:15px;pointer-events:none}" +
+  ".wlf-row p{margin:0;white-space:nowrap}" +
+  ".wlf-row ul{display:flex;gap:clamp(22px,2.6cqw,40px);margin:0;padding:0;list-style:none}" +
   ".wlf-root a{pointer-events:auto;color:#fff;text-decoration:none;border-radius:6px}" +
   ".wlf-root a:focus-visible{outline:2px solid #fff;outline-offset:4px}" +
-  ".wlf-title{margin:0;font-weight:500;font-size:clamp(34px,4.3cqw,68px);line-height:1.04;letter-spacing:-.03em}" +
-  ".wlf-title span{display:block}" +
-  ".wlf-root a.wlf-cta{display:inline-block;margin-top:clamp(18px,2cqw,30px);padding:16px 28px;border-radius:99px;background:#fff;color:var(--wlf-deep);font-weight:600;transition:transform .25s cubic-bezier(.22,1,.36,1)}" +
-  ".wlf-cta:hover{transform:translateY(-2px)}.wlf-cta:active{transform:scale(.97)}" +
-  ".wlf-cols{display:flex;gap:clamp(36px,5cqw,88px)}" +
-  ".wlf-cols h3{margin:0 0 6px;font-size:14px;font-weight:500;line-height:1.4;opacity:.72}" +
-  ".wlf-cols ul{margin:0;padding:0;list-style:none}" +
-  ".wlf-link{display:inline-block;padding:9px 0;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 7px)/0 1px no-repeat;transition:background-size .35s cubic-bezier(.22,1,.36,1)}" +
+  ".wlf-link{display:block;padding:11px 0;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 9px)/0 1px no-repeat;transition:background-size .35s cubic-bezier(.22,1,.36,1)}" +
   ".wlf-link:hover{background-size:100% 1px}" +
-  ".wlf-legal{bottom:clamp(10px,1.4cqw,20px);align-items:center;font-size:15px}" +
-  "@media (max-width:600px){.wlf-root{min-height:620px}}" +
-  "@container (max-width:560px){.wlf-head{flex-direction:column}}" +
-  "@container (max-height:520px) and (min-width:560px){.wlf-head{top:24px}.wlf-title{font-size:32px}.wlf-root a.wlf-cta{margin-top:14px;padding:12px 22px}.wlf-cols .wlf-link{padding:5px 0;background-position:0 calc(100% - 3px)}}" +
+  ".wlf-root a.wlf-cta{justify-self:end;padding:12px 22px;border-radius:99px;background:#fff;color:var(--wlf-deep);font-weight:600;transition:transform .25s cubic-bezier(.22,1,.36,1)}" +
+  ".wlf-cta:hover{transform:translateY(-2px)}.wlf-cta:active{transform:scale(.97)}" +
+  "@container (max-width:360px){.wlf-row p{white-space:normal}}" +
+  "@container (max-width:600px){.wlf-row{font-size:14px;grid-template-columns:1fr auto}.wlf-row nav{grid-row:1;grid-column:1/-1}}" +
   "@media (prefers-reduced-motion:reduce){.wlf-bed canvas{animation:none}.wlf-root a{transition:none}.wlf-cta:hover,.wlf-cta:active{transform:none}}"
 
 export default function WaterLetteringFooter({
   word = "KEDHAR",
-  headline = HEADLINE,
+  links = LINKS,
   cta = CTA,
-  columns = COLUMNS,
   owner = "Kedhareswer Naidu",
-  topLabel = "Back to top",
-  topHref = "#top",
   colors,
   height = "100svh",
   className,
@@ -1159,7 +1146,7 @@ export default function WaterLetteringFooter({
 }: WaterLetteringFooterProps) {
   const root = React.useRef(null as HTMLElement | null)
   const bed = React.useRef(null as HTMLDivElement | null)
-  const head = React.useRef(null as HTMLDivElement | null)
+  const row = React.useRef(null as HTMLDivElement | null)
   const all = { ...COLORS, ...colors }
   const key = JSON.stringify(all)
 
@@ -1167,8 +1154,7 @@ export default function WaterLetteringFooter({
     const el = root.current
     const under = bed.current
     if (!el || !under) return
-    const edge = () => (head.current ? head.current.offsetTop + head.current.offsetHeight : el.clientHeight * 0.3)
-    return begin(under, el, { word, colors: JSON.parse(key) }, edge)
+    return begin(under, el, { word, colors: JSON.parse(key) }, () => row.current?.offsetTop ?? el.clientHeight * 0.9)
   }, [word, key])
 
   const vars = { "--wlf-deep": all.deep } as React.CSSProperties
@@ -1177,31 +1163,16 @@ export default function WaterLetteringFooter({
     <footer ref={root} className={"wlf-root" + (className ? " " + className : "")} style={{ height, background: all.deep, ...vars, ...style }}>
       <style>{CSS}</style>
       <div ref={bed} className="wlf-bed" aria-hidden="true" />
-      <div ref={head} className="wlf-head">
-        <div>
-          <h2 className="wlf-title">
-            {headline.map((l, i) => (
-              <span key={i}>{l + (i < headline.length - 1 ? " " : "")}</span>
+      <div ref={row} className="wlf-row">
+        <p suppressHydrationWarning>{"© " + new Date().getFullYear() + " " + owner}</p>
+        <nav aria-label="Footer">
+          <ul>
+            {links.map((l) => (
+              <li key={l.label}><a className="wlf-link" href={l.href}>{l.label}</a></li>
             ))}
-          </h2>
-          <a className="wlf-cta" href={cta.href}>{cta.label}</a>
-        </div>
-        <nav className="wlf-cols" aria-label="Footer">
-          {columns.map((c) => (
-            <div key={c.title}>
-              <h3>{c.title}</h3>
-              <ul>
-                {c.links.map((l) => (
-                  <li key={l.label}><a className="wlf-link" href={l.href}>{l.label}</a></li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          </ul>
         </nav>
-      </div>
-      <div className="wlf-legal">
-        <span suppressHydrationWarning>{"© " + new Date().getFullYear() + " " + owner}</span>
-        <a className="wlf-link" href={topHref}>{topLabel}</a>
+        <a className="wlf-cta" href={cta.href}>{cta.label}</a>
       </div>
     </footer>
   )
