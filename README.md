@@ -10,7 +10,7 @@
 [![Live previews](https://img.shields.io/badge/Live_previews-kedhar--components.pages.dev-f97316?style=for-the-badge)](https://kedhar-components.pages.dev/)
 [![Portfolio](https://img.shields.io/badge/Portfolio-kedhar.pages.dev-4f46e5?style=for-the-badge)](https://kedhar.pages.dev/?ref=21st.dev)
 
-![Pieces](https://img.shields.io/badge/pieces-379-111?style=flat-square)
+![Pieces](https://img.shields.io/badge/pieces-380-111?style=flat-square)
 ![Templates](https://img.shields.io/badge/full--page_templates-78-111?style=flat-square)
 ![React](https://img.shields.io/badge/React_18-TypeScript-3178c6?style=flat-square&logo=react&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind_CSS-v4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
@@ -26,7 +26,7 @@
 
 The authoring repo behind my [21st.dev profile](https://21st.dev/@kedhareswer). If a piece is live there, its source is here. If it isn't here, it isn't public.
 
-**379 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 78 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
+**380 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 78 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
 
 This repo is the source and 21st.dev is the distribution channel. Every publish is a commit, so nothing gets hand-edited downstream and any version is one `git log` away.
 
@@ -75,7 +75,7 @@ This repo is the source and 21st.dev is the distribution channel. Every publish 
 |---|---|
 | Templates & landing pages | 78 |
 | Preloaders & loaders | 38 |
-| Hero sections | 43 |
+| Hero sections | 44 |
 | Navigation & headers | 9 |
 | Footers | 34 |
 | Carousels & sliders | 34 |
@@ -84,7 +84,7 @@ This repo is the source and 21st.dev is the distribution channel. Every publish 
 | Buttons, forms & micro-interactions | 30 |
 | Cards, lists & content sections | 35 |
 | Backgrounds, shaders & visual effects | 40 |
-| **Total** | **379** |
+| **Total** | **380** |
 
 The full list, with a one-line description and links for every piece, is in [the catalog](#catalog) below.
 
@@ -324,7 +324,7 @@ Intro screens and loading states that hand off cleanly to the page underneath.
 </details>
 
 <details>
-<summary><b>Hero sections</b> — 43</summary>
+<summary><b>Hero sections</b> — 44</summary>
 
 Above-the-fold openers. Most are full-bleed and take a `height` prop.
 
@@ -350,6 +350,7 @@ Above-the-fold openers. Most are full-bleed and take a `height` prop.
 | **Helix Ribbon Hero** | A portfolio hero on a flat red field. | [Demo](https://kedhar-components.pages.dev/#helix-ribbon-hero) · [21st](https://21st.dev/@kedhareswer/components/helix-ribbon-hero) · [Source](components/helix-ribbon-hero) |
 | **Ink Orbit Hero** | — | [Demo](https://kedhar-components.pages.dev/#ink-orbit-hero) · [21st](https://21st.dev/@kedhareswer/components/ink-orbit-hero) · [Source](components/ink-orbit-hero) |
 | **Lightwell Case Orbit** | A studio-portfolio hero. | [Demo](https://kedhar-components.pages.dev/#lightwell-case-orbit) · [21st](https://21st.dev/@kedhareswer/components/lightwell-case-orbit) · [Source](components/lightwell-case-orbit) |
+| **Liquid Touch Hero** | A hero whose last word is poured in clear liquid over a giant printed fingerprint: it magnifies the ridges, smears when you drag it and pulls itself back together. | [Demo](https://kedhar-components.pages.dev/#liquid-touch-hero) · [Source](components/liquid-touch-hero) |
 | **Mascot Portfolio Hero** | A full-bleed portfolio poster: a one-point-perspective grid room, a stacked display headline (`2026 ↘ UI / PORTFOLIO / DESIGN / WORK(S)*`) with a… | [Demo](https://kedhar-components.pages.dev/#mascot-portfolio-hero) · [21st](https://21st.dev/@kedhareswer/components/mascot-portfolio-hero) · [Source](components/mascot-portfolio-hero) |
 | **Metal Lettering Hero** | A hero whose headline is hand-drawn lettering cast in crinkled metal: drag across it and the colour scrapes off in a shower of sparks. | [Demo](https://kedhar-components.pages.dev/#metal-lettering-hero) · [Source](components/metal-lettering-hero) |
 | **pendulum-wipe-hero** | A fashion label's landing hero. | [Demo](https://kedhar-components.pages.dev/#pendulum-wipe-hero) · [21st](https://21st.dev/@kedhareswer/components/pendulum-wipe-hero) · [Source](components/pendulum-wipe-hero) |

@@ -383,6 +383,7 @@
       "@/components/ui/day-night-sheet-hero": ["./components/day-night-sheet-hero/day-night-sheet-hero.tsx"],
       "@/components/ui/metal-lettering-hero": ["./components/metal-lettering-hero/metal-lettering-hero.tsx"],
       "@/components/ui/airbrush-gradient-hero": ["./components/airbrush-gradient-hero/airbrush-gradient-hero.tsx"],
+      "@/components/ui/liquid-touch-hero": ["./components/liquid-touch-hero/liquid-touch-hero.tsx"],
       "@/components/ui/pleated-image-compare": ["./components/pleated-image-compare/pleated-image-compare.tsx"],
       "@/components/ui/nature-ai-chat": ["./components/nature-ai-chat/nature-ai-chat.tsx"],
       "@/components/ui/filmstrip-hover-list": ["./components/filmstrip-hover-list/filmstrip-hover-list.tsx"],
