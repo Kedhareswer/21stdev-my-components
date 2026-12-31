@@ -1002,7 +1002,7 @@ const LINKS: LiquidTouchHeroLink[] = [
 const CTA: LiquidTouchHeroLink = { label: "See my work", href: "#work" }
 
 const CSS =
-  '.lth-root{position:relative;width:100%;min-height:560px;overflow:hidden;container-type:size;box-sizing:border-box;font:400 16px/1.4 "Bricolage Grotesque",system-ui,sans-serif;touch-action:pan-y;-webkit-user-select:none;user-select:none}' +
+  '.lth-root{position:relative;width:100%;min-height:400px;overflow:hidden;container-type:size;box-sizing:border-box;font:400 16px/1.4 "Bricolage Grotesque",system-ui,sans-serif;touch-action:pan-y;-webkit-user-select:none;user-select:none}' +
   ".lth-bed,.lth-bed canvas{position:absolute;inset:0;width:100%;height:100%;display:block}" +
   ".lth-bed canvas{animation:lth-in .6s ease-out}@keyframes lth-in{from{opacity:0}}" +
   ".lth-title{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}" +
@@ -1020,6 +1020,7 @@ const CSS =
   ".lth-root a.lth-cta{flex:none;padding:16px 28px;border-radius:99px;font-weight:600;background:var(--lth-ink);color:var(--lth-on);transition:transform .25s cubic-bezier(.22,1,.36,1)}" +
   ".lth-root a.lth-cta:focus-visible{outline-color:var(--lth-ink)}" +
   ".lth-cta:hover{transform:translateY(-2px)}.lth-cta:active{transform:scale(.97)}" +
+  "@media (max-width:600px){.lth-root{min-height:560px}}" +
   "@container (max-width:600px){.lth-foot{flex-direction:column;align-items:flex-start}}" +
   "@container (max-width:360px){.lth-nav ul{gap:13px}.lth-nav{font-size:15px}}" +
   "@media (prefers-reduced-motion:reduce){.lth-bed canvas{animation:none}.lth-root a{transition:none}.lth-cta:hover,.lth-cta:active{transform:none}}"

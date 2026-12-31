@@ -34,7 +34,7 @@ import LiquidTouchHero from "@/components/ui/liquid-touch-hero"
 | `line` | "Kedhareswer Naidu, design engineer" | Bottom left |
 | `cta` | See my work | `{ label, href }` |
 | `paper`, `ink`, `liquid` | `#ffbf14`, `#17120a`, `#ff6a08` | Hex colours |
-| `height` | `"100svh"` | At least 560px is used |
+| `height` | `"100svh"` | At least 400px is used, 560px on phones |
 
 Screen readers get the whole headline as one `h1`. The animation pauses when the hero is off screen, and lowers its sharpness before it drops frames.
 

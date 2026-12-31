@@ -1122,7 +1122,7 @@ const COLUMNS: WaterLetteringFooterColumn[] = [
 ]
 
 const CSS =
-  '.wlf-root{position:relative;width:100%;min-height:620px;overflow:hidden;container-type:size;box-sizing:border-box;color:#fff;font:400 16px/1.4 "Instrument Sans",system-ui,sans-serif;touch-action:pan-y;-webkit-user-select:none;user-select:none}' +
+  '.wlf-root{position:relative;width:100%;min-height:400px;overflow:hidden;container-type:size;box-sizing:border-box;color:#fff;font:400 16px/1.4 "Instrument Sans",system-ui,sans-serif;touch-action:pan-y;-webkit-user-select:none;user-select:none}' +
   ".wlf-bed,.wlf-bed canvas{position:absolute;inset:0;width:100%;height:100%;display:block}" +
   ".wlf-bed canvas{animation:wlf-in .6s ease-out}@keyframes wlf-in{from{opacity:0}}" +
   ".wlf-head,.wlf-legal{position:absolute;left:clamp(20px,4cqw,64px);right:clamp(20px,4cqw,64px);display:flex;justify-content:space-between;pointer-events:none}" +
@@ -1139,7 +1139,9 @@ const CSS =
   ".wlf-link{display:inline-block;padding:9px 0;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 7px)/0 1px no-repeat;transition:background-size .35s cubic-bezier(.22,1,.36,1)}" +
   ".wlf-link:hover{background-size:100% 1px}" +
   ".wlf-legal{bottom:clamp(10px,1.4cqw,20px);align-items:center;font-size:15px}" +
-  "@container (max-width:760px),(max-aspect-ratio:95/100){.wlf-head{flex-direction:column}}" +
+  "@media (max-width:600px){.wlf-root{min-height:620px}}" +
+  "@container (max-width:560px){.wlf-head{flex-direction:column}}" +
+  "@container (max-height:520px) and (min-width:560px){.wlf-head{top:24px}.wlf-title{font-size:32px}.wlf-root a.wlf-cta{margin-top:14px;padding:12px 22px}.wlf-cols .wlf-link{padding:5px 0;background-position:0 calc(100% - 3px)}}" +
   "@media (prefers-reduced-motion:reduce){.wlf-bed canvas{animation:none}.wlf-root a{transition:none}.wlf-cta:hover,.wlf-cta:active{transform:none}}"
 
 export default function WaterLetteringFooter({

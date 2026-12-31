@@ -31,7 +31,7 @@ import WaterLetteringFooter from "@/components/ui/water-lettering-footer"
 | `owner` | "Kedhareswer Naidu" | Name after the copyright sign; the year is added |
 | `topLabel`, `topHref` | "Back to top", "#top" | |
 | `colors` | teal dawn | Any of `top`, `upper`, `lower`, `horizon`, `sun`, `water`, `deep` (hex) |
-| `height` | `"100svh"` | At least 620px is used |
+| `height` | `"100svh"` | At least 400px is used, 620px on phones |
 
 The animation pauses when the footer is off screen, and lowers its sharpness before it drops frames.
 
