@@ -10,7 +10,7 @@
 [![Live previews](https://img.shields.io/badge/Live_previews-kedhar--components.pages.dev-f97316?style=for-the-badge)](https://kedhar-components.pages.dev/)
 [![Portfolio](https://img.shields.io/badge/Portfolio-kedhar.pages.dev-4f46e5?style=for-the-badge)](https://kedhar.pages.dev/?ref=21st.dev)
 
-![Pieces](https://img.shields.io/badge/pieces-382-111?style=flat-square)
+![Pieces](https://img.shields.io/badge/pieces-383-111?style=flat-square)
 ![Templates](https://img.shields.io/badge/full--page_templates-78-111?style=flat-square)
 ![React](https://img.shields.io/badge/React_18-TypeScript-3178c6?style=flat-square&logo=react&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind_CSS-v4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
@@ -26,7 +26,7 @@
 
 The authoring repo behind my [21st.dev profile](https://21st.dev/@kedhareswer). If a piece is live there, its source is here. If it isn't here, it isn't public.
 
-**382 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 78 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
+**383 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 78 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
 
 This repo is the source and 21st.dev is the distribution channel. Every publish is a commit, so nothing gets hand-edited downstream and any version is one `git log` away.
 
@@ -79,12 +79,12 @@ This repo is the source and 21st.dev is the distribution channel. Every publish 
 | Navigation & headers | 9 |
 | Footers | 35 |
 | Carousels & sliders | 34 |
-| Galleries & showcases | 18 |
+| Galleries & showcases | 19 |
 | Scroll & reveal effects | 20 |
 | Buttons, forms & micro-interactions | 30 |
 | Cards, lists & content sections | 35 |
 | Backgrounds, shaders & visual effects | 40 |
-| **Total** | **382** |
+| **Total** | **383** |
 
 The full list, with a one-line description and links for every piece, is in [the catalog](#catalog) below.
 
@@ -487,7 +487,7 @@ Drag, flick or keyboard. Several are drawn on a single WebGL canvas.
 </details>
 
 <details>
-<summary><b>Galleries & showcases</b> — 18</summary>
+<summary><b>Galleries & showcases</b> — 19</summary>
 
 Image walls, lookbooks and product showrooms.
 
@@ -498,6 +498,7 @@ Image walls, lookbooks and product showrooms.
 | **Connectome Arc Explorer** | A mirrored radial wiring diagram. | [Demo](https://kedhar-components.pages.dev/#connectome-arc-explorer) · [Source](components/connectome-arc-explorer) |
 | **cylinder-tunnel-gallery** | You stand at the mouth of a white tube lined with photo tiles, set like brickwork, that slowly twists around you; the far end is a black disc. | [Demo](https://kedhar-components.pages.dev/#cylinder-tunnel-gallery) · [21st](https://21st.dev/@kedhareswer/components/cylinder-tunnel-gallery) · [Source](components/cylinder-tunnel-gallery) |
 | **Elastic Column Gallery** | A full-bleed wall of photo columns that the page scroll pulls in opposite directions: even columns rise, odd ones fall. | [Demo](https://kedhar-components.pages.dev/#elastic-column-gallery) · [Source](components/elastic-column-gallery) |
+| **Folding Fan Gallery** | A gallery printed on folding paper fans. Pull the next fan across and its pleats open over the picture; push it back and the first picture is still there. | [Demo](https://kedhar-components.pages.dev/#folding-fan-gallery) · [Source](components/folding-fan-gallery) |
 | **Frosted Folder Lookbook** | A translucent plastic document folder lying on a dark table, seen from above, with pages and a stack of prints inside. | [Demo](https://kedhar-components.pages.dev/#frosted-folder-lookbook) · [21st](https://21st.dev/@kedhareswer/components/frosted-folder-lookbook) · [Source](components/frosted-folder-lookbook) |
 | **hanging-glass-gallery** | Portraits set in thick, clear acrylic panes hang on fine wires at different depths, swaying gently as the row drifts past in the dark. | [Demo](https://kedhar-components.pages.dev/#hanging-glass-gallery) · [21st](https://21st.dev/@kedhareswer/components/hanging-glass-gallery) · [Source](components/hanging-glass-gallery) |
 | **Hover Expand Gallery** | A row of hairline-separated panels with vertical labels. | [Demo](https://kedhar-components.pages.dev/#hover-expand-gallery) · [21st](https://21st.dev/@kedhareswer/components/hover-expand-gallery) · [Source](components/hover-expand-gallery) |

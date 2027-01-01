@@ -360,6 +360,7 @@
       "@/components/ui/gooey-delete-confirm": ["./components/gooey-delete-confirm/gooey-delete-confirm.tsx"],
       "@/components/ui/glow-hex-keys": ["./components/glow-hex-keys/glow-hex-keys.tsx"],
       "@/components/ui/card-flight-header": ["./components/card-flight-header/card-flight-header.tsx"],
+      "@/components/ui/folding-fan-gallery": ["./components/folding-fan-gallery/folding-fan-gallery.tsx"],
       "@/components/ui/folding-card-reel": ["./components/folding-card-reel/folding-card-reel.tsx"],
       "@/components/ui/cylinder-tunnel-gallery": ["./components/cylinder-tunnel-gallery/cylinder-tunnel-gallery.tsx"],
       "@/components/ui/pinwheel-gallery": ["./components/pinwheel-gallery/pinwheel-gallery.tsx"],
