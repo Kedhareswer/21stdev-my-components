@@ -107,7 +107,7 @@ const templates = pieces.filter((p) => p.section === "Templates & landing pages"
 const round = Math.floor(pieces.length / 10) * 10
 const person = { "@type": "Person", name: "Kedhareswer Naidu", url: "https://kedhar.pages.dev/", sameAs: ["https://github.com/Kedhareswer", PROFILE, "https://www.linkedin.com/in/kedhareswernaidu/"] }
 
-const head = ({ title, description, path, image = "/og.png", data, robots }) => `<title>${esc(title)}</title>
+const head = ({ title, description, path, image = "/og.jpg", data, robots }) => `<title>${esc(title)}</title>
     <meta name="description" content="${esc(description)}" />
     ${robots ? `<meta name="robots" content="${robots}" />` : `<link rel="canonical" href="${SITE + path}" />
     <meta name="robots" content="index,follow,max-image-preview:large" />`}
@@ -116,7 +116,11 @@ const head = ({ title, description, path, image = "/og.png", data, robots }) => 
     <meta property="og:title" content="${esc(title)}" />
     <meta property="og:description" content="${esc(description)}" />
     <meta property="og:url" content="${SITE + path}" />
-    <meta property="og:image" content="${SITE + image}" />
+    <meta property="og:image" content="${SITE + image}" />${image === "/og.jpg" ? `
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="380+ free React components and templates, with pictures of six of them" />` : ""}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:creator" content="@kedhareswe69896" />${data ? `
     <script type="application/ld+json">${json({ "@context": "https://schema.org", ...data })}</script>` : ""}`
@@ -158,7 +162,7 @@ for (const p of pieces) {
   const related = [...same.slice(at + 1), ...same.slice(0, at)].slice(0, 8)
   const first = p.body[0]?.text ?? `${p.name} is a free ${one}.`
   const description = cut(`${/^a |^an |^the /i.test(first) || first.length > 60 ? "" : `Free ${one}. `}${first}`, 118) + " Free React + Tailwind code, live demo."
-  const image = p.thumb ?? "/og.png"
+  const image = p.thumb ?? "/og.jpg"
   let html = "", list = false
   for (const b of p.body.slice(1)) {
     if (!!b.li !== list) { html += list ? "</ul>" : "<ul>"; list = !!b.li }
@@ -187,7 +191,7 @@ for (const [kind, [path, h1, , intro]] of Object.entries(KINDS)) {
   const list = pieces.filter((p) => p.section === kind)
   const text = `${list.length} of them, each with a live demo and its full source code. Built with TypeScript and Tailwind CSS, ready for shadcn/ui projects.`
   put(path, page({
-    title: `${h1} (${list.length}) | Kedhar Components`, description: cut(`${intro} ${list.length} free pieces with live demos and source code.`, 158), path: `/${path}/`, image: "/og.png",
+    title: `${h1} (${list.length}) | Kedhar Components`, description: cut(`${intro} ${list.length} free pieces with live demos and source code.`, 158), path: `/${path}/`, image: "/og.jpg",
     data: { "@graph": [
       { "@type": "CollectionPage", name: h1, description: intro, url: `${SITE}/${path}/`, author: person, mainEntity: { "@type": "ItemList", numberOfItems: list.length, itemListElement: list.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.name, url: `${SITE}/components/${p.slug}/` })) } },
       crumbs(["Home", "/"], [h1, `/${path}/`]),
