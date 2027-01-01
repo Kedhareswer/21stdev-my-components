@@ -1,8 +1,10 @@
 <div align="center">
 
-# 21ST.DEV — Public Work by [@kedhareswer](https://21st.dev/@kedhareswer)
+# Free React Components & Templates
 
-**Every component, template and library I publish on 21st.dev lives here.**
+by [@kedhareswer](https://21st.dev/@kedhareswer) on 21st.dev
+
+**Copy-paste React + Tailwind CSS components and full-page templates, ready for shadcn/ui. Every one has a live demo.**
 
 *Good design = satisfaction. Bad design = trend.*
 
@@ -41,7 +43,21 @@ This repo is the source and 21st.dev is the distribution channel. Every publish 
 - **Every card links to its page on 21st.dev**, where you can install it, and to its code on GitHub. Pieces still in review on 21st show only the GitHub link until they go live.
 - **Filters live in the URL**, so you can share a view, and the back button from a demo returns to the same list. Add `?dark` for dark mode.
 
-| View | Link |
+| Browse | Page |
+|---|---|
+| React landing page templates | [react-landing-page-templates](https://kedhar-components.pages.dev/react-landing-page-templates/) |
+| React hero sections | [react-hero-sections](https://kedhar-components.pages.dev/react-hero-sections/) |
+| React footers | [react-footers](https://kedhar-components.pages.dev/react-footers/) |
+| React preloaders and loading animations | [react-preloaders](https://kedhar-components.pages.dev/react-preloaders/) |
+| React carousels and sliders | [react-carousels](https://kedhar-components.pages.dev/react-carousels/) |
+| React image galleries | [react-image-galleries](https://kedhar-components.pages.dev/react-image-galleries/) |
+| React scroll animations | [react-scroll-animations](https://kedhar-components.pages.dev/react-scroll-animations/) |
+| React navigation bars and headers | [react-navigation-headers](https://kedhar-components.pages.dev/react-navigation-headers/) |
+| React buttons, forms and micro-interactions | [react-buttons-forms](https://kedhar-components.pages.dev/react-buttons-forms/) |
+| React cards and content sections | [react-cards-sections](https://kedhar-components.pages.dev/react-cards-sections/) |
+| React shader backgrounds and WebGL effects | [react-shader-backgrounds](https://kedhar-components.pages.dev/react-shader-backgrounds/) |
+
+| Filtered view | Link |
 |---|---|
 | All templates | [?tab=templates](https://kedhar-components.pages.dev/?tab=templates) |
 | All components | [?tab=components](https://kedhar-components.pages.dev/?tab=components) |

@@ -104,6 +104,9 @@ const writeFilters = (f: Filters) => {
   history.replaceState(null, "", "?" + p.toString().replace(/=(&|$)/g, "$1") + location.hash)
 }
 
+// The title search engines see is written by scripts/build-seo.mjs; keep it.
+const INDEX_TITLE = document.title
+
 // No chrome. A toolbar sitting over a full-bleed component is the one thing the
 // workshop must never do, so the demo and the theme come off the URL instead.
 // No hash, or one that names no demo, is the index of every component.
@@ -134,7 +137,7 @@ function Workshop() {
   React.useLayoutEffect(() => {
     scrollTo(0, current ? 0 : indexY.current)
     const variant = current && current.variant !== "default" ? " / " + current.variant : ""
-    document.title = (current ? nameOf(current.slug) + variant + " — " : "") + "21ST.DEV workshop"
+    document.title = current ? nameOf(current.slug) + variant + " | Free React component" : INDEX_TITLE
   }, [current])
 
   if (!demos.length) {
@@ -184,11 +187,10 @@ function Index() {
       <div className="mx-auto max-w-7xl">
         <header className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-3 border-b border-border pb-6">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">21st.dev</p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Public work by @kedhareswer</h1>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Free React components and templates</h1>
             <p className="mt-2 text-sm text-muted-foreground">
-              {templateCount} templates and {components.length - templateCount} components. Each opens full screen;
-              your browser's back button brings you back here.
+              {templateCount} templates and {components.length - templateCount} components by Kedhareswer Naidu, code included.
+              Each opens full screen; your browser's back button brings you back here.
             </p>
           </div>
           <p className="flex gap-5 text-sm">
@@ -270,6 +272,11 @@ function Index() {
                 {c.on21st ? (
                   <a href={c.on21st} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-foreground">
                     21st.dev
+                  </a>
+                ) : null}
+                {c.code ? (
+                  <a href={"/components/" + c.slug + "/"} className="underline underline-offset-4 hover:text-foreground">
+                    About
                   </a>
                 ) : null}
                 {c.code ? (
