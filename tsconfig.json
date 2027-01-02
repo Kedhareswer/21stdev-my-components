@@ -387,6 +387,7 @@
       "@/components/ui/liquid-touch-hero": ["./components/liquid-touch-hero/liquid-touch-hero.tsx"],
       "@/components/ui/water-lettering-footer": ["./components/water-lettering-footer/water-lettering-footer.tsx"],
       "@/components/ui/hand-behind-glass-hero": ["./components/hand-behind-glass-hero/hand-behind-glass-hero.tsx"],
+      "@/components/ui/voice-note-chat-input": ["./components/voice-note-chat-input/voice-note-chat-input.tsx"],
       "@/components/ui/pleated-image-compare": ["./components/pleated-image-compare/pleated-image-compare.tsx"],
       "@/components/ui/nature-ai-chat": ["./components/nature-ai-chat/nature-ai-chat.tsx"],
       "@/components/ui/filmstrip-hover-list": ["./components/filmstrip-hover-list/filmstrip-hover-list.tsx"],

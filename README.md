@@ -12,7 +12,7 @@ by [@kedhareswer](https://21st.dev/@kedhareswer) on 21st.dev
 [![Live previews](https://img.shields.io/badge/Live_previews-kedhar--components.pages.dev-f97316?style=for-the-badge)](https://kedhar-components.pages.dev/)
 [![Portfolio](https://img.shields.io/badge/Portfolio-kedhar.pages.dev-4f46e5?style=for-the-badge)](https://kedhar.pages.dev/?ref=21st.dev)
 
-![Pieces](https://img.shields.io/badge/pieces-383-111?style=flat-square)
+![Pieces](https://img.shields.io/badge/pieces-384-111?style=flat-square)
 ![Templates](https://img.shields.io/badge/full--page_templates-78-111?style=flat-square)
 ![React](https://img.shields.io/badge/React_18-TypeScript-3178c6?style=flat-square&logo=react&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind_CSS-v4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
@@ -28,7 +28,7 @@ by [@kedhareswer](https://21st.dev/@kedhareswer) on 21st.dev
 
 The authoring repo behind my [21st.dev profile](https://21st.dev/@kedhareswer). If a piece is live there, its source is here. If it isn't here, it isn't public.
 
-**383 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 78 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
+**384 pieces** so far: shaders and generative backgrounds, scroll-scrubbed stories, preloaders, carousels, heroes, footers, small interactions, and 78 full-page templates and landing pages. Each one is a single React file plus its demos. No local imports, no hidden setup. What builds here is what you get when you install it.
 
 This repo is the source and 21st.dev is the distribution channel. Every publish is a commit, so nothing gets hand-edited downstream and any version is one `git log` away.
 
@@ -97,10 +97,10 @@ This repo is the source and 21st.dev is the distribution channel. Every publish 
 | Carousels & sliders | 34 |
 | Galleries & showcases | 19 |
 | Scroll & reveal effects | 20 |
-| Buttons, forms & micro-interactions | 30 |
+| Buttons, forms & micro-interactions | 31 |
 | Cards, lists & content sections | 35 |
 | Backgrounds, shaders & visual effects | 40 |
-| **Total** | **383** |
+| **Total** | **384** |
 
 The full list, with a one-line description and links for every piece, is in [the catalog](#catalog) below.
 
@@ -562,7 +562,7 @@ Scroll-scrubbed stories, pinned sequences, peels and curtain reveals.
 </details>
 
 <details>
-<summary><b>Buttons, forms & micro-interactions</b> — 30</summary>
+<summary><b>Buttons, forms & micro-interactions</b> — 31</summary>
 
 Small pieces with a lot of care in them: buttons, sign-up forms, checkout flows, pickers, drawers and panels.
 
@@ -596,6 +596,7 @@ Small pieces with a lot of care in them: buttons, sign-up forms, checkout flows,
 | **Sealed Popup Letter** | A newsletter popup that arrives as post. | [Demo](https://kedhar-components.pages.dev/#sealed-popup-letter) · [21st](https://21st.dev/@kedhareswer/components/sealed-popup-letter) · [Source](components/sealed-popup-letter) |
 | **Slide-in Assistant Panel** | A notes app with an AI assistant that slides in from the right. | [Demo](https://kedhar-components.pages.dev/#slide-in-assistant-panel) · [21st](https://21st.dev/@kedhareswer/components/slide-in-assistant-panel) · [Source](components/slide-in-assistant-panel) |
 | **Storage Sweep Meter** | A disk-usage card whose bar is an LED dot matrix. | [Demo](https://kedhar-components.pages.dev/#storage-sweep-meter) · [Source](components/storage-sweep-meter) |
+| **Voice Note Chat Input** | A chat message box that records voice notes as a folded satin ribbon. Record, pause, scrub, undo and send: the ribbon pulls off a spool, rolls up and unrolls again in the chat. | [Demo](https://kedhar-components.pages.dev/#voice-note-chat-input) · [Source](components/voice-note-chat-input) |
 | **Waypoint Onboarding** | A four-step onboarding for working with Kedhareswer: the brief, the files, the budget and the plan. | [Demo](https://kedhar-components.pages.dev/#waypoint-onboarding) · [21st](https://21st.dev/@kedhareswer/components/waypoint-onboarding) · [Source](components/waypoint-onboarding) |
 | **Wordmark Newsletter Signup** | A newsletter signup for a brand that is loud about its name. | [Demo](https://kedhar-components.pages.dev/#wordmark-newsletter-signup) · [21st](https://21st.dev/@kedhareswer/components/wordmark-newsletter-signup) · [Source](components/wordmark-newsletter-signup) |
 
